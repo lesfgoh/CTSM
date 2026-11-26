@@ -1,0 +1,1948 @@
+{
+  "scope": "Native ch4_tran two-resource competition, soil source/error checks and native bubble routing; surface oxidation handled separately",
+  "ctsm_revision": "f302090baae41eb99907df4e223fae2e0cc4ed3a",
+  "source_sha256": {
+    "src/biogeochem/ch4Mod.F90": "453c96040134602d4884d2f706c2339aecd2aed95d5370c73e47fcc130dd0515"
+  },
+  "compiler": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0",
+  "cases": [
+    {
+      "name": "both_limited",
+      "methane": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "oxygen": [
+        0.4,
+        0.5,
+        0.6
+      ],
+      "production": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxidation": [
+        0.0001,
+        0.0002,
+        0.0003
+      ],
+      "aerenchyma": [
+        2e-05,
+        3e-05,
+        4e-05
+      ],
+      "ebullition": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "oxygen_oxidation": [
+        0.0002,
+        0.0004,
+        0.0006
+      ],
+      "oxygen_decomposition": [
+        0.0004,
+        0.0003,
+        0.0002
+      ],
+      "oxygen_aerenchyma": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "timestep": 1800.0,
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "water_table_layer": 1,
+      "saturated": false,
+      "prognostic_aerenchyma": true,
+      "fixed_aerenchyma_oxidation": 0.25,
+      "surface_thickness": 0.05,
+      "expected": {
+        "oxidation": [
+          5.853174603174603e-06,
+          1.175884404583956e-05,
+          1.766467065868263e-05
+        ],
+        "aerenchyma": [
+          1.1706349206349205e-06,
+          1.763826606875934e-06,
+          2.3552894211576847e-06
+        ],
+        "ebullition": [
+          5.853174603174603e-05,
+          0.0001175884404583956,
+          0.00017664670658682632
+        ],
+        "oxygen_oxidation": [
+          1.1706349206349205e-05,
+          2.351768809167912e-05,
+          3.532934131736526e-05
+        ],
+        "oxygen_decomposition": [
+          0.00022051587301587304,
+          0.00027426008968609863,
+          0.0002
+        ],
+        "methane_stress": [
+          0.058531746031746025,
+          0.0587942202291978,
+          0.05888223552894211
+        ],
+        "oxygen_stress": [
+          0.5512896825396826,
+          0.9142002989536622,
+          1.0
+        ],
+        "methane_source": [
+          0.0,
+          0.0007680931911534606,
+          -0.00011111111111111109,
+          -0.00016666666666666663
+        ],
+        "oxygen_source": [
+          0.0,
+          -0.00022222222222222223,
+          -0.0002777777777777778,
+          -0.00020532934131736527
+        ],
+        "ebullition_total": [
+          8.236487467090162e-05
+        ],
+        "atmospheric_aerenchyma": [
+          1.1764156397859843e-06
+        ]
+      }
+    },
+    {
+      "name": "neither_limited",
+      "methane": [
+        10.0,
+        10.0,
+        10.0
+      ],
+      "oxygen": [
+        10.0,
+        10.0,
+        10.0
+      ],
+      "production": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxidation": [
+        0.0001,
+        0.0002,
+        0.0003
+      ],
+      "aerenchyma": [
+        2e-05,
+        3e-05,
+        4e-05
+      ],
+      "ebullition": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "oxygen_oxidation": [
+        0.0002,
+        0.0004,
+        0.0006
+      ],
+      "oxygen_decomposition": [
+        0.0004,
+        0.0003,
+        0.0002
+      ],
+      "oxygen_aerenchyma": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "timestep": 1800.0,
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "water_table_layer": 1,
+      "saturated": false,
+      "prognostic_aerenchyma": true,
+      "fixed_aerenchyma_oxidation": 0.25,
+      "surface_thickness": 0.05,
+      "expected": {
+        "oxidation": [
+          0.0001,
+          0.0002,
+          0.0003
+        ],
+        "aerenchyma": [
+          2e-05,
+          3e-05,
+          4e-05
+        ],
+        "ebullition": [
+          0.001,
+          0.002,
+          0.003
+        ],
+        "oxygen_oxidation": [
+          0.0002,
+          0.0004,
+          0.0006
+        ],
+        "oxygen_decomposition": [
+          0.0004,
+          0.0003,
+          0.0002
+        ],
+        "methane_stress": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "oxygen_stress": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "methane_source": [
+          0.0,
+          0.012889999999999999,
+          -0.00221,
+          -0.00331
+        ],
+        "oxygen_source": [
+          0.0,
+          -0.00059,
+          -0.0006799999999999999,
+          -0.00077
+        ],
+        "ebullition_total": [
+          0.0014
+        ],
+        "atmospheric_aerenchyma": [
+          2e-05
+        ]
+      }
+    },
+    {
+      "name": "only_methane_limited",
+      "methane": [
+        0.01,
+        0.01,
+        0.01
+      ],
+      "oxygen": [
+        10.0,
+        10.0,
+        10.0
+      ],
+      "production": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxidation": [
+        0.0001,
+        0.0002,
+        0.0003
+      ],
+      "aerenchyma": [
+        2e-05,
+        3e-05,
+        4e-05
+      ],
+      "ebullition": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "oxygen_oxidation": [
+        0.0002,
+        0.0004,
+        0.0006
+      ],
+      "oxygen_decomposition": [
+        0.0004,
+        0.0003,
+        0.0002
+      ],
+      "oxygen_aerenchyma": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "timestep": 1800.0,
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "water_table_layer": 1,
+      "saturated": false,
+      "prognostic_aerenchyma": true,
+      "fixed_aerenchyma_oxidation": 0.25,
+      "surface_thickness": 0.05,
+      "expected": {
+        "oxidation": [
+          1.3888888888888887e-06,
+          2.29197807673144e-06,
+          3.1936127744510977e-06
+        ],
+        "aerenchyma": [
+          2.7777777777777776e-07,
+          3.4379671150971603e-07,
+          4.2581503659347975e-07
+        ],
+        "ebullition": [
+          1.3888888888888886e-05,
+          2.29197807673144e-05,
+          3.193612774451098e-05
+        ],
+        "oxygen_oxidation": [
+          2.7777777777777775e-06,
+          4.58395615346288e-06,
+          6.3872255489021955e-06
+        ],
+        "oxygen_decomposition": [
+          0.0004,
+          0.0003,
+          0.0002
+        ],
+        "methane_stress": [
+          0.013888888888888886,
+          0.0114598903836572,
+          0.010645375914836993
+        ],
+        "oxygen_stress": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "methane_source": [
+          0.0,
+          0.00014998127810149505,
+          -5.555555555555556e-06,
+          -5.555555555555559e-06
+        ],
+        "oxygen_source": [
+          0.0,
+          -0.00039277777777777775,
+          -0.00028458395615346287,
+          -0.00017638722554890222
+        ],
+        "ebullition_total": [
+          1.5553683365705062e-05
+        ],
+        "atmospheric_aerenchyma": [
+          2.242816310577649e-07
+        ]
+      }
+    },
+    {
+      "name": "only_oxygen_limited",
+      "methane": [
+        10.0,
+        10.0,
+        10.0
+      ],
+      "oxygen": [
+        0.01,
+        0.01,
+        0.01
+      ],
+      "production": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxidation": [
+        0.0001,
+        0.0002,
+        0.0003
+      ],
+      "aerenchyma": [
+        2e-05,
+        3e-05,
+        4e-05
+      ],
+      "ebullition": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "oxygen_oxidation": [
+        0.0002,
+        0.0004,
+        0.0006
+      ],
+      "oxygen_decomposition": [
+        0.0004,
+        0.0003,
+        0.0002
+      ],
+      "oxygen_aerenchyma": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "timestep": 1800.0,
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "water_table_layer": 1,
+      "saturated": false,
+      "prognostic_aerenchyma": true,
+      "fixed_aerenchyma_oxidation": 0.25,
+      "surface_thickness": 0.05,
+      "expected": {
+        "oxidation": [
+          2.5925925925925925e-06,
+          7.301587301587302e-06,
+          1.3333333333333335e-05
+        ],
+        "aerenchyma": [
+          2e-05,
+          3e-05,
+          4e-05
+        ],
+        "ebullition": [
+          0.001,
+          0.002,
+          0.003
+        ],
+        "oxygen_oxidation": [
+          5.185185185185185e-06,
+          1.4603174603174605e-05,
+          2.666666666666667e-05
+        ],
+        "oxygen_decomposition": [
+          1.037037037037037e-05,
+          1.0952380952380951e-05,
+          8.888888888888892e-06
+        ],
+        "methane_stress": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "oxygen_stress": [
+          0.02592592592592592,
+          0.03650793650793651,
+          0.04444444444444445
+        ],
+        "methane_source": [
+          0.0,
+          0.012987407407407406,
+          -0.0020173015873015876,
+          -0.0030233333333333336
+        ],
+        "oxygen_source": [
+          0.0,
+          -5.555555555555554e-06,
+          -5.5555555555555524e-06,
+          -5.555555555555559e-06
+        ],
+        "ebullition_total": [
+          0.0014
+        ],
+        "atmospheric_aerenchyma": [
+          2e-05
+        ]
+      }
+    },
+    {
+      "name": "both_oxygen_more_limiting",
+      "methane": [
+        0.1,
+        0.1,
+        0.1
+      ],
+      "oxygen": [
+        0.001,
+        0.001,
+        0.001
+      ],
+      "production": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxidation": [
+        0.0001,
+        0.0002,
+        0.0003
+      ],
+      "aerenchyma": [
+        2e-05,
+        3e-05,
+        4e-05
+      ],
+      "ebullition": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "oxygen_oxidation": [
+        0.0002,
+        0.0004,
+        0.0006
+      ],
+      "oxygen_decomposition": [
+        0.0004,
+        0.0003,
+        0.0002
+      ],
+      "oxygen_aerenchyma": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "timestep": 1800.0,
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "water_table_layer": 1,
+      "saturated": false,
+      "prognostic_aerenchyma": true,
+      "fixed_aerenchyma_oxidation": 0.25,
+      "surface_thickness": 0.05,
+      "expected": {
+        "oxidation": [
+          1.7592592592592594e-06,
+          5.873015873015874e-06,
+          7.684630738522954e-06
+        ],
+        "aerenchyma": [
+          1.2509077705156137e-06,
+          1.0297912268355618e-06,
+          1.0246174318030606e-06
+        ],
+        "ebullition": [
+          6.254538852578067e-05,
+          6.865274845570412e-05,
+          7.684630738522955e-05
+        ],
+        "oxygen_oxidation": [
+          3.5185185185185187e-06,
+          1.1746031746031748e-05,
+          1.536926147704591e-05
+        ],
+        "oxygen_decomposition": [
+          7.0370370370370375e-06,
+          8.80952380952381e-06,
+          1.5186294078509643e-05
+        ],
+        "methane_stress": [
+          0.06254538852578068,
+          0.034326374227852056,
+          0.025615435795076514
+        ],
+        "oxygen_stress": [
+          0.017592592592592594,
+          0.02936507936507937,
+          0.07593147039254822
+        ],
+        "methane_source": [
+          0.0,
+          0.00037483425203732194,
+          -5.555555555555555e-05,
+          -5.5555555555555565e-05
+        ],
+        "oxygen_source": [
+          0.0,
+          -5.555555555555546e-07,
+          -5.555555555555563e-07,
+          -5.555555555555529e-07
+        ],
+        "ebullition_total": [
+          4.303898075928775e-05
+        ],
+        "atmospheric_aerenchyma": [
+          6.384342519595919e-07
+        ]
+      }
+    },
+    {
+      "name": "both_methane_more_limiting",
+      "methane": [
+        0.001,
+        0.001,
+        0.001
+      ],
+      "oxygen": [
+        0.1,
+        0.1,
+        0.1
+      ],
+      "production": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxidation": [
+        0.0001,
+        0.0002,
+        0.0003
+      ],
+      "aerenchyma": [
+        2e-05,
+        3e-05,
+        4e-05
+      ],
+      "ebullition": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "oxygen_oxidation": [
+        0.0002,
+        0.0004,
+        0.0006
+      ],
+      "oxygen_decomposition": [
+        0.0004,
+        0.0003,
+        0.0002
+      ],
+      "oxygen_aerenchyma": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "timestep": 1800.0,
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "water_table_layer": 1,
+      "saturated": false,
+      "prognostic_aerenchyma": true,
+      "fixed_aerenchyma_oxidation": 0.25,
+      "surface_thickness": 0.05,
+      "expected": {
+        "oxidation": [
+          9.424603174603176e-07,
+          1.8435475834578977e-06,
+          2.7445109780439114e-06
+        ],
+        "aerenchyma": [
+          1.8849206349206352e-07,
+          2.765321375186846e-07,
+          3.659347970725216e-07
+        ],
+        "ebullition": [
+          9.424603174603177e-06,
+          1.8435475834578976e-05,
+          2.744510978043912e-05
+        ],
+        "oxygen_oxidation": [
+          1.8849206349206353e-06,
+          3.6870951669157954e-06,
+          5.489021956087823e-06
+        ],
+        "oxygen_decomposition": [
+          6.367063492063493e-05,
+          7.186846038863977e-05,
+          8.006653359946773e-05
+        ],
+        "methane_stress": [
+          0.009424603174603176,
+          0.009217737917289488,
+          0.00914836992681304
+        ],
+        "oxygen_stress": [
+          0.15917658730158732,
+          0.23956153462879923,
+          0.40033266799733863
+        ],
+        "methane_source": [
+          0.0,
+          0.0001280753286295229,
+          -5.555555555555563e-07,
+          -5.555555555555495e-07
+        ],
+        "oxygen_source": [
+          0.0,
+          -5.555555555555556e-05,
+          -5.555555555555556e-05,
+          -5.555555555555556e-05
+        ],
+        "ebullition_total": [
+          1.2863088418507849e-05
+        ],
+        "atmospheric_aerenchyma": [
+          1.8393607297469975e-07
+        ]
+      }
+    },
+    {
+      "name": "zero_stocks_no_production",
+      "methane": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oxygen": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "production": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oxidation": [
+        0.0001,
+        0.0002,
+        0.0003
+      ],
+      "aerenchyma": [
+        2e-05,
+        3e-05,
+        4e-05
+      ],
+      "ebullition": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "oxygen_oxidation": [
+        0.0002,
+        0.0004,
+        0.0006
+      ],
+      "oxygen_decomposition": [
+        0.0004,
+        0.0003,
+        0.0002
+      ],
+      "oxygen_aerenchyma": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "timestep": 1800.0,
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "water_table_layer": 1,
+      "saturated": false,
+      "prognostic_aerenchyma": true,
+      "fixed_aerenchyma_oxidation": 0.25,
+      "surface_thickness": 0.05,
+      "expected": {
+        "oxidation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "aerenchyma": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ebullition": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "oxygen_oxidation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "oxygen_decomposition": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "methane_stress": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "oxygen_stress": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "methane_source": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "oxygen_source": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ebullition_total": [
+          0.0
+        ],
+        "atmospheric_aerenchyma": [
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "zero_decomposition_recalculation",
+      "methane": [
+        0.001,
+        0.001,
+        0.001
+      ],
+      "oxygen": [
+        0.1,
+        0.1,
+        0.1
+      ],
+      "production": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxidation": [
+        0.0001,
+        0.0002,
+        0.0003
+      ],
+      "aerenchyma": [
+        2e-05,
+        3e-05,
+        4e-05
+      ],
+      "ebullition": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "oxygen_oxidation": [
+        0.0002,
+        0.0004,
+        0.0006
+      ],
+      "oxygen_decomposition": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oxygen_aerenchyma": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "timestep": 1800.0,
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "water_table_layer": 1,
+      "saturated": false,
+      "prognostic_aerenchyma": true,
+      "fixed_aerenchyma_oxidation": 0.25,
+      "surface_thickness": 0.05,
+      "expected": {
+        "oxidation": [
+          9.424603174603176e-07,
+          1.8435475834578977e-06,
+          2.7445109780439114e-06
+        ],
+        "aerenchyma": [
+          1.8849206349206352e-07,
+          2.765321375186846e-07,
+          3.659347970725216e-07
+        ],
+        "ebullition": [
+          9.424603174603177e-06,
+          1.8435475834578976e-05,
+          2.744510978043912e-05
+        ],
+        "oxygen_oxidation": [
+          1.8849206349206353e-06,
+          3.6870951669157954e-06,
+          5.489021956087823e-06
+        ],
+        "oxygen_decomposition": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "methane_stress": [
+          0.009424603174603176,
+          0.009217737917289488,
+          0.00914836992681304
+        ],
+        "oxygen_stress": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "methane_source": [
+          0.0,
+          0.0001280753286295229,
+          -5.555555555555563e-07,
+          -5.555555555555495e-07
+        ],
+        "oxygen_source": [
+          0.0,
+          8.115079365079366e-06,
+          1.6312904833084207e-05,
+          2.4510978043912176e-05
+        ],
+        "ebullition_total": [
+          1.2863088418507849e-05
+        ],
+        "atmospheric_aerenchyma": [
+          1.8393607297469975e-07
+        ]
+      }
+    },
+    {
+      "name": "zero_other_ch4_sinks_recalculation",
+      "methane": [
+        0.1,
+        0.1,
+        0.1
+      ],
+      "oxygen": [
+        0.001,
+        0.001,
+        0.001
+      ],
+      "production": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxidation": [
+        0.0001,
+        0.0002,
+        0.0003
+      ],
+      "aerenchyma": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ebullition": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oxygen_oxidation": [
+        0.0002,
+        0.0004,
+        0.0006
+      ],
+      "oxygen_decomposition": [
+        0.0004,
+        0.0003,
+        0.0002
+      ],
+      "oxygen_aerenchyma": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "timestep": 1800.0,
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "water_table_layer": 1,
+      "saturated": false,
+      "prognostic_aerenchyma": true,
+      "fixed_aerenchyma_oxidation": 0.25,
+      "surface_thickness": 0.05,
+      "expected": {
+        "oxidation": [
+          1.7592592592592594e-06,
+          5.873015873015874e-06,
+          1.1458333333333333e-05
+        ],
+        "aerenchyma": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ebullition": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "oxygen_oxidation": [
+          3.5185185185185187e-06,
+          1.1746031746031748e-05,
+          2.2916666666666667e-05
+        ],
+        "oxygen_decomposition": [
+          7.0370370370370375e-06,
+          8.80952380952381e-06,
+          7.63888888888889e-06
+        ],
+        "methane_stress": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "oxygen_stress": [
+          0.017592592592592594,
+          0.02936507936507937,
+          0.03819444444444445
+        ],
+        "methane_source": [
+          0.0,
+          8.240740740740741e-06,
+          1.4126984126984128e-05,
+          1.8541666666666666e-05
+        ],
+        "oxygen_source": [
+          0.0,
+          -5.555555555555546e-07,
+          -5.555555555555563e-07,
+          -5.555555555555596e-07
+        ],
+        "ebullition_total": [
+          0.0
+        ],
+        "atmospheric_aerenchyma": [
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "zero_demands",
+      "methane": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "oxygen": [
+        0.4,
+        0.5,
+        0.6
+      ],
+      "production": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxidation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "aerenchyma": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ebullition": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oxygen_oxidation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oxygen_decomposition": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oxygen_aerenchyma": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "timestep": 1800.0,
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "water_table_layer": 1,
+      "saturated": false,
+      "prognostic_aerenchyma": true,
+      "fixed_aerenchyma_oxidation": 0.25,
+      "surface_thickness": 0.05,
+      "expected": {
+        "oxidation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "aerenchyma": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ebullition": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "oxygen_oxidation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "oxygen_decomposition": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "methane_stress": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "oxygen_stress": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "methane_source": [
+          0.0,
+          1e-05,
+          2e-05,
+          3e-05
+        ],
+        "oxygen_source": [
+          0.0,
+          1e-05,
+          2e-05,
+          3e-05
+        ],
+        "ebullition_total": [
+          0.0
+        ],
+        "atmospheric_aerenchyma": [
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "oxygen_import_releases_limitation",
+      "methane": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "oxygen": [
+        0.4,
+        0.5,
+        0.6
+      ],
+      "production": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxidation": [
+        0.0001,
+        0.0002,
+        0.0003
+      ],
+      "aerenchyma": [
+        2e-05,
+        3e-05,
+        4e-05
+      ],
+      "ebullition": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "oxygen_oxidation": [
+        0.0002,
+        0.0004,
+        0.0006
+      ],
+      "oxygen_decomposition": [
+        0.0004,
+        0.0003,
+        0.0002
+      ],
+      "oxygen_aerenchyma": [
+        0.01,
+        0.01,
+        0.01
+      ],
+      "timestep": 1800.0,
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "water_table_layer": 1,
+      "saturated": false,
+      "prognostic_aerenchyma": true,
+      "fixed_aerenchyma_oxidation": 0.25,
+      "surface_thickness": 0.05,
+      "expected": {
+        "oxidation": [
+          5.853174603174603e-06,
+          1.175884404583956e-05,
+          1.766467065868263e-05
+        ],
+        "aerenchyma": [
+          1.1706349206349205e-06,
+          1.763826606875934e-06,
+          2.3552894211576847e-06
+        ],
+        "ebullition": [
+          5.853174603174603e-05,
+          0.0001175884404583956,
+          0.00017664670658682632
+        ],
+        "oxygen_oxidation": [
+          1.1706349206349205e-05,
+          2.351768809167912e-05,
+          3.532934131736526e-05
+        ],
+        "oxygen_decomposition": [
+          0.0004,
+          0.0003,
+          0.0002
+        ],
+        "methane_stress": [
+          0.058531746031746025,
+          0.0587942202291978,
+          0.05888223552894211
+        ],
+        "oxygen_stress": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "methane_source": [
+          0.0,
+          0.0007680931911534606,
+          -0.00011111111111111109,
+          -0.00016666666666666663
+        ],
+        "oxygen_source": [
+          0.0,
+          0.009588293650793651,
+          0.00967648231190832,
+          0.009764670658682636
+        ],
+        "ebullition_total": [
+          8.236487467090162e-05
+        ],
+        "atmospheric_aerenchyma": [
+          1.1764156397859843e-06
+        ]
+      }
+    },
+    {
+      "name": "production_releases_limitation",
+      "methane": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "oxygen": [
+        0.4,
+        0.5,
+        0.6
+      ],
+      "production": [
+        0.01,
+        0.01,
+        0.01
+      ],
+      "oxidation": [
+        0.0001,
+        0.0002,
+        0.0003
+      ],
+      "aerenchyma": [
+        2e-05,
+        3e-05,
+        4e-05
+      ],
+      "ebullition": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "oxygen_oxidation": [
+        0.0002,
+        0.0004,
+        0.0006
+      ],
+      "oxygen_decomposition": [
+        0.0004,
+        0.0003,
+        0.0002
+      ],
+      "oxygen_aerenchyma": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "timestep": 1800.0,
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "water_table_layer": 1,
+      "saturated": false,
+      "prognostic_aerenchyma": true,
+      "fixed_aerenchyma_oxidation": 0.25,
+      "surface_thickness": 0.05,
+      "expected": {
+        "oxidation": [
+          3.8703703703703705e-05,
+          8.507936507936508e-05,
+          0.00013625
+        ],
+        "aerenchyma": [
+          2e-05,
+          3e-05,
+          4e-05
+        ],
+        "ebullition": [
+          0.001,
+          0.002,
+          0.003
+        ],
+        "oxygen_oxidation": [
+          7.740740740740741e-05,
+          0.00017015873015873017,
+          0.0002725
+        ],
+        "oxygen_decomposition": [
+          0.00015481481481481482,
+          0.0001276190476190476,
+          9.083333333333335e-05
+        ],
+        "methane_stress": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "oxygen_stress": [
+          0.387037037037037,
+          0.4253968253968254,
+          0.4541666666666667
+        ],
+        "methane_source": [
+          0.0,
+          0.022941296296296296,
+          0.007884920634920635,
+          0.006823750000000001
+        ],
+        "oxygen_source": [
+          0.0,
+          -0.00022222222222222223,
+          -0.0002777777777777778,
+          -0.0003333333333333333
+        ],
+        "ebullition_total": [
+          0.0014
+        ],
+        "atmospheric_aerenchyma": [
+          2e-05
+        ]
+      }
+    },
+    {
+      "name": "fixed_rhizosphere_fraction",
+      "methane": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "oxygen": [
+        0.4,
+        0.5,
+        0.6
+      ],
+      "production": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxidation": [
+        0.0001,
+        0.0002,
+        0.0003
+      ],
+      "aerenchyma": [
+        2e-05,
+        3e-05,
+        4e-05
+      ],
+      "ebullition": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "oxygen_oxidation": [
+        0.0002,
+        0.0004,
+        0.0006
+      ],
+      "oxygen_decomposition": [
+        0.0004,
+        0.0003,
+        0.0002
+      ],
+      "oxygen_aerenchyma": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "timestep": 1800.0,
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "water_table_layer": 1,
+      "saturated": false,
+      "prognostic_aerenchyma": false,
+      "fixed_aerenchyma_oxidation": 0.25,
+      "surface_thickness": 0.05,
+      "expected": {
+        "oxidation": [
+          6.145833333333333e-06,
+          1.2199800697558544e-05,
+          1.825349301397205e-05
+        ],
+        "aerenchyma": [
+          8.779761904761904e-07,
+          1.3228699551569506e-06,
+          1.7664670658682636e-06
+        ],
+        "ebullition": [
+          5.853174603174603e-05,
+          0.0001175884404583956,
+          0.00017664670658682632
+        ],
+        "oxygen_oxidation": [
+          1.1706349206349205e-05,
+          2.351768809167912e-05,
+          3.532934131736526e-05
+        ],
+        "oxygen_decomposition": [
+          0.00022051587301587304,
+          0.00027426008968609863,
+          0.0002
+        ],
+        "methane_stress": [
+          0.058531746031746025,
+          0.0587942202291978,
+          0.05888223552894211
+        ],
+        "oxygen_stress": [
+          0.5512896825396826,
+          0.9142002989536622,
+          1.0
+        ],
+        "methane_source": [
+          0.0,
+          0.0007680931911534606,
+          -0.00011111111111111109,
+          -0.00016666666666666663
+        ],
+        "oxygen_source": [
+          0.0,
+          -0.00022222222222222223,
+          -0.0002777777777777778,
+          -0.00020532934131736527
+        ],
+        "ebullition_total": [
+          8.236487467090162e-05
+        ],
+        "atmospheric_aerenchyma": [
+          8.823117298394882e-07
+        ]
+      }
+    },
+    {
+      "name": "fixed_rhizosphere_all",
+      "methane": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "oxygen": [
+        0.4,
+        0.5,
+        0.6
+      ],
+      "production": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxidation": [
+        0.0001,
+        0.0002,
+        0.0003
+      ],
+      "aerenchyma": [
+        2e-05,
+        3e-05,
+        4e-05
+      ],
+      "ebullition": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "oxygen_oxidation": [
+        0.0002,
+        0.0004,
+        0.0006
+      ],
+      "oxygen_decomposition": [
+        0.0004,
+        0.0003,
+        0.0002
+      ],
+      "oxygen_aerenchyma": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "timestep": 1800.0,
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "water_table_layer": 1,
+      "saturated": false,
+      "prognostic_aerenchyma": false,
+      "fixed_aerenchyma_oxidation": 1.0,
+      "surface_thickness": 0.05,
+      "expected": {
+        "oxidation": [
+          7.023809523809523e-06,
+          1.3522670652715495e-05,
+          2.0019960079840315e-05
+        ],
+        "aerenchyma": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ebullition": [
+          5.853174603174603e-05,
+          0.0001175884404583956,
+          0.00017664670658682632
+        ],
+        "oxygen_oxidation": [
+          1.1706349206349205e-05,
+          2.351768809167912e-05,
+          3.532934131736526e-05
+        ],
+        "oxygen_decomposition": [
+          0.00022051587301587304,
+          0.00027426008968609863,
+          0.0002
+        ],
+        "methane_stress": [
+          0.058531746031746025,
+          0.0587942202291978,
+          0.05888223552894211
+        ],
+        "oxygen_stress": [
+          0.5512896825396826,
+          0.9142002989536622,
+          1.0
+        ],
+        "methane_source": [
+          0.0,
+          0.0007680931911534606,
+          -0.00011111111111111109,
+          -0.00016666666666666663
+        ],
+        "oxygen_source": [
+          0.0,
+          -0.00022222222222222223,
+          -0.0002777777777777778,
+          -0.00020532934131736527
+        ],
+        "ebullition_total": [
+          8.236487467090162e-05
+        ],
+        "atmospheric_aerenchyma": [
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "bubbles_to_virtual_unsaturated_layer",
+      "methane": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "oxygen": [
+        0.4,
+        0.5,
+        0.6
+      ],
+      "production": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxidation": [
+        0.0001,
+        0.0002,
+        0.0003
+      ],
+      "aerenchyma": [
+        2e-05,
+        3e-05,
+        4e-05
+      ],
+      "ebullition": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "oxygen_oxidation": [
+        0.0002,
+        0.0004,
+        0.0006
+      ],
+      "oxygen_decomposition": [
+        0.0004,
+        0.0003,
+        0.0002
+      ],
+      "oxygen_aerenchyma": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "timestep": 1800.0,
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "water_table_layer": 0,
+      "saturated": false,
+      "prognostic_aerenchyma": true,
+      "fixed_aerenchyma_oxidation": 0.25,
+      "surface_thickness": 0.05,
+      "expected": {
+        "oxidation": [
+          5.853174603174603e-06,
+          1.175884404583956e-05,
+          1.766467065868263e-05
+        ],
+        "aerenchyma": [
+          1.1706349206349205e-06,
+          1.763826606875934e-06,
+          2.3552894211576847e-06
+        ],
+        "ebullition": [
+          5.853174603174603e-05,
+          0.0001175884404583956,
+          0.00017664670658682632
+        ],
+        "oxygen_oxidation": [
+          1.1706349206349205e-05,
+          2.351768809167912e-05,
+          3.532934131736526e-05
+        ],
+        "oxygen_decomposition": [
+          0.00022051587301587304,
+          0.00027426008968609863,
+          0.0002
+        ],
+        "methane_stress": [
+          0.058531746031746025,
+          0.0587942202291978,
+          0.05888223552894211
+        ],
+        "oxygen_stress": [
+          0.5512896825396826,
+          0.9142002989536622,
+          1.0
+        ],
+        "methane_source": [
+          0.0016472974934180324,
+          -5.555555555555555e-05,
+          -0.00011111111111111109,
+          -0.00016666666666666663
+        ],
+        "oxygen_source": [
+          0.0,
+          -0.00022222222222222223,
+          -0.0002777777777777778,
+          -0.00020532934131736527
+        ],
+        "ebullition_total": [
+          8.236487467090162e-05
+        ],
+        "atmospheric_aerenchyma": [
+          1.1764156397859843e-06
+        ]
+      }
+    },
+    {
+      "name": "bubbles_to_atmosphere_saturated",
+      "methane": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "oxygen": [
+        0.4,
+        0.5,
+        0.6
+      ],
+      "production": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxidation": [
+        0.0001,
+        0.0002,
+        0.0003
+      ],
+      "aerenchyma": [
+        2e-05,
+        3e-05,
+        4e-05
+      ],
+      "ebullition": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "oxygen_oxidation": [
+        0.0002,
+        0.0004,
+        0.0006
+      ],
+      "oxygen_decomposition": [
+        0.0004,
+        0.0003,
+        0.0002
+      ],
+      "oxygen_aerenchyma": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "timestep": 1800.0,
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "water_table_layer": 0,
+      "saturated": true,
+      "prognostic_aerenchyma": true,
+      "fixed_aerenchyma_oxidation": 0.25,
+      "surface_thickness": 0.05,
+      "expected": {
+        "oxidation": [
+          5.853174603174603e-06,
+          1.175884404583956e-05,
+          1.766467065868263e-05
+        ],
+        "aerenchyma": [
+          1.1706349206349205e-06,
+          1.763826606875934e-06,
+          2.3552894211576847e-06
+        ],
+        "ebullition": [
+          5.853174603174603e-05,
+          0.0001175884404583956,
+          0.00017664670658682632
+        ],
+        "oxygen_oxidation": [
+          1.1706349206349205e-05,
+          2.351768809167912e-05,
+          3.532934131736526e-05
+        ],
+        "oxygen_decomposition": [
+          0.00022051587301587304,
+          0.00027426008968609863,
+          0.0002
+        ],
+        "methane_stress": [
+          0.058531746031746025,
+          0.0587942202291978,
+          0.05888223552894211
+        ],
+        "oxygen_stress": [
+          0.5512896825396826,
+          0.9142002989536622,
+          1.0
+        ],
+        "methane_source": [
+          0.0,
+          -5.555555555555555e-05,
+          -0.00011111111111111109,
+          -0.00016666666666666663
+        ],
+        "oxygen_source": [
+          0.0,
+          -0.00022222222222222223,
+          -0.0002777777777777778,
+          -0.00020532934131736527
+        ],
+        "ebullition_total": [
+          8.236487467090162e-05
+        ],
+        "atmospheric_aerenchyma": [
+          1.1764156397859843e-06
+        ]
+      }
+    },
+    {
+      "name": "bubbles_to_last_layer",
+      "methane": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "oxygen": [
+        0.4,
+        0.5,
+        0.6
+      ],
+      "production": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxidation": [
+        0.0001,
+        0.0002,
+        0.0003
+      ],
+      "aerenchyma": [
+        2e-05,
+        3e-05,
+        4e-05
+      ],
+      "ebullition": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "oxygen_oxidation": [
+        0.0002,
+        0.0004,
+        0.0006
+      ],
+      "oxygen_decomposition": [
+        0.0004,
+        0.0003,
+        0.0002
+      ],
+      "oxygen_aerenchyma": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "timestep": 1800.0,
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "water_table_layer": 3,
+      "saturated": false,
+      "prognostic_aerenchyma": true,
+      "fixed_aerenchyma_oxidation": 0.25,
+      "surface_thickness": 0.05,
+      "expected": {
+        "oxidation": [
+          5.853174603174603e-06,
+          1.175884404583956e-05,
+          1.766467065868263e-05
+        ],
+        "aerenchyma": [
+          1.1706349206349205e-06,
+          1.763826606875934e-06,
+          2.3552894211576847e-06
+        ],
+        "ebullition": [
+          5.853174603174603e-05,
+          0.0001175884404583956,
+          0.00017664670658682632
+        ],
+        "oxygen_oxidation": [
+          1.1706349206349205e-05,
+          2.351768809167912e-05,
+          3.532934131736526e-05
+        ],
+        "oxygen_decomposition": [
+          0.00022051587301587304,
+          0.00027426008968609863,
+          0.0002
+        ],
+        "methane_stress": [
+          0.058531746031746025,
+          0.0587942202291978,
+          0.05888223552894211
+        ],
+        "oxygen_stress": [
+          0.5512896825396826,
+          0.9142002989536622,
+          1.0
+        ],
+        "methane_source": [
+          0.0,
+          -5.555555555555555e-05,
+          -0.00011111111111111109,
+          0.00010788291556967211
+        ],
+        "oxygen_source": [
+          0.0,
+          -0.00022222222222222223,
+          -0.0002777777777777778,
+          -0.00020532934131736527
+        ],
+        "ebullition_total": [
+          8.236487467090162e-05
+        ],
+        "atmospheric_aerenchyma": [
+          1.1764156397859843e-06
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "metadata": {
+    "source_sha256": {
+      "src/biogeophys/SurfaceRadiationMod.F90": "249bb7441a2a66fa549b3c5391999d2fe2760817908c8f58bf97670c64be3030",
+      "src/biogeophys/SoilTemperatureMod.F90": "6f11cce1629cf382952530294cde0c774188bb158f38cca0620b264323b791ce",
+      "src/biogeophys/BalanceCheckMod.F90": "1e6a53ee682bddcac291fc2500cb8761275b63f05322674ad684741ba1066f0e"
+    },
+    "compiler": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0",
+    "ctsm_revision": "f302090baae41eb99907df4e223fae2e0cc4ed3a"
+  },
+  "boundary": "Source tile absorption/common-mean branches, sabg_chk and solar/SEB expressions. Harness supplies transmitted flux, cached albedo blend and a thermally closed sink; no heat solve.",
+  "cases": [
+    {
+      "cached_fraction": 0.2,
+      "current_fraction": 0.6,
+      "resolved": true,
+      "subgrid": true,
+      "lake": false,
+      "expected": [
+        179.5,
+        77.0,
+        159.0,
+        118.0,
+        0.0,
+        0.0,
+        -41.0,
+        -41.0
+      ]
+    },
+    {
+      "cached_fraction": 0.7,
+      "current_fraction": 0.1,
+      "resolved": true,
+      "subgrid": true,
+      "lake": false,
+      "expected": [
+        179.5,
+        77.0,
+        107.75,
+        169.25,
+        0.0,
+        0.0,
+        61.5,
+        61.5
+      ]
+    },
+    {
+      "cached_fraction": 0.2,
+      "current_fraction": 0.2,
+      "resolved": true,
+      "subgrid": true,
+      "lake": false,
+      "expected": [
+        179.5,
+        77.0,
+        159.0,
+        159.0,
+        0.0,
+        0.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "cached_fraction": 0.7,
+      "current_fraction": 0.1,
+      "resolved": false,
+      "subgrid": true,
+      "lake": false,
+      "expected": [
+        107.75,
+        107.75,
+        107.75,
+        107.75000000000001,
+        0.0,
+        0.0,
+        1.4210854715202004e-14,
+        -0.0
+      ]
+    },
+    {
+      "cached_fraction": 0.7,
+      "current_fraction": 0.1,
+      "resolved": true,
+      "subgrid": false,
+      "lake": false,
+      "expected": [
+        107.75,
+        107.75,
+        107.75,
+        107.75000000000001,
+        0.0,
+        0.0,
+        1.4210854715202004e-14,
+        -0.0
+      ]
+    },
+    {
+      "cached_fraction": 0.7,
+      "current_fraction": 0.1,
+      "resolved": true,
+      "subgrid": true,
+      "lake": true,
+      "expected": [
+        107.75,
+        107.75,
+        107.75,
+        107.75000000000001,
+        0.0,
+        0.0,
+        1.4210854715202004e-14,
+        -0.0
+      ]
+    }
+  ]
+}

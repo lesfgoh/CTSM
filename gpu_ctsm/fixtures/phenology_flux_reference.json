@@ -1,0 +1,739 @@
+{
+  "scope": "Extracted C12 pool and additive turnover/net-allocation statements; one storage slot, leaf three age slots, scalar root/stems; supplied decisions, no phenology environmental state machine",
+  "source_sha256": {
+    "src/fates/parteh/PRTLossFluxesMod.F90": "7e6216f021b0a82892b76b4c1ef02922a1d393b4ce89c809782c4da115a310c5"
+  },
+  "fates_revision": "c62abca2214059b2ed1710f596fb666365c63f61",
+  "compiler": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0",
+  "cases": [
+    {
+      "name": "drop_leaf_0.0",
+      "events": [
+        {
+          "action": "drop",
+          "organ": "leaf",
+          "fraction": 0.0
+        }
+      ],
+      "woody": true,
+      "expected": [
+        1.0,
+        2.0,
+        3.0,
+        2.0,
+        5.0,
+        10.0,
+        4.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "drop_leaf_0.25",
+      "events": [
+        {
+          "action": "drop",
+          "organ": "leaf",
+          "fraction": 0.25
+        }
+      ],
+      "woody": true,
+      "expected": [
+        0.75,
+        1.5,
+        2.25,
+        2.0,
+        5.0,
+        10.0,
+        4.0,
+        0.25,
+        0.5,
+        0.75,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "drop_leaf_1.0",
+      "events": [
+        {
+          "action": "drop",
+          "organ": "leaf",
+          "fraction": 1.0
+        }
+      ],
+      "woody": true,
+      "expected": [
+        0.0,
+        0.0,
+        0.0,
+        2.0,
+        5.0,
+        10.0,
+        4.0,
+        1.0,
+        2.0,
+        3.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "flush_leaf",
+      "events": [
+        {
+          "action": "flush",
+          "organ": "leaf",
+          "fraction": 0.25
+        }
+      ],
+      "woody": true,
+      "expected": [
+        2.0,
+        2.0,
+        3.0,
+        2.0,
+        5.0,
+        10.0,
+        3.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -1.0
+      ]
+    },
+    {
+      "name": "drop_fine_root_0.0",
+      "events": [
+        {
+          "action": "drop",
+          "organ": "fine_root",
+          "fraction": 0.0
+        }
+      ],
+      "woody": true,
+      "expected": [
+        1.0,
+        2.0,
+        3.0,
+        2.0,
+        5.0,
+        10.0,
+        4.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "drop_fine_root_0.25",
+      "events": [
+        {
+          "action": "drop",
+          "organ": "fine_root",
+          "fraction": 0.25
+        }
+      ],
+      "woody": true,
+      "expected": [
+        1.0,
+        2.0,
+        3.0,
+        1.5,
+        5.0,
+        10.0,
+        4.0,
+        0.0,
+        0.0,
+        0.0,
+        0.5,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "drop_fine_root_1.0",
+      "events": [
+        {
+          "action": "drop",
+          "organ": "fine_root",
+          "fraction": 1.0
+        }
+      ],
+      "woody": true,
+      "expected": [
+        1.0,
+        2.0,
+        3.0,
+        0.0,
+        5.0,
+        10.0,
+        4.0,
+        0.0,
+        0.0,
+        0.0,
+        2.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "flush_fine_root",
+      "events": [
+        {
+          "action": "flush",
+          "organ": "fine_root",
+          "fraction": 0.25
+        }
+      ],
+      "woody": true,
+      "expected": [
+        1.0,
+        2.0,
+        3.0,
+        3.0,
+        5.0,
+        10.0,
+        3.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        -1.0
+      ]
+    },
+    {
+      "name": "drop_sapwood_0.0",
+      "events": [
+        {
+          "action": "drop",
+          "organ": "sapwood",
+          "fraction": 0.0
+        }
+      ],
+      "woody": false,
+      "expected": [
+        1.0,
+        2.0,
+        3.0,
+        2.0,
+        5.0,
+        10.0,
+        4.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "drop_sapwood_0.25",
+      "events": [
+        {
+          "action": "drop",
+          "organ": "sapwood",
+          "fraction": 0.25
+        }
+      ],
+      "woody": false,
+      "expected": [
+        1.0,
+        2.0,
+        3.0,
+        2.0,
+        3.75,
+        10.0,
+        4.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.25,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "drop_sapwood_1.0",
+      "events": [
+        {
+          "action": "drop",
+          "organ": "sapwood",
+          "fraction": 1.0
+        }
+      ],
+      "woody": false,
+      "expected": [
+        1.0,
+        2.0,
+        3.0,
+        2.0,
+        0.0,
+        10.0,
+        4.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        5.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "flush_sapwood",
+      "events": [
+        {
+          "action": "flush",
+          "organ": "sapwood",
+          "fraction": 0.25
+        }
+      ],
+      "woody": false,
+      "expected": [
+        1.0,
+        2.0,
+        3.0,
+        2.0,
+        6.0,
+        10.0,
+        3.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        -1.0
+      ]
+    },
+    {
+      "name": "drop_structural_0.0",
+      "events": [
+        {
+          "action": "drop",
+          "organ": "structural",
+          "fraction": 0.0
+        }
+      ],
+      "woody": false,
+      "expected": [
+        1.0,
+        2.0,
+        3.0,
+        2.0,
+        5.0,
+        10.0,
+        4.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "drop_structural_0.25",
+      "events": [
+        {
+          "action": "drop",
+          "organ": "structural",
+          "fraction": 0.25
+        }
+      ],
+      "woody": false,
+      "expected": [
+        1.0,
+        2.0,
+        3.0,
+        2.0,
+        5.0,
+        7.5,
+        4.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        2.5,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "drop_structural_1.0",
+      "events": [
+        {
+          "action": "drop",
+          "organ": "structural",
+          "fraction": 1.0
+        }
+      ],
+      "woody": false,
+      "expected": [
+        1.0,
+        2.0,
+        3.0,
+        2.0,
+        5.0,
+        0.0,
+        4.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        10.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "flush_structural",
+      "events": [
+        {
+          "action": "flush",
+          "organ": "structural",
+          "fraction": 0.25
+        }
+      ],
+      "woody": false,
+      "expected": [
+        1.0,
+        2.0,
+        3.0,
+        2.0,
+        5.0,
+        11.0,
+        3.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.9999999999999999,
+        -1.0
+      ]
+    },
+    {
+      "name": "sequential_storage",
+      "events": [
+        {
+          "action": "flush",
+          "organ": "leaf",
+          "fraction": 0.25
+        },
+        {
+          "action": "flush",
+          "organ": "fine_root",
+          "fraction": 0.5
+        }
+      ],
+      "woody": true,
+      "expected": [
+        2.0,
+        2.0,
+        3.0,
+        3.5,
+        5.0,
+        10.0,
+        1.5,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        1.5,
+        0.0,
+        0.0,
+        -2.5
+      ]
+    },
+    {
+      "name": "drop_then_flush",
+      "events": [
+        {
+          "action": "drop",
+          "organ": "leaf",
+          "fraction": 0.5
+        },
+        {
+          "action": "flush",
+          "organ": "leaf",
+          "fraction": 0.25
+        }
+      ],
+      "woody": true,
+      "expected": [
+        1.5,
+        1.0,
+        1.5,
+        2.0,
+        5.0,
+        10.0,
+        3.0,
+        0.5,
+        1.0,
+        1.5,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -1.0
+      ]
+    },
+    {
+      "name": "flush_then_drop",
+      "events": [
+        {
+          "action": "flush",
+          "organ": "leaf",
+          "fraction": 0.25
+        },
+        {
+          "action": "drop",
+          "organ": "leaf",
+          "fraction": 0.5
+        }
+      ],
+      "woody": true,
+      "expected": [
+        1.0,
+        1.0,
+        1.5,
+        2.0,
+        5.0,
+        10.0,
+        3.0,
+        1.0,
+        1.0,
+        1.5,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -1.0
+      ]
+    },
+    {
+      "name": "excess_flush",
+      "events": [
+        {
+          "action": "flush",
+          "organ": "leaf",
+          "fraction": 1.2
+        }
+      ],
+      "woody": true,
+      "expected": [
+        5.8,
+        2.0,
+        3.0,
+        2.0,
+        5.0,
+        10.0,
+        -0.7999999999999998,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        4.8,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -4.8
+      ]
+    },
+    {
+      "name": "excess_drop",
+      "events": [
+        {
+          "action": "drop",
+          "organ": "leaf",
+          "fraction": 1.2
+        }
+      ],
+      "woody": true,
+      "expected": [
+        -0.19999999999999996,
+        -0.3999999999999999,
+        -0.5999999999999996,
+        2.0,
+        5.0,
+        10.0,
+        4.0,
+        1.2,
+        2.4,
+        3.5999999999999996,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ]
+}

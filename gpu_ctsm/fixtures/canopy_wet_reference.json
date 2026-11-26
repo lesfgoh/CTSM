@@ -1,0 +1,76 @@
+{
+  "metadata": {
+    "source": "src/biogeophys/CanopyHydrologyMod.F90",
+    "source_sha256": "a739b3a5cb6f42e3931c4faeedbbdfe964508c9d23a0464b2ec107bff52a5019",
+    "ctsm_revision": "f302090baae41eb99907df4e223fae2e0cc4ed3a",
+    "compiler": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0",
+    "boundary": "Extracted BulkDiag_FracWet branch; supplied prior snow-cover diagnostic and ordinary-land parameters."
+  },
+  "cases": [
+    {
+      "liquid": 0.0,
+      "snow": 0.0,
+      "lai": 1.5,
+      "sai": 0.3,
+      "exposed": true,
+      "previous": 0.4,
+      "expected": [
+        0.0,
+        0.8333333333333333,
+        0.0
+      ]
+    },
+    {
+      "liquid": 0.1,
+      "snow": 0.2,
+      "lai": 1.5,
+      "sai": 0.3,
+      "exposed": true,
+      "previous": 0.1,
+      "expected": [
+        1.0,
+        0.0,
+        0.7192230933248643
+      ]
+    },
+    {
+      "liquid": 0.0,
+      "snow": 4.0,
+      "lai": 0.4,
+      "sai": 0.2,
+      "exposed": true,
+      "previous": 0.2,
+      "expected": [
+        1.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "liquid": 0.2,
+      "snow": 0.3,
+      "lai": 1.0,
+      "sai": 0.2,
+      "exposed": false,
+      "previous": 0.6,
+      "expected": [
+        0.0,
+        0.0,
+        0.6
+      ]
+    },
+    {
+      "liquid": 0.0,
+      "snow": 0.0,
+      "lai": 0.0,
+      "sai": 0.0,
+      "exposed": false,
+      "previous": 0.9,
+      "expected": [
+        0.0,
+        0.0,
+        0.9
+      ]
+    }
+  ]
+}

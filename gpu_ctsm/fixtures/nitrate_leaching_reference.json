@@ -1,0 +1,1099 @@
+{
+  "scope": "Complete split-mineral-N leaching body and native NStateUpdateLeaching with type/data adapters",
+  "ctsm_revision": "f302090baae41eb99907df4e223fae2e0cc4ed3a",
+  "source_sha256": {
+    "src/soilbiogeochem/SoilBiogeochemNLeachingMod.F90": "17a829136da30be2ccf1bad2d790922a64a38de41bcfa13abf25cc4c823ce84b",
+    "src/biogeochem/CNNStateUpdate3Mod.F90": "cbd3949a7b6285cf139d834bc62992e2207ee7ac38c353a63dfb1ed3482c2fe2"
+  },
+  "compiler": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0",
+  "cases": [
+    {
+      "name": "ordinary",
+      "nitrate": [
+        0.3,
+        0.6,
+        0.9
+      ],
+      "ammonium": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "liquid": [
+        5.0,
+        20.0,
+        40.0,
+        100.0
+      ],
+      "interfaces": [
+        0.0,
+        0.02,
+        0.08,
+        0.3,
+        1.0
+      ],
+      "thickness": [
+        0.02,
+        0.06,
+        0.22,
+        0.7
+      ],
+      "drainage": 0.002,
+      "surface_runoff": 0.001,
+      "soluble_fraction": 0.4,
+      "timestep": 1800.0,
+      "allow_roundoff": false,
+      "movement": false,
+      "movement_leaching": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "water": [
+          165.0,
+          15.000000248352688
+        ],
+        "drainage": [
+          1.4545454545454544e-06,
+          2.909090909090909e-06,
+          4.363636363636364e-06
+        ],
+        "runoff": [
+          7.999999867545234e-06,
+          1.5999999735090472e-05,
+          0.0
+        ],
+        "nitrate": [
+          0.28298181842023673,
+          0.5659636368404735,
+          0.8921454545454546
+        ]
+      }
+    },
+    {
+      "name": "zero_outflow",
+      "nitrate": [
+        0.3,
+        0.6,
+        0.9
+      ],
+      "ammonium": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "liquid": [
+        5.0,
+        20.0,
+        40.0,
+        100.0
+      ],
+      "interfaces": [
+        0.0,
+        0.02,
+        0.08,
+        0.3,
+        1.0
+      ],
+      "thickness": [
+        0.02,
+        0.06,
+        0.22,
+        0.7
+      ],
+      "drainage": 0.0,
+      "surface_runoff": 0.0,
+      "soluble_fraction": 0.4,
+      "timestep": 1800.0,
+      "allow_roundoff": false,
+      "movement": false,
+      "movement_leaching": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "water": [
+          165.0,
+          15.000000248352688
+        ],
+        "drainage": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "runoff": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "nitrate": [
+          0.3,
+          0.6,
+          0.9
+        ]
+      }
+    },
+    {
+      "name": "negative_drainage",
+      "nitrate": [
+        0.3,
+        0.6,
+        0.9
+      ],
+      "ammonium": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "liquid": [
+        5.0,
+        20.0,
+        40.0,
+        100.0
+      ],
+      "interfaces": [
+        0.0,
+        0.02,
+        0.08,
+        0.3,
+        1.0
+      ],
+      "thickness": [
+        0.02,
+        0.06,
+        0.22,
+        0.7
+      ],
+      "drainage": -0.002,
+      "surface_runoff": 0.001,
+      "soluble_fraction": 0.4,
+      "timestep": 1800.0,
+      "allow_roundoff": false,
+      "movement": false,
+      "movement_leaching": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "water": [
+          165.0,
+          15.000000248352688
+        ],
+        "drainage": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "runoff": [
+          7.999999867545234e-06,
+          1.5999999735090472e-05,
+          0.0
+        ],
+        "nitrate": [
+          0.2856000002384186,
+          0.5712000004768372,
+          0.9
+        ]
+      }
+    },
+    {
+      "name": "negative_runoff",
+      "nitrate": [
+        0.3,
+        0.6,
+        0.9
+      ],
+      "ammonium": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "liquid": [
+        5.0,
+        20.0,
+        40.0,
+        100.0
+      ],
+      "interfaces": [
+        0.0,
+        0.02,
+        0.08,
+        0.3,
+        1.0
+      ],
+      "thickness": [
+        0.02,
+        0.06,
+        0.22,
+        0.7
+      ],
+      "drainage": 0.002,
+      "surface_runoff": -0.001,
+      "soluble_fraction": 0.4,
+      "timestep": 1800.0,
+      "allow_roundoff": false,
+      "movement": false,
+      "movement_leaching": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "water": [
+          165.0,
+          15.000000248352688
+        ],
+        "drainage": [
+          1.4545454545454544e-06,
+          2.909090909090909e-06,
+          4.363636363636364e-06
+        ],
+        "runoff": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "nitrate": [
+          0.2973818181818182,
+          0.5947636363636364,
+          0.8921454545454546
+        ]
+      }
+    },
+    {
+      "name": "strong_drainage",
+      "nitrate": [
+        0.3,
+        0.6,
+        0.9
+      ],
+      "ammonium": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "liquid": [
+        5.0,
+        20.0,
+        40.0,
+        100.0
+      ],
+      "interfaces": [
+        0.0,
+        0.02,
+        0.08,
+        0.3,
+        1.0
+      ],
+      "thickness": [
+        0.02,
+        0.06,
+        0.22,
+        0.7
+      ],
+      "drainage": 1.0,
+      "surface_runoff": 0.001,
+      "soluble_fraction": 0.4,
+      "timestep": 1800.0,
+      "allow_roundoff": false,
+      "movement": false,
+      "movement_leaching": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "water": [
+          165.0,
+          15.000000248352688
+        ],
+        "drainage": [
+          6.666666666666667e-05,
+          0.00013333333333333334,
+          0.00020000000000000004
+        ],
+        "runoff": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "nitrate": [
+          0.18,
+          0.36,
+          0.54
+        ]
+      }
+    },
+    {
+      "name": "strong_runoff",
+      "nitrate": [
+        0.3,
+        0.6,
+        0.9
+      ],
+      "ammonium": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "liquid": [
+        5.0,
+        20.0,
+        40.0,
+        100.0
+      ],
+      "interfaces": [
+        0.0,
+        0.02,
+        0.08,
+        0.3,
+        1.0
+      ],
+      "thickness": [
+        0.02,
+        0.06,
+        0.22,
+        0.7
+      ],
+      "drainage": 0.002,
+      "surface_runoff": 1.0,
+      "soluble_fraction": 0.4,
+      "timestep": 1800.0,
+      "allow_roundoff": false,
+      "movement": false,
+      "movement_leaching": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "water": [
+          165.0,
+          15.000000248352688
+        ],
+        "drainage": [
+          1.4545454545454544e-06,
+          2.909090909090909e-06,
+          4.363636363636364e-06
+        ],
+        "runoff": [
+          0.0001652121212121212,
+          0.0003304242424242424,
+          0.0
+        ],
+        "nitrate": [
+          0.0,
+          0.0,
+          0.8921454545454546
+        ]
+      }
+    },
+    {
+      "name": "competing_capped_exports",
+      "nitrate": [
+        0.3,
+        0.6,
+        0.9
+      ],
+      "ammonium": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "liquid": [
+        5.0,
+        20.0,
+        40.0,
+        100.0
+      ],
+      "interfaces": [
+        0.0,
+        0.02,
+        0.08,
+        0.3,
+        1.0
+      ],
+      "thickness": [
+        0.02,
+        0.06,
+        0.22,
+        0.7
+      ],
+      "drainage": 1.0,
+      "surface_runoff": 1.0,
+      "soluble_fraction": 0.4,
+      "timestep": 1800.0,
+      "allow_roundoff": false,
+      "movement": false,
+      "movement_leaching": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "water": [
+          165.0,
+          15.000000248352688
+        ],
+        "drainage": [
+          6.666666666666667e-05,
+          0.00013333333333333334,
+          0.00020000000000000004
+        ],
+        "runoff": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "nitrate": [
+          0.18,
+          0.36,
+          0.54
+        ]
+      }
+    },
+    {
+      "name": "insoluble",
+      "nitrate": [
+        0.3,
+        0.6,
+        0.9
+      ],
+      "ammonium": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "liquid": [
+        5.0,
+        20.0,
+        40.0,
+        100.0
+      ],
+      "interfaces": [
+        0.0,
+        0.02,
+        0.08,
+        0.3,
+        1.0
+      ],
+      "thickness": [
+        0.02,
+        0.06,
+        0.22,
+        0.7
+      ],
+      "drainage": 0.002,
+      "surface_runoff": 0.001,
+      "soluble_fraction": 0.0,
+      "timestep": 1800.0,
+      "allow_roundoff": false,
+      "movement": false,
+      "movement_leaching": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "water": [
+          165.0,
+          15.000000248352688
+        ],
+        "drainage": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "runoff": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "nitrate": [
+          0.3,
+          0.6,
+          0.9
+        ]
+      }
+    },
+    {
+      "name": "fully_soluble",
+      "nitrate": [
+        0.3,
+        0.6,
+        0.9
+      ],
+      "ammonium": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "liquid": [
+        5.0,
+        20.0,
+        40.0,
+        100.0
+      ],
+      "interfaces": [
+        0.0,
+        0.02,
+        0.08,
+        0.3,
+        1.0
+      ],
+      "thickness": [
+        0.02,
+        0.06,
+        0.22,
+        0.7
+      ],
+      "drainage": 0.002,
+      "surface_runoff": 0.001,
+      "soluble_fraction": 1.0,
+      "timestep": 1800.0,
+      "allow_roundoff": false,
+      "movement": false,
+      "movement_leaching": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "water": [
+          165.0,
+          15.000000248352688
+        ],
+        "drainage": [
+          3.6363636363636366e-06,
+          7.272727272727272e-06,
+          1.0909090909090912e-05
+        ],
+        "runoff": [
+          1.9999999668863093e-05,
+          3.999999933772618e-05,
+          0.0
+        ],
+        "nitrate": [
+          0.25745454605059187,
+          0.5149090921011837,
+          0.8803636363636363
+        ]
+      }
+    },
+    {
+      "name": "dry_partial_layer",
+      "nitrate": [
+        0.3,
+        0.6,
+        0.9
+      ],
+      "ammonium": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "liquid": [
+        5.0,
+        0.0,
+        40.0,
+        100.0
+      ],
+      "interfaces": [
+        0.0,
+        0.02,
+        0.08,
+        0.3,
+        1.0
+      ],
+      "thickness": [
+        0.02,
+        0.06,
+        0.22,
+        0.7
+      ],
+      "drainage": 0.002,
+      "surface_runoff": 0.001,
+      "soluble_fraction": 0.4,
+      "timestep": 1800.0,
+      "allow_roundoff": false,
+      "movement": false,
+      "movement_leaching": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "water": [
+          145.0,
+          5.0
+        ],
+        "drainage": [
+          1.6551724137931035e-06,
+          0.0,
+          4.965517241379311e-06
+        ],
+        "runoff": [
+          2.3999999999999997e-05,
+          0.0,
+          0.0
+        ],
+        "nitrate": [
+          0.2538206896551724,
+          0.6,
+          0.8910620689655173
+        ]
+      }
+    },
+    {
+      "name": "dry_top_layer",
+      "nitrate": [
+        0.3,
+        0.6,
+        0.9
+      ],
+      "ammonium": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "liquid": [
+        0.0,
+        20.0,
+        40.0,
+        100.0
+      ],
+      "interfaces": [
+        0.0,
+        0.02,
+        0.08,
+        0.3,
+        1.0
+      ],
+      "thickness": [
+        0.02,
+        0.06,
+        0.22,
+        0.7
+      ],
+      "drainage": 0.002,
+      "surface_runoff": 0.001,
+      "soluble_fraction": 0.4,
+      "timestep": 1800.0,
+      "allow_roundoff": false,
+      "movement": false,
+      "movement_leaching": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "water": [
+          160.0,
+          10.000000248352688
+        ],
+        "drainage": [
+          0.0,
+          3e-06,
+          4.499999999999999e-06
+        ],
+        "runoff": [
+          0.0,
+          2.3999999403953565e-05,
+          0.0
+        ],
+        "nitrate": [
+          0.3,
+          0.5514000010728836,
+          0.8919
+        ]
+      }
+    },
+    {
+      "name": "surface_edge_exact_binary32",
+      "nitrate": [
+        0.3,
+        0.6,
+        0.9
+      ],
+      "ammonium": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "liquid": [
+        5.0,
+        20.0,
+        40.0,
+        100.0
+      ],
+      "interfaces": [
+        0.0,
+        0.05000000074505806,
+        0.1,
+        0.3,
+        1.0
+      ],
+      "thickness": [
+        0.05000000074505806,
+        0.049999999254941946,
+        0.2,
+        0.7
+      ],
+      "drainage": 0.002,
+      "surface_runoff": 0.001,
+      "soluble_fraction": 0.4,
+      "timestep": 1800.0,
+      "allow_roundoff": false,
+      "movement": false,
+      "movement_leaching": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "water": [
+          165.0,
+          5.0
+        ],
+        "drainage": [
+          1.4545454545454546e-06,
+          2.909090909090909e-06,
+          4.363636363636364e-06
+        ],
+        "runoff": [
+          2.4000000000000004e-05,
+          0.0,
+          0.0
+        ],
+        "nitrate": [
+          0.2541818181818182,
+          0.5947636363636364,
+          0.8921454545454546
+        ]
+      }
+    },
+    {
+      "name": "first_layer_spans_mixing_depth",
+      "nitrate": [
+        0.3,
+        0.6,
+        0.9
+      ],
+      "ammonium": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "liquid": [
+        5.0,
+        20.0,
+        40.0,
+        100.0
+      ],
+      "interfaces": [
+        0.0,
+        0.1,
+        0.2,
+        0.4,
+        1.0
+      ],
+      "thickness": [
+        0.1,
+        0.1,
+        0.2,
+        0.6
+      ],
+      "drainage": 0.002,
+      "surface_runoff": 0.001,
+      "soluble_fraction": 0.4,
+      "timestep": 1800.0,
+      "allow_roundoff": false,
+      "movement": false,
+      "movement_leaching": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "water": [
+          165.0,
+          2.500000037252903
+        ],
+        "drainage": [
+          1.4545454545454548e-06,
+          2.9090909090909097e-06,
+          4.363636363636364e-06
+        ],
+        "runoff": [
+          4.799999928474428e-05,
+          0.0,
+          0.0
+        ],
+        "nitrate": [
+          0.21098181946927846,
+          0.5947636363636364,
+          0.8921454545454546
+        ]
+      }
+    },
+    {
+      "name": "deep_physical_water",
+      "nitrate": [
+        0.3,
+        0.6,
+        0.9
+      ],
+      "ammonium": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "liquid": [
+        5.0,
+        20.0,
+        40.0,
+        1000.0
+      ],
+      "interfaces": [
+        0.0,
+        0.02,
+        0.08,
+        0.3,
+        1.0
+      ],
+      "thickness": [
+        0.02,
+        0.06,
+        0.22,
+        0.7
+      ],
+      "drainage": 0.002,
+      "surface_runoff": 0.001,
+      "soluble_fraction": 0.4,
+      "timestep": 1800.0,
+      "allow_roundoff": false,
+      "movement": false,
+      "movement_leaching": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "water": [
+          1065.0,
+          15.000000248352688
+        ],
+        "drainage": [
+          2.2535211267605633e-07,
+          4.5070422535211266e-07,
+          6.76056338028169e-07
+        ],
+        "runoff": [
+          7.999999867545234e-06,
+          1.5999999735090472e-05,
+          0.0
+        ],
+        "nitrate": [
+          0.28519436643560164,
+          0.5703887328712033,
+          0.8987830985915494
+        ]
+      }
+    },
+    {
+      "name": "supplied_movement_flux",
+      "nitrate": [
+        0.3,
+        0.6,
+        0.9
+      ],
+      "ammonium": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "liquid": [
+        5.0,
+        20.0,
+        40.0,
+        100.0
+      ],
+      "interfaces": [
+        0.0,
+        0.02,
+        0.08,
+        0.3,
+        1.0
+      ],
+      "thickness": [
+        0.02,
+        0.06,
+        0.22,
+        0.7
+      ],
+      "drainage": 0.002,
+      "surface_runoff": 0.001,
+      "soluble_fraction": 0.4,
+      "timestep": 1800.0,
+      "allow_roundoff": false,
+      "movement": true,
+      "movement_leaching": [
+        0.0,
+        0.0,
+        0.0001
+      ],
+      "expected": {
+        "water": [
+          165.0,
+          15.000000248352688
+        ],
+        "drainage": [
+          0.0,
+          0.0,
+          0.0001
+        ],
+        "runoff": [
+          7.999999867545234e-06,
+          1.5999999735090472e-05,
+          0.0
+        ],
+        "nitrate": [
+          0.2856000002384186,
+          0.5712000004768372,
+          0.72
+        ]
+      }
+    },
+    {
+      "name": "tiny_nitrate",
+      "nitrate": [
+        1e-20,
+        1e-15,
+        1e-10
+      ],
+      "ammonium": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "liquid": [
+        5.0,
+        20.0,
+        40.0,
+        100.0
+      ],
+      "interfaces": [
+        0.0,
+        0.02,
+        0.08,
+        0.3,
+        1.0
+      ],
+      "thickness": [
+        0.02,
+        0.06,
+        0.22,
+        0.7
+      ],
+      "drainage": 0.002,
+      "surface_runoff": 0.001,
+      "soluble_fraction": 0.4,
+      "timestep": 1800.0,
+      "allow_roundoff": false,
+      "movement": false,
+      "movement_leaching": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "water": [
+          165.0,
+          15.000000248352688
+        ],
+        "drainage": [
+          4.8484848484848476e-26,
+          4.848484848484849e-21,
+          4.848484848484849e-16
+        ],
+        "runoff": [
+          2.666666622515078e-25,
+          2.666666622515079e-20,
+          0.0
+        ],
+        "nitrate": [
+          9.432727280674558e-21,
+          9.43272728067456e-16,
+          9.912727272727273e-11
+        ]
+      }
+    },
+    {
+      "name": "tiny_negative_nitrate_roundoff",
+      "nitrate": [
+        -1e-13,
+        0.6,
+        0.9
+      ],
+      "ammonium": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "liquid": [
+        5.0,
+        20.0,
+        40.0,
+        100.0
+      ],
+      "interfaces": [
+        0.0,
+        0.02,
+        0.08,
+        0.3,
+        1.0
+      ],
+      "thickness": [
+        0.02,
+        0.06,
+        0.22,
+        0.7
+      ],
+      "drainage": 0.002,
+      "surface_runoff": 0.001,
+      "soluble_fraction": 0.4,
+      "timestep": 1800.0,
+      "allow_roundoff": true,
+      "movement": false,
+      "movement_leaching": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "water": [
+          165.0,
+          15.000000248352688
+        ],
+        "drainage": [
+          0.0,
+          2.909090909090909e-06,
+          4.363636363636364e-06
+        ],
+        "runoff": [
+          0.0,
+          1.5999999735090472e-05,
+          0.0
+        ],
+        "nitrate": [
+          0.0,
+          0.5659636368404735,
+          0.8921454545454546
+        ]
+      }
+    }
+  ]
+}

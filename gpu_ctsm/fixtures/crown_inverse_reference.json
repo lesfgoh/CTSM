@@ -1,0 +1,655 @@
+{
+  "metadata": {
+    "source": "src/fates/biogeochem/FatesAllometryMod.F90",
+    "source_sha256": "8ad6c9eaaa9f5c40036f8aa099f6435b80f2a8e7248a48b6ddb3a978db3c7f16",
+    "compiler": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0",
+    "damage_policy": "explicit test boundary GetCrownReduction = input reduction"
+  },
+  "cases": [
+    {
+      "leaf_mode": 1,
+      "height_mode": 3,
+      "target": 5.0,
+      "guess": 1.0,
+      "factor": 1.0,
+      "number": 3.0,
+      "parameters": [
+        2.0,
+        0.6,
+        1.0
+      ],
+      "cap": 50.0,
+      "damage": 1,
+      "reduction": 0.0,
+      "area": 19.5,
+      "valid": true,
+      "expected": [
+        19.5,
+        5.0,
+        19.5,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "leaf_mode": 1,
+      "height_mode": 3,
+      "target": 50.0,
+      "guess": 1.0,
+      "factor": 1.0,
+      "number": 3.0,
+      "parameters": [
+        2.0,
+        0.6,
+        1.0
+      ],
+      "cap": 50.0,
+      "damage": 1,
+      "reduction": 0.0,
+      "area": 1950.0,
+      "valid": true,
+      "expected": [
+        1950.0,
+        -1e+36,
+        1950.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "leaf_mode": 1,
+      "height_mode": 3,
+      "target": 50.0,
+      "guess": 1.0,
+      "factor": 1.1,
+      "number": 3.0,
+      "parameters": [
+        2.0,
+        0.6,
+        1.0
+      ],
+      "cap": 50.0,
+      "damage": 1,
+      "reduction": 0.0,
+      "area": 2145.0,
+      "valid": true,
+      "expected": [
+        2145.0,
+        -1e+36,
+        2145.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "leaf_mode": 2,
+      "height_mode": 3,
+      "target": 5.0,
+      "guess": 1.0,
+      "factor": 1.0,
+      "number": 3.0,
+      "parameters": [
+        2.0,
+        0.6,
+        1.0
+      ],
+      "cap": 50.0,
+      "damage": 1,
+      "reduction": 0.0,
+      "area": 19.5,
+      "valid": true,
+      "expected": [
+        19.5,
+        5.0,
+        19.5,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "leaf_mode": 2,
+      "height_mode": 3,
+      "target": 50.0,
+      "guess": 1.0,
+      "factor": 1.0,
+      "number": 3.0,
+      "parameters": [
+        2.0,
+        0.6,
+        1.0
+      ],
+      "cap": 50.0,
+      "damage": 1,
+      "reduction": 0.0,
+      "area": 1950.0,
+      "valid": true,
+      "expected": [
+        1950.0,
+        50.0,
+        1950.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "leaf_mode": 2,
+      "height_mode": 3,
+      "target": 50.0,
+      "guess": 1.0,
+      "factor": 1.1,
+      "number": 3.0,
+      "parameters": [
+        2.0,
+        0.6,
+        1.0
+      ],
+      "cap": 50.0,
+      "damage": 1,
+      "reduction": 0.0,
+      "area": 2145.0,
+      "valid": true,
+      "expected": [
+        2145.0,
+        52.44044240850758,
+        2145.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "leaf_mode": 3,
+      "height_mode": 3,
+      "target": 5.0,
+      "guess": 1.0,
+      "factor": 1.0,
+      "number": 3.0,
+      "parameters": [
+        2.0,
+        0.6,
+        1.0
+      ],
+      "cap": 50.0,
+      "damage": 1,
+      "reduction": 0.0,
+      "area": 19.5,
+      "valid": true,
+      "expected": [
+        19.5,
+        5.0,
+        19.5,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "leaf_mode": 3,
+      "height_mode": 3,
+      "target": 50.0,
+      "guess": 1.0,
+      "factor": 1.0,
+      "number": 3.0,
+      "parameters": [
+        2.0,
+        0.6,
+        1.0
+      ],
+      "cap": 50.0,
+      "damage": 1,
+      "reduction": 0.0,
+      "area": 1950.0,
+      "valid": true,
+      "expected": [
+        1950.0,
+        -1e+36,
+        1950.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "leaf_mode": 3,
+      "height_mode": 3,
+      "target": 50.0,
+      "guess": 1.0,
+      "factor": 1.1,
+      "number": 3.0,
+      "parameters": [
+        2.0,
+        0.6,
+        1.0
+      ],
+      "cap": 50.0,
+      "damage": 1,
+      "reduction": 0.0,
+      "area": 2145.0,
+      "valid": true,
+      "expected": [
+        2145.0,
+        -1e+36,
+        2145.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "leaf_mode": 4,
+      "height_mode": 3,
+      "target": 5.0,
+      "guess": 1.0,
+      "factor": 1.0,
+      "number": 3.0,
+      "parameters": [
+        2.0,
+        0.6,
+        1.0
+      ],
+      "cap": 50.0,
+      "damage": 1,
+      "reduction": 0.0,
+      "area": 13452.364199246844,
+      "valid": true,
+      "expected": [
+        13452.364199246844,
+        5.0,
+        13452.364199246844,
+        0.0,
+        12.0
+      ]
+    },
+    {
+      "leaf_mode": 4,
+      "height_mode": 3,
+      "target": 50.0,
+      "guess": 1.0,
+      "factor": 1.0,
+      "number": 3.0,
+      "parameters": [
+        2.0,
+        0.6,
+        1.0
+      ],
+      "cap": 50.0,
+      "damage": 1,
+      "reduction": 0.0,
+      "area": 2132056044.1893916,
+      "valid": true,
+      "expected": [
+        2132056044.1893916,
+        -1e+36,
+        2132056044.1893916,
+        1.0,
+        2.0
+      ]
+    },
+    {
+      "leaf_mode": 4,
+      "height_mode": 3,
+      "target": 50.0,
+      "guess": 1.0,
+      "factor": 1.1,
+      "number": 3.0,
+      "parameters": [
+        2.0,
+        0.6,
+        1.0
+      ],
+      "cap": 50.0,
+      "damage": 1,
+      "reduction": 0.0,
+      "area": 2345261648.6083307,
+      "valid": true,
+      "expected": [
+        2345261648.6083307,
+        -1e+36,
+        2345261648.6083307,
+        1.0,
+        2.0
+      ]
+    },
+    {
+      "leaf_mode": 5,
+      "height_mode": 3,
+      "target": 5.0,
+      "guess": 1.0,
+      "factor": 1.0,
+      "number": 3.0,
+      "parameters": [
+        2.0,
+        0.6,
+        1.0
+      ],
+      "cap": 50.0,
+      "damage": 1,
+      "reduction": 0.0,
+      "area": 19.5,
+      "valid": true,
+      "expected": [
+        19.5,
+        5.0,
+        19.5,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "leaf_mode": 5,
+      "height_mode": 3,
+      "target": 50.0,
+      "guess": 1.0,
+      "factor": 1.0,
+      "number": 3.0,
+      "parameters": [
+        2.0,
+        0.6,
+        1.0
+      ],
+      "cap": 50.0,
+      "damage": 1,
+      "reduction": 0.0,
+      "area": 1950.0,
+      "valid": true,
+      "expected": [
+        1950.0,
+        -1e+36,
+        1950.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "leaf_mode": 5,
+      "height_mode": 3,
+      "target": 50.0,
+      "guess": 1.0,
+      "factor": 1.1,
+      "number": 3.0,
+      "parameters": [
+        2.0,
+        0.6,
+        1.0
+      ],
+      "cap": 50.0,
+      "damage": 1,
+      "reduction": 0.0,
+      "area": 2145.0,
+      "valid": true,
+      "expected": [
+        2145.0,
+        -1e+36,
+        2145.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "leaf_mode": 4,
+      "height_mode": 1,
+      "target": 10.0,
+      "guess": 1.0,
+      "factor": 1.0,
+      "number": 3.0,
+      "parameters": [
+        0.7,
+        0.5,
+        1.0
+      ],
+      "cap": 50.0,
+      "damage": 1,
+      "reduction": 0.0,
+      "area": 1959271.4165774721,
+      "valid": true,
+      "expected": [
+        1959271.4165774721,
+        10.0,
+        1959271.4165774721,
+        0.0,
+        17.0
+      ]
+    },
+    {
+      "leaf_mode": 4,
+      "height_mode": 1,
+      "target": 20.0,
+      "guess": 0.01,
+      "factor": 1.0,
+      "number": 3.0,
+      "parameters": [
+        0.7,
+        0.5,
+        1.0
+      ],
+      "cap": 50.0,
+      "damage": 1,
+      "reduction": 0.0,
+      "area": 82728772.27280602,
+      "valid": false,
+      "failure": " Second guess for Regula Falsi method not found."
+    },
+    {
+      "leaf_mode": 4,
+      "height_mode": 2,
+      "target": 10.0,
+      "guess": 1.0,
+      "factor": 1.0,
+      "number": 3.0,
+      "parameters": [
+        40.0,
+        -0.04,
+        0.7
+      ],
+      "cap": 50.0,
+      "damage": 1,
+      "reduction": 0.0,
+      "area": 411835.20845141733,
+      "valid": true,
+      "expected": [
+        411835.20845141733,
+        9.999999999999998,
+        411835.20845141733,
+        0.0,
+        16.0
+      ]
+    },
+    {
+      "leaf_mode": 4,
+      "height_mode": 2,
+      "target": 20.0,
+      "guess": 0.01,
+      "factor": 1.0,
+      "number": 3.0,
+      "parameters": [
+        40.0,
+        -0.04,
+        0.7
+      ],
+      "cap": 50.0,
+      "damage": 1,
+      "reduction": 0.0,
+      "area": 15427443.028868947,
+      "valid": false,
+      "failure": " Second guess for Regula Falsi method not found."
+    },
+    {
+      "leaf_mode": 4,
+      "height_mode": 3,
+      "target": 10.0,
+      "guess": 1.0,
+      "factor": 1.0,
+      "number": 3.0,
+      "parameters": [
+        2.0,
+        0.6,
+        1.0
+      ],
+      "cap": 50.0,
+      "damage": 1,
+      "reduction": 0.0,
+      "area": 494486.6760478674,
+      "valid": true,
+      "expected": [
+        494486.6760478674,
+        10.0,
+        494486.6760478674,
+        0.0,
+        16.0
+      ]
+    },
+    {
+      "leaf_mode": 4,
+      "height_mode": 3,
+      "target": 20.0,
+      "guess": 0.01,
+      "factor": 1.0,
+      "number": 3.0,
+      "parameters": [
+        2.0,
+        0.6,
+        1.0
+      ],
+      "cap": 50.0,
+      "damage": 1,
+      "reduction": 0.0,
+      "area": 18176513.003012385,
+      "valid": false,
+      "failure": " Second guess for Regula Falsi method not found."
+    },
+    {
+      "leaf_mode": 4,
+      "height_mode": 4,
+      "target": 10.0,
+      "guess": 1.0,
+      "factor": 1.0,
+      "number": 3.0,
+      "parameters": [
+        0.8,
+        0.9,
+        -0.02
+      ],
+      "cap": 50.0,
+      "damage": 1,
+      "reduction": 0.0,
+      "area": 1971797.7650147714,
+      "valid": true,
+      "expected": [
+        1971797.7650147714,
+        9.999999999999996,
+        1971797.7650147714,
+        0.0,
+        17.0
+      ]
+    },
+    {
+      "leaf_mode": 4,
+      "height_mode": 4,
+      "target": 20.0,
+      "guess": 0.01,
+      "factor": 1.0,
+      "number": 3.0,
+      "parameters": [
+        0.8,
+        0.9,
+        -0.02
+      ],
+      "cap": 50.0,
+      "damage": 1,
+      "reduction": 0.0,
+      "area": 94850199.0691915,
+      "valid": false,
+      "failure": " Second guess for Regula Falsi method not found."
+    },
+    {
+      "leaf_mode": 4,
+      "height_mode": 5,
+      "target": 10.0,
+      "guess": 1.0,
+      "factor": 1.0,
+      "number": 3.0,
+      "parameters": [
+        40.0,
+        0.8,
+        30.0
+      ],
+      "cap": 50.0,
+      "damage": 1,
+      "reduction": 0.0,
+      "area": 376853.27291924186,
+      "valid": true,
+      "expected": [
+        376853.27291924186,
+        10.0,
+        376853.27291924186,
+        0.0,
+        17.0
+      ]
+    },
+    {
+      "leaf_mode": 4,
+      "height_mode": 5,
+      "target": 20.0,
+      "guess": 0.01,
+      "factor": 1.0,
+      "number": 3.0,
+      "parameters": [
+        40.0,
+        0.8,
+        30.0
+      ],
+      "cap": 50.0,
+      "damage": 1,
+      "reduction": 0.0,
+      "area": 14345637.46742514,
+      "valid": false,
+      "failure": " Second guess for Regula Falsi method not found."
+    },
+    {
+      "leaf_mode": 2,
+      "height_mode": 3,
+      "target": 8.0,
+      "guess": 1.0,
+      "factor": 1.0,
+      "number": 3.0,
+      "parameters": [
+        2.0,
+        0.6,
+        1.0
+      ],
+      "cap": 50.0,
+      "damage": 2,
+      "reduction": 0.25,
+      "area": 37.44,
+      "valid": true,
+      "expected": [
+        37.44,
+        7.999999999999999,
+        49.91999999999999,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "leaf_mode": 4,
+      "height_mode": 3,
+      "target": 8.0,
+      "guess": 1.0,
+      "factor": 1.0,
+      "number": 3.0,
+      "parameters": [
+        2.0,
+        0.6,
+        1.0
+      ],
+      "cap": 50.0,
+      "damage": 2,
+      "reduction": 0.25,
+      "area": 116220.78105630577,
+      "valid": true,
+      "expected": [
+        116220.78105630577,
+        7.162038095929552,
+        87165.58579222934,
+        0.0,
+        15.0
+      ]
+    }
+  ]
+}

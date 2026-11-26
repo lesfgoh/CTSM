@@ -1,0 +1,1733 @@
+{
+  "scope": "Complete layer production body with vertical FATES/non-lake switches; held FATES root_resp is explicit boundary, nonhistorical diagnostic parameters",
+  "ctsm_revision": "f302090baae41eb99907df4e223fae2e0cc4ed3a",
+  "source_sha256": {
+    "src/biogeochem/ch4Mod.F90": "453c96040134602d4884d2f706c2339aecd2aed95d5370c73e47fcc130dd0515",
+    "src/main/clm_varcon.F90": "80c988f8e0d8d7d1eadf168d23f09c18b8d74ab498ceac571a26e087991dc43f"
+  },
+  "compiler": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0",
+  "cases": [
+    {
+      "name": "ordinary_vertical_fates",
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "respiration": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "som_respiration": 0.001,
+      "litter_respiration": 0.0004,
+      "root_respiration": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxygen_scalar": [
+        0.8,
+        0.4
+      ],
+      "potential_nitrification": [
+        1e-07,
+        2e-07,
+        3e-07
+      ],
+      "inundation": 0.4,
+      "lagged_inundation": 0.2,
+      "lagged_layer_saturation": [
+        0.2,
+        0.4,
+        0.8
+      ],
+      "annual_inundation": 0.1,
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "ph": 6.5,
+      "respiration_fraction": [
+        0.5,
+        0.25
+      ],
+      "jwt": 1,
+      "saturated": false,
+      "anoxia": true,
+      "use_nitrification": true,
+      "use_ph": false,
+      "remove_cn_limitation": false,
+      "anoxic_microsites": false,
+      "q10": 1.5,
+      "reference_temperature": 298.15,
+      "methane_fraction": 0.3,
+      "respiration_scale": 1.0,
+      "minimum_oxygen_scalar": 0.1,
+      "oxygen_inhibition": 10.0,
+      "minimum_ph": 4.0,
+      "maximum_ph": 9.0,
+      "expected": {
+        "methane": [
+          0.0,
+          1.4358785195981512e-05,
+          6.46145333819168e-05
+        ],
+        "oxygen_demand": [
+          0.00011241125515896144,
+          0.0004246393448862353,
+          0.00032058236259619154
+        ],
+        "seasonal_factor": [
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "saturated_rising",
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "respiration": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "som_respiration": 0.001,
+      "litter_respiration": 0.0004,
+      "root_respiration": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxygen_scalar": [
+        0.8,
+        0.4
+      ],
+      "potential_nitrification": [
+        1e-07,
+        2e-07,
+        3e-07
+      ],
+      "inundation": 0.4,
+      "lagged_inundation": 0.2,
+      "lagged_layer_saturation": [
+        0.2,
+        0.4,
+        0.8
+      ],
+      "annual_inundation": 0.1,
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "ph": 6.5,
+      "respiration_fraction": [
+        0.5,
+        0.25
+      ],
+      "jwt": 0,
+      "saturated": true,
+      "anoxia": true,
+      "use_nitrification": true,
+      "use_ph": false,
+      "remove_cn_limitation": false,
+      "anoxic_microsites": false,
+      "q10": 1.5,
+      "reference_temperature": 298.15,
+      "methane_fraction": 0.3,
+      "respiration_scale": 1.0,
+      "minimum_oxygen_scalar": 0.1,
+      "oxygen_inhibition": 10.0,
+      "minimum_ph": 4.0,
+      "maximum_ph": 9.0,
+      "expected": {
+        "methane": [
+          5.982827164992298e-06,
+          1.794848149497689e-05,
+          4.0384083363698e-05
+        ],
+        "oxygen_demand": [
+          0.00011241125515896144,
+          0.0004246393448862353,
+          0.00032058236259619154
+        ],
+        "seasonal_factor": [
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "saturated_seasonal_without_anoxia",
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "respiration": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "som_respiration": 0.001,
+      "litter_respiration": 0.0004,
+      "root_respiration": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxygen_scalar": [
+        0.8,
+        0.4
+      ],
+      "potential_nitrification": [
+        1e-07,
+        2e-07,
+        3e-07
+      ],
+      "inundation": 0.4,
+      "lagged_inundation": 0.2,
+      "lagged_layer_saturation": [
+        0.2,
+        0.4,
+        0.8
+      ],
+      "annual_inundation": 0.1,
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "ph": 6.5,
+      "respiration_fraction": [
+        0.5,
+        0.25
+      ],
+      "jwt": 0,
+      "saturated": true,
+      "anoxia": false,
+      "use_nitrification": true,
+      "use_ph": false,
+      "remove_cn_limitation": false,
+      "anoxic_microsites": false,
+      "q10": 1.5,
+      "reference_temperature": 298.15,
+      "methane_fraction": 0.3,
+      "respiration_scale": 1.0,
+      "minimum_oxygen_scalar": 0.1,
+      "oxygen_inhibition": 10.0,
+      "minimum_ph": 4.0,
+      "maximum_ph": 9.0,
+      "expected": {
+        "methane": [
+          1.944418828622497e-06,
+          5.833256485867491e-06,
+          1.3124827093201848e-05
+        ],
+        "oxygen_demand": [
+          3.5398516835757706e-05,
+          6.247133223116907e-05,
+          8.954414762658039e-05
+        ],
+        "seasonal_factor": [
+          0.325
+        ]
+      }
+    },
+    {
+      "name": "saturated_first_year",
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "respiration": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "som_respiration": 0.001,
+      "litter_respiration": 0.0004,
+      "root_respiration": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxygen_scalar": [
+        0.8,
+        0.4
+      ],
+      "potential_nitrification": [
+        1e-07,
+        2e-07,
+        3e-07
+      ],
+      "inundation": 0.4,
+      "lagged_inundation": 0.2,
+      "lagged_layer_saturation": [
+        0.2,
+        0.4,
+        0.8
+      ],
+      "annual_inundation": null,
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "ph": 6.5,
+      "respiration_fraction": [
+        0.5,
+        0.25
+      ],
+      "jwt": 0,
+      "saturated": true,
+      "anoxia": false,
+      "use_nitrification": true,
+      "use_ph": false,
+      "remove_cn_limitation": false,
+      "anoxic_microsites": false,
+      "q10": 1.5,
+      "reference_temperature": 298.15,
+      "methane_fraction": 0.3,
+      "respiration_scale": 1.0,
+      "minimum_oxygen_scalar": 0.1,
+      "oxygen_inhibition": 10.0,
+      "minimum_ph": 4.0,
+      "maximum_ph": 9.0,
+      "expected": {
+        "methane": [
+          5.982827164992298e-06,
+          1.794848149497689e-05,
+          4.0384083363698e-05
+        ],
+        "oxygen_demand": [
+          9.159700155809558e-05,
+          0.0001748683016758448,
+          0.00025813960179359396
+        ],
+        "seasonal_factor": [
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "saturated_falling",
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "respiration": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "som_respiration": 0.001,
+      "litter_respiration": 0.0004,
+      "root_respiration": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxygen_scalar": [
+        0.8,
+        0.4
+      ],
+      "potential_nitrification": [
+        1e-07,
+        2e-07,
+        3e-07
+      ],
+      "inundation": 0.4,
+      "lagged_inundation": 0.6,
+      "lagged_layer_saturation": [
+        0.2,
+        0.4,
+        0.8
+      ],
+      "annual_inundation": 0.1,
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "ph": 6.5,
+      "respiration_fraction": [
+        0.5,
+        0.25
+      ],
+      "jwt": 0,
+      "saturated": true,
+      "anoxia": true,
+      "use_nitrification": true,
+      "use_ph": false,
+      "remove_cn_limitation": false,
+      "anoxic_microsites": false,
+      "q10": 1.5,
+      "reference_temperature": 298.15,
+      "methane_fraction": 0.3,
+      "respiration_scale": 1.0,
+      "minimum_oxygen_scalar": 0.1,
+      "oxygen_inhibition": 10.0,
+      "minimum_ph": 4.0,
+      "maximum_ph": 9.0,
+      "expected": {
+        "methane": [
+          1.1965654329984596e-05,
+          3.589696298995378e-05,
+          8.0768166727396e-05
+        ],
+        "oxygen_demand": [
+          0.00011241125515896144,
+          0.0004246393448862353,
+          0.00032058236259619154
+        ],
+        "seasonal_factor": [
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "no_inundation",
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "respiration": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "som_respiration": 0.001,
+      "litter_respiration": 0.0004,
+      "root_respiration": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxygen_scalar": [
+        0.8,
+        0.4
+      ],
+      "potential_nitrification": [
+        1e-07,
+        2e-07,
+        3e-07
+      ],
+      "inundation": 0.0,
+      "lagged_inundation": 0.0,
+      "lagged_layer_saturation": [
+        0.2,
+        0.4,
+        0.8
+      ],
+      "annual_inundation": 0.1,
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "ph": 6.5,
+      "respiration_fraction": [
+        0.5,
+        0.25
+      ],
+      "jwt": 0,
+      "saturated": true,
+      "anoxia": false,
+      "use_nitrification": true,
+      "use_ph": false,
+      "remove_cn_limitation": false,
+      "anoxic_microsites": false,
+      "q10": 1.5,
+      "reference_temperature": 298.15,
+      "methane_fraction": 0.3,
+      "respiration_scale": 1.0,
+      "minimum_oxygen_scalar": 0.1,
+      "oxygen_inhibition": 10.0,
+      "minimum_ph": 4.0,
+      "maximum_ph": 9.0,
+      "expected": {
+        "methane": [
+          1.1965654329984596e-05,
+          3.589696298995378e-05,
+          8.0768166727396e-05
+        ],
+        "oxygen_demand": [
+          9.159700155809558e-05,
+          0.0001748683016758448,
+          0.00025813960179359396
+        ],
+        "seasonal_factor": [
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "no_seasonal_excess",
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "respiration": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "som_respiration": 0.001,
+      "litter_respiration": 0.0004,
+      "root_respiration": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxygen_scalar": [
+        0.8,
+        0.4
+      ],
+      "potential_nitrification": [
+        1e-07,
+        2e-07,
+        3e-07
+      ],
+      "inundation": 0.4,
+      "lagged_inundation": 0.2,
+      "lagged_layer_saturation": [
+        0.2,
+        0.4,
+        0.8
+      ],
+      "annual_inundation": 0.6,
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "ph": 6.5,
+      "respiration_fraction": [
+        0.5,
+        0.25
+      ],
+      "jwt": 0,
+      "saturated": true,
+      "anoxia": false,
+      "use_nitrification": true,
+      "use_ph": false,
+      "remove_cn_limitation": false,
+      "anoxic_microsites": false,
+      "q10": 1.5,
+      "reference_temperature": 298.15,
+      "methane_fraction": 0.3,
+      "respiration_scale": 1.0,
+      "minimum_oxygen_scalar": 0.1,
+      "oxygen_inhibition": 10.0,
+      "minimum_ph": 4.0,
+      "maximum_ph": 9.0,
+      "expected": {
+        "methane": [
+          5.982827164992298e-06,
+          1.794848149497689e-05,
+          4.0384083363698e-05
+        ],
+        "oxygen_demand": [
+          9.159700155809558e-05,
+          0.0001748683016758448,
+          0.00025813960179359396
+        ],
+        "seasonal_factor": [
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "all_above_water_table",
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "respiration": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "som_respiration": 0.001,
+      "litter_respiration": 0.0004,
+      "root_respiration": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxygen_scalar": [
+        0.8,
+        0.4
+      ],
+      "potential_nitrification": [
+        1e-07,
+        2e-07,
+        3e-07
+      ],
+      "inundation": 0.4,
+      "lagged_inundation": 0.2,
+      "lagged_layer_saturation": [
+        0.2,
+        0.4,
+        0.8
+      ],
+      "annual_inundation": 0.1,
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "ph": 6.5,
+      "respiration_fraction": [
+        0.5,
+        0.25
+      ],
+      "jwt": 3,
+      "saturated": false,
+      "anoxia": true,
+      "use_nitrification": true,
+      "use_ph": false,
+      "remove_cn_limitation": false,
+      "anoxic_microsites": false,
+      "q10": 1.5,
+      "reference_temperature": 298.15,
+      "methane_fraction": 0.3,
+      "respiration_scale": 1.0,
+      "minimum_oxygen_scalar": 0.1,
+      "oxygen_inhibition": 10.0,
+      "minimum_ph": 4.0,
+      "maximum_ph": 9.0,
+      "expected": {
+        "methane": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "oxygen_demand": [
+          0.00011241125515896144,
+          0.0004246393448862353,
+          0.00032058236259619154
+        ],
+        "seasonal_factor": [
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "all_below_water_table",
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "respiration": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "som_respiration": 0.001,
+      "litter_respiration": 0.0004,
+      "root_respiration": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxygen_scalar": [
+        0.8,
+        0.4
+      ],
+      "potential_nitrification": [
+        1e-07,
+        2e-07,
+        3e-07
+      ],
+      "inundation": 0.4,
+      "lagged_inundation": 0.2,
+      "lagged_layer_saturation": [
+        0.2,
+        0.4,
+        0.8
+      ],
+      "annual_inundation": 0.1,
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "ph": 6.5,
+      "respiration_fraction": [
+        0.5,
+        0.25
+      ],
+      "jwt": 0,
+      "saturated": false,
+      "anoxia": true,
+      "use_nitrification": true,
+      "use_ph": false,
+      "remove_cn_limitation": false,
+      "anoxic_microsites": false,
+      "q10": 1.5,
+      "reference_temperature": 298.15,
+      "methane_fraction": 0.3,
+      "respiration_scale": 1.0,
+      "minimum_oxygen_scalar": 0.1,
+      "oxygen_inhibition": 10.0,
+      "minimum_ph": 4.0,
+      "maximum_ph": 9.0,
+      "expected": {
+        "methane": [
+          2.3931308659969197e-06,
+          1.4358785195981512e-05,
+          6.46145333819168e-05
+        ],
+        "oxygen_demand": [
+          0.00011241125515896144,
+          0.0004246393448862353,
+          0.00032058236259619154
+        ],
+        "seasonal_factor": [
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "vertical_cold_retains_upstream_respiration",
+      "temperature": [
+        270.0,
+        273.15,
+        275.0
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "respiration": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "som_respiration": 0.001,
+      "litter_respiration": 0.0004,
+      "root_respiration": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxygen_scalar": [
+        0.8,
+        0.4
+      ],
+      "potential_nitrification": [
+        1e-07,
+        2e-07,
+        3e-07
+      ],
+      "inundation": 0.4,
+      "lagged_inundation": 0.2,
+      "lagged_layer_saturation": [
+        0.2,
+        0.4,
+        0.8
+      ],
+      "annual_inundation": 0.1,
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "ph": 6.5,
+      "respiration_fraction": [
+        0.5,
+        0.25
+      ],
+      "jwt": 0,
+      "saturated": false,
+      "anoxia": true,
+      "use_nitrification": true,
+      "use_ph": false,
+      "remove_cn_limitation": false,
+      "anoxic_microsites": false,
+      "q10": 1.5,
+      "reference_temperature": 298.15,
+      "methane_fraction": 0.3,
+      "respiration_scale": 1.0,
+      "minimum_oxygen_scalar": 0.1,
+      "oxygen_inhibition": 10.0,
+      "minimum_ph": 4.0,
+      "maximum_ph": 9.0,
+      "expected": {
+        "methane": [
+          1.5954205773312792e-06,
+          7.2511005438590285e-06,
+          2.3447798037589107e-05
+        ],
+        "oxygen_demand": [
+          0.00011241125515896144,
+          0.0004246393448862353,
+          0.00032058236259619154
+        ],
+        "seasonal_factor": [
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "zero_respiration",
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "respiration": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "som_respiration": 0.0,
+      "litter_respiration": 0.0,
+      "root_respiration": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxygen_scalar": [
+        0.8,
+        0.4
+      ],
+      "potential_nitrification": [
+        1e-07,
+        2e-07,
+        3e-07
+      ],
+      "inundation": 0.4,
+      "lagged_inundation": 0.2,
+      "lagged_layer_saturation": [
+        0.2,
+        0.4,
+        0.8
+      ],
+      "annual_inundation": 0.1,
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "ph": 6.5,
+      "respiration_fraction": [
+        0.5,
+        0.25
+      ],
+      "jwt": 1,
+      "saturated": false,
+      "anoxia": true,
+      "use_nitrification": true,
+      "use_ph": false,
+      "remove_cn_limitation": false,
+      "anoxic_microsites": false,
+      "q10": 1.5,
+      "reference_temperature": 298.15,
+      "methane_fraction": 0.3,
+      "respiration_scale": 1.0,
+      "minimum_oxygen_scalar": 0.1,
+      "oxygen_inhibition": 10.0,
+      "minimum_ph": 4.0,
+      "maximum_ph": 9.0,
+      "expected": {
+        "methane": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "oxygen_demand": [
+          8.339987154632066e-06,
+          8.354272868917779e-06,
+          8.368558583203494e-06
+        ],
+        "seasonal_factor": [
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "zero_oxygen_scalar_no_division",
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "respiration": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "som_respiration": 0.001,
+      "litter_respiration": 0.0004,
+      "root_respiration": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxygen_scalar": [
+        0.0,
+        1.0
+      ],
+      "potential_nitrification": [
+        1e-07,
+        2e-07,
+        3e-07
+      ],
+      "inundation": 0.4,
+      "lagged_inundation": 0.2,
+      "lagged_layer_saturation": [
+        0.2,
+        0.4,
+        0.8
+      ],
+      "annual_inundation": 0.1,
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "ph": 6.5,
+      "respiration_fraction": [
+        0.5,
+        0.25
+      ],
+      "jwt": 1,
+      "saturated": false,
+      "anoxia": true,
+      "use_nitrification": true,
+      "use_ph": false,
+      "remove_cn_limitation": false,
+      "anoxic_microsites": false,
+      "q10": 1.5,
+      "reference_temperature": 298.15,
+      "methane_fraction": 0.3,
+      "respiration_scale": 1.0,
+      "minimum_oxygen_scalar": 0.1,
+      "oxygen_inhibition": 10.0,
+      "minimum_ph": 4.0,
+      "maximum_ph": 9.0,
+      "expected": {
+        "methane": [
+          0.0,
+          1.4358785195981512e-05,
+          6.46145333819168e-05
+        ],
+        "oxygen_demand": [
+          9.159700155809558e-05,
+          0.0001748683016758448,
+          0.00025813960179359396
+        ],
+        "seasonal_factor": [
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "no_nitrification_demand",
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "respiration": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "som_respiration": 0.001,
+      "litter_respiration": 0.0004,
+      "root_respiration": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxygen_scalar": [
+        0.8,
+        0.4
+      ],
+      "potential_nitrification": [
+        1e-07,
+        2e-07,
+        3e-07
+      ],
+      "inundation": 0.4,
+      "lagged_inundation": 0.2,
+      "lagged_layer_saturation": [
+        0.2,
+        0.4,
+        0.8
+      ],
+      "annual_inundation": 0.1,
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "ph": 6.5,
+      "respiration_fraction": [
+        0.5,
+        0.25
+      ],
+      "jwt": 1,
+      "saturated": false,
+      "anoxia": true,
+      "use_nitrification": false,
+      "use_ph": false,
+      "remove_cn_limitation": false,
+      "anoxic_microsites": false,
+      "q10": 1.5,
+      "reference_temperature": 298.15,
+      "methane_fraction": 0.3,
+      "respiration_scale": 1.0,
+      "minimum_oxygen_scalar": 0.1,
+      "oxygen_inhibition": 10.0,
+      "minimum_ph": 4.0,
+      "maximum_ph": 9.0,
+      "expected": {
+        "methane": [
+          0.0,
+          1.4358785195981512e-05,
+          6.46145333819168e-05
+        ],
+        "oxygen_demand": [
+          0.00011239696944467573,
+          0.00042461077345766387,
+          0.0003205395054533344
+        ],
+        "seasonal_factor": [
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "ph_optimum",
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "respiration": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "som_respiration": 0.001,
+      "litter_respiration": 0.0004,
+      "root_respiration": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxygen_scalar": [
+        0.8,
+        0.4
+      ],
+      "potential_nitrification": [
+        1e-07,
+        2e-07,
+        3e-07
+      ],
+      "inundation": 0.4,
+      "lagged_inundation": 0.2,
+      "lagged_layer_saturation": [
+        0.2,
+        0.4,
+        0.8
+      ],
+      "annual_inundation": 0.1,
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "ph": 6.5,
+      "respiration_fraction": [
+        0.5,
+        0.25
+      ],
+      "jwt": 1,
+      "saturated": false,
+      "anoxia": true,
+      "use_nitrification": true,
+      "use_ph": true,
+      "remove_cn_limitation": false,
+      "anoxic_microsites": false,
+      "q10": 1.5,
+      "reference_temperature": 298.15,
+      "methane_fraction": 0.3,
+      "respiration_scale": 1.0,
+      "minimum_oxygen_scalar": 0.1,
+      "oxygen_inhibition": 10.0,
+      "minimum_ph": 4.0,
+      "maximum_ph": 9.0,
+      "expected": {
+        "methane": [
+          0.0,
+          1.370227560569958e-05,
+          6.16602402256481e-05
+        ],
+        "oxygen_demand": [
+          0.00011241125515896144,
+          0.0004246393448862353,
+          0.00032058236259619154
+        ],
+        "seasonal_factor": [
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "ph_lower_strict_endpoint",
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "respiration": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "som_respiration": 0.001,
+      "litter_respiration": 0.0004,
+      "root_respiration": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxygen_scalar": [
+        0.8,
+        0.4
+      ],
+      "potential_nitrification": [
+        1e-07,
+        2e-07,
+        3e-07
+      ],
+      "inundation": 0.4,
+      "lagged_inundation": 0.2,
+      "lagged_layer_saturation": [
+        0.2,
+        0.4,
+        0.8
+      ],
+      "annual_inundation": 0.1,
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "ph": 4.0,
+      "respiration_fraction": [
+        0.5,
+        0.25
+      ],
+      "jwt": 1,
+      "saturated": false,
+      "anoxia": true,
+      "use_nitrification": true,
+      "use_ph": true,
+      "remove_cn_limitation": false,
+      "anoxic_microsites": false,
+      "q10": 1.5,
+      "reference_temperature": 298.15,
+      "methane_fraction": 0.3,
+      "respiration_scale": 1.0,
+      "minimum_oxygen_scalar": 0.1,
+      "oxygen_inhibition": 10.0,
+      "minimum_ph": 4.0,
+      "maximum_ph": 9.0,
+      "expected": {
+        "methane": [
+          0.0,
+          1.4358785195981512e-05,
+          6.46145333819168e-05
+        ],
+        "oxygen_demand": [
+          0.00011241125515896144,
+          0.0004246393448862353,
+          0.00032058236259619154
+        ],
+        "seasonal_factor": [
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "ph_upper_strict_endpoint",
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "respiration": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "som_respiration": 0.001,
+      "litter_respiration": 0.0004,
+      "root_respiration": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxygen_scalar": [
+        0.8,
+        0.4
+      ],
+      "potential_nitrification": [
+        1e-07,
+        2e-07,
+        3e-07
+      ],
+      "inundation": 0.4,
+      "lagged_inundation": 0.2,
+      "lagged_layer_saturation": [
+        0.2,
+        0.4,
+        0.8
+      ],
+      "annual_inundation": 0.1,
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "ph": 9.0,
+      "respiration_fraction": [
+        0.5,
+        0.25
+      ],
+      "jwt": 1,
+      "saturated": false,
+      "anoxia": true,
+      "use_nitrification": true,
+      "use_ph": true,
+      "remove_cn_limitation": false,
+      "anoxic_microsites": false,
+      "q10": 1.5,
+      "reference_temperature": 298.15,
+      "methane_fraction": 0.3,
+      "respiration_scale": 1.0,
+      "minimum_oxygen_scalar": 0.1,
+      "oxygen_inhibition": 10.0,
+      "minimum_ph": 4.0,
+      "maximum_ph": 9.0,
+      "expected": {
+        "methane": [
+          0.0,
+          1.4358785195981512e-05,
+          6.46145333819168e-05
+        ],
+        "oxygen_demand": [
+          0.00011241125515896144,
+          0.0004246393448862353,
+          0.00032058236259619154
+        ],
+        "seasonal_factor": [
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "diagnostic_microsites",
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "respiration": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "som_respiration": 0.001,
+      "litter_respiration": 0.0004,
+      "root_respiration": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxygen_scalar": [
+        0.8,
+        0.4
+      ],
+      "potential_nitrification": [
+        1e-07,
+        2e-07,
+        3e-07
+      ],
+      "inundation": 0.4,
+      "lagged_inundation": 0.2,
+      "lagged_layer_saturation": [
+        0.2,
+        0.4,
+        0.8
+      ],
+      "annual_inundation": 0.1,
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "ph": 6.5,
+      "respiration_fraction": [
+        0.5,
+        0.25
+      ],
+      "jwt": 1,
+      "saturated": false,
+      "anoxia": true,
+      "use_nitrification": true,
+      "use_ph": false,
+      "remove_cn_limitation": false,
+      "anoxic_microsites": true,
+      "q10": 1.5,
+      "reference_temperature": 298.15,
+      "methane_fraction": 0.3,
+      "respiration_scale": 1.0,
+      "minimum_oxygen_scalar": 0.1,
+      "oxygen_inhibition": 10.0,
+      "minimum_ph": 4.0,
+      "maximum_ph": 9.0,
+      "expected": {
+        "methane": [
+          3.9885514433281985e-06,
+          1.4358785195981512e-05,
+          6.46145333819168e-05
+        ],
+        "oxygen_demand": [
+          0.00011241125515896144,
+          0.0004246393448862353,
+          0.00032058236259619154
+        ],
+        "seasonal_factor": [
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "diagnostic_cn_limit_removed",
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "respiration": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "som_respiration": 0.001,
+      "litter_respiration": 0.0004,
+      "root_respiration": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxygen_scalar": [
+        0.8,
+        0.4
+      ],
+      "potential_nitrification": [
+        1e-07,
+        2e-07,
+        3e-07
+      ],
+      "inundation": 0.4,
+      "lagged_inundation": 0.2,
+      "lagged_layer_saturation": [
+        0.2,
+        0.4,
+        0.8
+      ],
+      "annual_inundation": 0.1,
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "ph": 6.5,
+      "respiration_fraction": [
+        0.5,
+        0.25
+      ],
+      "jwt": 1,
+      "saturated": false,
+      "anoxia": true,
+      "use_nitrification": true,
+      "use_ph": false,
+      "remove_cn_limitation": true,
+      "anoxic_microsites": false,
+      "q10": 1.5,
+      "reference_temperature": 298.15,
+      "methane_fraction": 0.3,
+      "respiration_scale": 1.0,
+      "minimum_oxygen_scalar": 0.1,
+      "oxygen_inhibition": 10.0,
+      "minimum_ph": 4.0,
+      "maximum_ph": 9.0,
+      "expected": {
+        "methane": [
+          0.0,
+          5.743514078392605e-05,
+          0.00012488552160519524
+        ],
+        "oxygen_demand": [
+          0.00011241125515896144,
+          0.0004246393448862353,
+          0.00032058236259619154
+        ],
+        "seasonal_factor": [
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "diagnostic_zero_fphr_retained",
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "respiration": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "som_respiration": 0.001,
+      "litter_respiration": 0.0004,
+      "root_respiration": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxygen_scalar": [
+        0.8,
+        0.4
+      ],
+      "potential_nitrification": [
+        1e-07,
+        2e-07,
+        3e-07
+      ],
+      "inundation": 0.4,
+      "lagged_inundation": 0.2,
+      "lagged_layer_saturation": [
+        0.2,
+        0.4,
+        0.8
+      ],
+      "annual_inundation": 0.1,
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "ph": 6.5,
+      "respiration_fraction": [
+        0.0,
+        0.5
+      ],
+      "jwt": 1,
+      "saturated": false,
+      "anoxia": true,
+      "use_nitrification": true,
+      "use_ph": false,
+      "remove_cn_limitation": true,
+      "anoxic_microsites": false,
+      "q10": 1.5,
+      "reference_temperature": 298.15,
+      "methane_fraction": 0.3,
+      "respiration_scale": 1.0,
+      "minimum_oxygen_scalar": 0.1,
+      "oxygen_inhibition": 10.0,
+      "minimum_ph": 4.0,
+      "maximum_ph": 9.0,
+      "expected": {
+        "methane": [
+          0.0,
+          2.8717570391963025e-05,
+          6.46145333819168e-05
+        ],
+        "oxygen_demand": [
+          0.00011241125515896144,
+          0.0004246393448862353,
+          0.00032058236259619154
+        ],
+        "seasonal_factor": [
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "fraction_capped_after_redox",
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "respiration": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "som_respiration": 0.001,
+      "litter_respiration": 0.0004,
+      "root_respiration": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxygen_scalar": [
+        0.8,
+        0.4
+      ],
+      "potential_nitrification": [
+        1e-07,
+        2e-07,
+        3e-07
+      ],
+      "inundation": 0.4,
+      "lagged_inundation": 0.2,
+      "lagged_layer_saturation": [
+        0.2,
+        0.4,
+        0.8
+      ],
+      "annual_inundation": 0.1,
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "ph": 6.5,
+      "respiration_fraction": [
+        0.5,
+        0.25
+      ],
+      "jwt": 1,
+      "saturated": false,
+      "anoxia": true,
+      "use_nitrification": true,
+      "use_ph": false,
+      "remove_cn_limitation": false,
+      "anoxic_microsites": false,
+      "q10": 2.0,
+      "reference_temperature": 298.15,
+      "methane_fraction": 3.0,
+      "respiration_scale": 1.0,
+      "minimum_oxygen_scalar": 0.1,
+      "oxygen_inhibition": 10.0,
+      "minimum_ph": 4.0,
+      "maximum_ph": 9.0,
+      "expected": {
+        "methane": [
+          0.0,
+          8.325701440346351e-05,
+          0.00012488552160519524
+        ],
+        "oxygen_demand": [
+          0.00011241125515896144,
+          0.0004246393448862353,
+          0.00032058236259619154
+        ],
+        "seasonal_factor": [
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "scaled_respiration",
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "respiration": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "som_respiration": 0.001,
+      "litter_respiration": 0.0004,
+      "root_respiration": [
+        1e-05,
+        2e-05,
+        3e-05
+      ],
+      "oxygen_scalar": [
+        0.8,
+        0.4
+      ],
+      "potential_nitrification": [
+        1e-07,
+        2e-07,
+        3e-07
+      ],
+      "inundation": 0.4,
+      "lagged_inundation": 0.2,
+      "lagged_layer_saturation": [
+        0.2,
+        0.4,
+        0.8
+      ],
+      "annual_inundation": 0.1,
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "ph": 6.5,
+      "respiration_fraction": [
+        0.5,
+        0.25
+      ],
+      "jwt": 1,
+      "saturated": false,
+      "anoxia": true,
+      "use_nitrification": true,
+      "use_ph": false,
+      "remove_cn_limitation": false,
+      "anoxic_microsites": false,
+      "q10": 1.5,
+      "reference_temperature": 298.15,
+      "methane_fraction": 0.3,
+      "respiration_scale": 2.0,
+      "minimum_oxygen_scalar": 0.1,
+      "oxygen_inhibition": 10.0,
+      "minimum_ph": 4.0,
+      "maximum_ph": 9.0,
+      "expected": {
+        "methane": [
+          0.0,
+          2.8717570391963025e-05,
+          0.0001292290667638336
+        ],
+        "oxygen_demand": [
+          0.0002164825231632908,
+          0.0008409244169035529,
+          0.0006327961666091796
+        ],
+        "seasonal_factor": [
+          1.0
+        ]
+      }
+    }
+  ]
+}

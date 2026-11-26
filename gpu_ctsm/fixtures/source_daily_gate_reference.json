@@ -1,0 +1,43 @@
+{
+  "metadata": {
+    "source": "src/utils/clm_time_manager.F90",
+    "source_sha256": "8d40b81d6607862d199f27d4d74d59587ccab84abaa6a6b06b3a606bed6e6ffd"
+  },
+  "cases": [
+    {
+      "tod": 0,
+      "timestep": 1800,
+      "due": false
+    },
+    {
+      "tod": 1800,
+      "timestep": 1800,
+      "due": true
+    },
+    {
+      "tod": 3600,
+      "timestep": 1800,
+      "due": false
+    },
+    {
+      "tod": 84600,
+      "timestep": 1800,
+      "due": false
+    },
+    {
+      "tod": 900,
+      "timestep": 900,
+      "due": true
+    },
+    {
+      "tod": 1800,
+      "timestep": 900,
+      "due": false
+    },
+    {
+      "tod": 3600,
+      "timestep": 3600,
+      "due": true
+    }
+  ]
+}

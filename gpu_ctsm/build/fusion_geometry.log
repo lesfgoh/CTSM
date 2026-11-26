@@ -1,0 +1,25 @@
+.........F
+=================================== FAILURES ===================================
+___ test_capped_woody_fusion_corrects_mean_dbh_against_fused_structural_pool ___
+
+    def test_capped_woody_fusion_corrects_mean_dbh_against_fused_structural_pool():
+        curve=lambda d:woody_allometry(d,HP,LP,WP,.8,0.,1.,height_mode=3,
+            leaf_mode=3,wood_mode=2).structural.value
+        mass=curve(90.)
+        result=jax.jit(lambda mass:run(d1=60.,d2=80.,mass=mass,leaf_mode=3,woody=True))(mass)
+        assert result.valid and result.used_cap_fallback
+>       np.testing.assert_allclose(result.diameter,90.,rtol=1e-9)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-09, atol=0
+E       
+E       Mismatched elements: 1 / 1 (100%)
+E       Max absolute difference among violations: 1.8412365e-07
+E       Max relative difference among violations: 2.04581833e-09
+E        ACTUAL: array(90.)
+E        DESIRED: array(90.)
+
+tests/test_fusion_geometry.py:53: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_fusion_geometry.py::test_capped_woody_fusion_corrects_mean_dbh_against_fused_structural_pool
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 9 passed in 2.23s

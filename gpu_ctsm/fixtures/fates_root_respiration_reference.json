@@ -1,0 +1,31 @@
+{
+  "metadata": {
+    "source": "src/fates/biogeochem/FatesSoilBGCFluxMod.F90",
+    "source_sha256": "be5878e69483daa104b515ce0f755fbc09223b6dd335c637f8edd7aa84fb58d7",
+    "constants_sha256": "0524bc518ceb33574065d4b14a0757a75e9b4a0e4dd77c7218461307acf0e601",
+    "fates_revision": "c62abca2214059b2ed1710f596fb666365c63f61",
+    "compiler": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0"
+  },
+  "cases": [
+    [
+      6.493055555555557e-06,
+      9.34027777777778e-06,
+      2.8263888888888893e-05
+    ],
+    [
+      2.604166666666667e-06,
+      1.5625e-06,
+      1.041666666666667e-06
+    ],
+    [
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      3.2465277777777783e-06,
+      4.67013888888889e-06,
+      1.4131944444444447e-05
+    ]
+  ]
+}

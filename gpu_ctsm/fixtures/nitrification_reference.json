@@ -1,0 +1,3974 @@
+{
+  "scope": "Complete numerical NitrifDenitrif body, with explicit methane oxygen and soil inputs; diagnostic copies before diffusivity overwrite; unused methane-off scratch initialized to zero, not a source oracle",
+  "ctsm_revision": "f302090baae41eb99907df4e223fae2e0cc4ed3a",
+  "source_sha256": {
+    "src/soilbiogeochem/SoilBiogeochemNitrifDenitrifMod.F90": "49e567cfba43d6397e61636637baa7bf486acfbd637bac8d1ca999b8994a5f36",
+    "src/main/clm_varcon.F90": "80c988f8e0d8d7d1eadf168d23f09c18b8d74ab498ceac571a26e087991dc43f",
+    "tools/mksurfdata_esmf/src/shr_kind_mod.F90": "66f7f317c05b5cdda168829b840b5427466e2cdd14c62088740fcf48e4e7cb28",
+    "tools/mksurfdata_esmf/src/shr_const_mod.F90": "fce54a60235a4244d00236ef9f8d9be95fe445f0666122225e0032c965af5d97"
+  },
+  "compiler": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0",
+  "cases": [
+    {
+      "name": "mineral_organic_inactive_oxygen",
+      "ammonium": [
+        1.0,
+        2.0,
+        0.0
+      ],
+      "nitrate": [
+        0.5,
+        1.0,
+        0.0
+      ],
+      "potential_respiration": [
+        1e-05,
+        5e-06,
+        0.0
+      ],
+      "temperature_scalar": [
+        0.5,
+        1.0,
+        2.0
+      ],
+      "moisture_scalar": [
+        0.7,
+        0.9,
+        0.0
+      ],
+      "soil": {
+        "temperature": [
+          285.0,
+          298.15,
+          310.0
+        ],
+        "porosity": [
+          0.45,
+          0.45,
+          0.45
+        ],
+        "field_capacity": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "exponent": [
+          4.0,
+          4.0,
+          4.0
+        ],
+        "organic_matter": [
+          0.0,
+          50.0,
+          130.0
+        ],
+        "potential": [
+          -0.1,
+          -1.0,
+          -15.0
+        ],
+        "total_water_volume": [
+          0.25,
+          0.4,
+          0.45
+        ],
+        "liquid": [
+          10.0,
+          50.0,
+          100.0
+        ],
+        "thickness": [
+          0.1,
+          0.2,
+          0.3
+        ],
+        "dry_bulk_density": [
+          1200.0,
+          1300.0,
+          1000.0
+        ]
+      },
+      "oxygen": {
+        "consumption": [
+          1e-07,
+          1e-05,
+          0.0
+        ],
+        "concentration": [
+          0.2,
+          0.3,
+          0.0
+        ]
+      },
+      "anoxia_parameters": {
+        "surface_tension": 0.072,
+        "coefficient": 1e-07,
+        "alpha": 0.5,
+        "beta": 0.5,
+        "gamma": 1.0,
+        "delta": 1.0,
+        "organic_scale": 1.0,
+        "organic_max": 130.0
+      },
+      "parameters": {
+        "maximum_nitrification_per_day": 0.1,
+        "respiration_coefficient": 0.1,
+        "respiration_exponent": 1.3,
+        "nitrate_coefficient": 0.2,
+        "nitrate_exponent": 1.1
+      },
+      "use_methane": true,
+      "no_frozen": false,
+      "expected": {
+        "nitrification": [
+          3.353138967972519e-07,
+          8.479338055346746e-07,
+          0.0
+        ],
+        "denitrification": [
+          8.848209843145972e-08,
+          1.8999405355799003e-07,
+          0.0
+        ],
+        "n2_n2o_ratio": [
+          11.290834723296276,
+          5.687953388496481,
+          6.664749347903441
+        ],
+        "anaerobic_fraction": [
+          0.10001941191866558,
+          0.557473707991163,
+          0.0
+        ],
+        "relative_diffusivity": [
+          0.009870555097143697,
+          0.0094801447045968,
+          0.008855488076521761
+        ],
+        "minimum_radius": [
+          0.00014684647201350986,
+          1.4684647201350987e-05,
+          9.789764800900657e-07
+        ],
+        "radius": [
+          0.00014684647201350986,
+          4.6436931792286335e-05,
+          1.198996423203298e-05
+        ],
+        "water_gas_diffusivity_ratio": [
+          979.7654910570791,
+          931.8574641533406,
+          892.3633512700687
+        ],
+        "organic_fraction": [
+          0.0,
+          0.38461538461538464,
+          1.0
+        ],
+        "temperature_factor": [
+          0.5,
+          1.0,
+          1.0
+        ],
+        "ph_factor": [
+          0.9197379545722362,
+          0.9197379545722362,
+          0.9197379545722362
+        ],
+        "moisture_factor": [
+          0.7,
+          0.9,
+          0.0
+        ],
+        "rate_constant": [
+          3.725790325234753e-07,
+          9.580603693460794e-07,
+          0.0
+        ],
+        "wet_bulk_density": [
+          1300.0,
+          1550.0,
+          1333.3333333333335
+        ],
+        "nitrate_mass_density": [
+          0.38461538461538464,
+          0.6451612903225806,
+          0.0
+        ],
+        "co2_production": [
+          0.6646153846153847,
+          0.2787096774193549,
+          0.0
+        ],
+        "maximum_carbon_denitrification": [
+          8.846492569203682e-07,
+          3.4081258153434167e-07,
+          0.0
+        ],
+        "maximum_nitrate_denitrification": [
+          1.0519350424360715e-06,
+          2.215557794259122e-06,
+          0.0
+        ],
+        "base_denitrification": [
+          8.846492569203682e-07,
+          3.4081258153434167e-07,
+          0.0
+        ],
+        "diffusion_ratio_factor": [
+          34.9453057159997,
+          35.08194935339112,
+          35.30057917321738
+        ],
+        "gas_diffusivity": [
+          5.027567238730142e-07,
+          4.974568471638954e-07,
+          4.769565878014621e-07
+        ],
+        "nitrate_co2_ratio": [
+          0.5787037037037036,
+          2.3148148148148144,
+          100.0
+        ],
+        "water_filled_percent": [
+          55.55555555555556,
+          88.8888888888889,
+          100.0
+        ],
+        "water_ratio_factor": [
+          0.5133333333333334,
+          1.0133333333333334,
+          1.18
+        ]
+      }
+    },
+    {
+      "name": "methane_disabled",
+      "ammonium": [
+        1.0,
+        2.0,
+        0.0
+      ],
+      "nitrate": [
+        0.5,
+        1.0,
+        0.0
+      ],
+      "potential_respiration": [
+        1e-05,
+        5e-06,
+        0.0
+      ],
+      "temperature_scalar": [
+        0.5,
+        1.0,
+        2.0
+      ],
+      "moisture_scalar": [
+        0.7,
+        0.9,
+        0.0
+      ],
+      "soil": {
+        "temperature": [
+          285.0,
+          298.15,
+          310.0
+        ],
+        "porosity": [
+          0.45,
+          0.45,
+          0.45
+        ],
+        "field_capacity": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "exponent": [
+          4.0,
+          4.0,
+          4.0
+        ],
+        "organic_matter": [
+          0.0,
+          50.0,
+          130.0
+        ],
+        "potential": [
+          -0.1,
+          -1.0,
+          -15.0
+        ],
+        "total_water_volume": [
+          0.25,
+          0.4,
+          0.45
+        ],
+        "liquid": [
+          10.0,
+          50.0,
+          100.0
+        ],
+        "thickness": [
+          0.1,
+          0.2,
+          0.3
+        ],
+        "dry_bulk_density": [
+          1200.0,
+          1300.0,
+          1000.0
+        ]
+      },
+      "oxygen": {
+        "consumption": [
+          1e-07,
+          1e-05,
+          0.0
+        ],
+        "concentration": [
+          0.2,
+          0.3,
+          0.0
+        ]
+      },
+      "anoxia_parameters": {
+        "surface_tension": 0.072,
+        "coefficient": 1e-07,
+        "alpha": 0.5,
+        "beta": 0.5,
+        "gamma": 1.0,
+        "delta": 1.0,
+        "organic_scale": 1.0,
+        "organic_max": 130.0
+      },
+      "parameters": {
+        "maximum_nitrification_per_day": 0.1,
+        "respiration_coefficient": 0.1,
+        "respiration_exponent": 1.3,
+        "nitrate_coefficient": 0.2,
+        "nitrate_exponent": 1.1
+      },
+      "use_methane": false,
+      "no_frozen": false,
+      "expected": {
+        "nitrification": [
+          3.725790325234753e-07,
+          1.9161207386921587e-06,
+          0.0
+        ],
+        "denitrification": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "n2_n2o_ratio": [
+          12.407047083753742,
+          6.22592,
+          7.2499199999999995
+        ],
+        "anaerobic_fraction": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "relative_diffusivity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "minimum_radius": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "radius": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "water_gas_diffusivity_ratio": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "organic_fraction": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "temperature_factor": [
+          0.5,
+          1.0,
+          1.0
+        ],
+        "ph_factor": [
+          0.9197379545722362,
+          0.9197379545722362,
+          0.9197379545722362
+        ],
+        "moisture_factor": [
+          0.7,
+          0.9,
+          0.0
+        ],
+        "rate_constant": [
+          3.725790325234753e-07,
+          9.580603693460794e-07,
+          0.0
+        ],
+        "wet_bulk_density": [
+          1300.0,
+          1550.0,
+          1333.3333333333335
+        ],
+        "nitrate_mass_density": [
+          0.38461538461538464,
+          0.6451612903225806,
+          0.0
+        ],
+        "co2_production": [
+          0.6646153846153847,
+          0.2787096774193549,
+          0.0
+        ],
+        "maximum_carbon_denitrification": [
+          8.846492569203682e-07,
+          3.4081258153434167e-07,
+          0.0
+        ],
+        "maximum_nitrate_denitrification": [
+          1.0519350424360715e-06,
+          2.215557794259122e-06,
+          0.0
+        ],
+        "base_denitrification": [
+          8.846492569203682e-07,
+          3.4081258153434167e-07,
+          0.0
+        ],
+        "diffusion_ratio_factor": [
+          38.4,
+          38.4,
+          38.4
+        ],
+        "gas_diffusivity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "nitrate_co2_ratio": [
+          0.5787037037037036,
+          2.3148148148148144,
+          100.0
+        ],
+        "water_filled_percent": [
+          55.55555555555556,
+          88.8888888888889,
+          100.0
+        ],
+        "water_ratio_factor": [
+          0.5133333333333334,
+          1.0133333333333334,
+          1.18
+        ]
+      }
+    },
+    {
+      "name": "nonpositive_organic_max",
+      "ammonium": [
+        1.0,
+        2.0,
+        0.0
+      ],
+      "nitrate": [
+        0.5,
+        1.0,
+        0.0
+      ],
+      "potential_respiration": [
+        1e-05,
+        5e-06,
+        0.0
+      ],
+      "temperature_scalar": [
+        0.5,
+        1.0,
+        2.0
+      ],
+      "moisture_scalar": [
+        0.7,
+        0.9,
+        0.0
+      ],
+      "soil": {
+        "temperature": [
+          285.0,
+          298.15,
+          310.0
+        ],
+        "porosity": [
+          0.45,
+          0.45,
+          0.45
+        ],
+        "field_capacity": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "exponent": [
+          4.0,
+          4.0,
+          4.0
+        ],
+        "organic_matter": [
+          0.0,
+          50.0,
+          130.0
+        ],
+        "potential": [
+          -0.1,
+          -1.0,
+          -15.0
+        ],
+        "total_water_volume": [
+          0.25,
+          0.4,
+          0.45
+        ],
+        "liquid": [
+          10.0,
+          50.0,
+          100.0
+        ],
+        "thickness": [
+          0.1,
+          0.2,
+          0.3
+        ],
+        "dry_bulk_density": [
+          1200.0,
+          1300.0,
+          1000.0
+        ]
+      },
+      "oxygen": {
+        "consumption": [
+          1e-07,
+          1e-05,
+          0.0
+        ],
+        "concentration": [
+          0.2,
+          0.3,
+          0.0
+        ]
+      },
+      "anoxia_parameters": {
+        "surface_tension": 0.072,
+        "coefficient": 1e-07,
+        "alpha": 0.5,
+        "beta": 0.5,
+        "gamma": 1.0,
+        "delta": 1.0,
+        "organic_scale": 1.0,
+        "organic_max": 0.0
+      },
+      "parameters": {
+        "maximum_nitrification_per_day": 0.1,
+        "respiration_coefficient": 0.1,
+        "respiration_exponent": 1.3,
+        "nitrate_coefficient": 0.2,
+        "nitrate_exponent": 1.1
+      },
+      "use_methane": true,
+      "no_frozen": false,
+      "expected": {
+        "nitrification": [
+          3.353138967972519e-07,
+          8.479338055346746e-07,
+          0.0
+        ],
+        "denitrification": [
+          8.848209843145972e-08,
+          1.8999405355799003e-07,
+          0.0
+        ],
+        "n2_n2o_ratio": [
+          11.405623642861583,
+          5.723400569950978,
+          6.664749347903441
+        ],
+        "anaerobic_fraction": [
+          0.10001941191866558,
+          0.557473707991163,
+          0.0
+        ],
+        "relative_diffusivity": [
+          0.008855488076521761,
+          0.008855488076521761,
+          0.008855488076521761
+        ],
+        "minimum_radius": [
+          0.00014684647201350986,
+          1.4684647201350987e-05,
+          9.789764800900657e-07
+        ],
+        "radius": [
+          0.00014684647201350986,
+          4.6436931792286335e-05,
+          1.198996423203298e-05
+        ],
+        "water_gas_diffusivity_ratio": [
+          979.7654910570791,
+          931.8574641533406,
+          892.3633512700687
+        ],
+        "organic_fraction": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "temperature_factor": [
+          0.5,
+          1.0,
+          1.0
+        ],
+        "ph_factor": [
+          0.9197379545722362,
+          0.9197379545722362,
+          0.9197379545722362
+        ],
+        "moisture_factor": [
+          0.7,
+          0.9,
+          0.0
+        ],
+        "rate_constant": [
+          3.725790325234753e-07,
+          9.580603693460794e-07,
+          0.0
+        ],
+        "wet_bulk_density": [
+          1300.0,
+          1550.0,
+          1333.3333333333335
+        ],
+        "nitrate_mass_density": [
+          0.38461538461538464,
+          0.6451612903225806,
+          0.0
+        ],
+        "co2_production": [
+          0.6646153846153847,
+          0.2787096774193549,
+          0.0
+        ],
+        "maximum_carbon_denitrification": [
+          8.846492569203682e-07,
+          3.4081258153434167e-07,
+          0.0
+        ],
+        "maximum_nitrate_denitrification": [
+          1.0519350424360715e-06,
+          2.215557794259122e-06,
+          0.0
+        ],
+        "base_denitrification": [
+          8.846492569203682e-07,
+          3.4081258153434167e-07,
+          0.0
+        ],
+        "diffusion_ratio_factor": [
+          35.30057917321738,
+          35.30057917321738,
+          35.30057917321738
+        ],
+        "gas_diffusivity": [
+          4.5105428517763587e-07,
+          4.646788963577685e-07,
+          4.769565878014621e-07
+        ],
+        "nitrate_co2_ratio": [
+          0.5787037037037036,
+          2.3148148148148144,
+          100.0
+        ],
+        "water_filled_percent": [
+          55.55555555555556,
+          88.8888888888889,
+          100.0
+        ],
+        "water_ratio_factor": [
+          0.5133333333333334,
+          1.0133333333333334,
+          1.18
+        ]
+      }
+    },
+    {
+      "name": "organic_fraction_cap",
+      "ammonium": [
+        1.0,
+        2.0,
+        0.0
+      ],
+      "nitrate": [
+        0.5,
+        1.0,
+        0.0
+      ],
+      "potential_respiration": [
+        1e-05,
+        5e-06,
+        0.0
+      ],
+      "temperature_scalar": [
+        0.5,
+        1.0,
+        2.0
+      ],
+      "moisture_scalar": [
+        0.7,
+        0.9,
+        0.0
+      ],
+      "soil": {
+        "temperature": [
+          285.0,
+          298.15,
+          310.0
+        ],
+        "porosity": [
+          0.45,
+          0.45,
+          0.45
+        ],
+        "field_capacity": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "exponent": [
+          4.0,
+          4.0,
+          4.0
+        ],
+        "organic_matter": [
+          0.0,
+          50.0,
+          130.0
+        ],
+        "potential": [
+          -0.1,
+          -1.0,
+          -15.0
+        ],
+        "total_water_volume": [
+          0.25,
+          0.4,
+          0.45
+        ],
+        "liquid": [
+          10.0,
+          50.0,
+          100.0
+        ],
+        "thickness": [
+          0.1,
+          0.2,
+          0.3
+        ],
+        "dry_bulk_density": [
+          1200.0,
+          1300.0,
+          1000.0
+        ]
+      },
+      "oxygen": {
+        "consumption": [
+          1e-07,
+          1e-05,
+          0.0
+        ],
+        "concentration": [
+          0.2,
+          0.3,
+          0.0
+        ]
+      },
+      "anoxia_parameters": {
+        "surface_tension": 0.072,
+        "coefficient": 1e-07,
+        "alpha": 0.5,
+        "beta": 0.5,
+        "gamma": 1.0,
+        "delta": 1.0,
+        "organic_scale": 3.0,
+        "organic_max": 130.0
+      },
+      "parameters": {
+        "maximum_nitrification_per_day": 0.1,
+        "respiration_coefficient": 0.1,
+        "respiration_exponent": 1.3,
+        "nitrate_coefficient": 0.2,
+        "nitrate_exponent": 1.1
+      },
+      "use_methane": true,
+      "no_frozen": false,
+      "expected": {
+        "nitrification": [
+          3.353138967972519e-07,
+          8.479338055346746e-07,
+          0.0
+        ],
+        "denitrification": [
+          8.848209843145972e-08,
+          1.8999405355799003e-07,
+          0.0
+        ],
+        "n2_n2o_ratio": [
+          11.290834723296276,
+          5.723400569950978,
+          6.664749347903441
+        ],
+        "anaerobic_fraction": [
+          0.10001941191866558,
+          0.557473707991163,
+          0.0
+        ],
+        "relative_diffusivity": [
+          0.009870555097143697,
+          0.008855488076521761,
+          0.008855488076521761
+        ],
+        "minimum_radius": [
+          0.00014684647201350986,
+          1.4684647201350987e-05,
+          9.789764800900657e-07
+        ],
+        "radius": [
+          0.00014684647201350986,
+          4.6436931792286335e-05,
+          1.198996423203298e-05
+        ],
+        "water_gas_diffusivity_ratio": [
+          979.7654910570791,
+          931.8574641533406,
+          892.3633512700687
+        ],
+        "organic_fraction": [
+          0.0,
+          1.0,
+          1.0
+        ],
+        "temperature_factor": [
+          0.5,
+          1.0,
+          1.0
+        ],
+        "ph_factor": [
+          0.9197379545722362,
+          0.9197379545722362,
+          0.9197379545722362
+        ],
+        "moisture_factor": [
+          0.7,
+          0.9,
+          0.0
+        ],
+        "rate_constant": [
+          3.725790325234753e-07,
+          9.580603693460794e-07,
+          0.0
+        ],
+        "wet_bulk_density": [
+          1300.0,
+          1550.0,
+          1333.3333333333335
+        ],
+        "nitrate_mass_density": [
+          0.38461538461538464,
+          0.6451612903225806,
+          0.0
+        ],
+        "co2_production": [
+          0.6646153846153847,
+          0.2787096774193549,
+          0.0
+        ],
+        "maximum_carbon_denitrification": [
+          8.846492569203682e-07,
+          3.4081258153434167e-07,
+          0.0
+        ],
+        "maximum_nitrate_denitrification": [
+          1.0519350424360715e-06,
+          2.215557794259122e-06,
+          0.0
+        ],
+        "base_denitrification": [
+          8.846492569203682e-07,
+          3.4081258153434167e-07,
+          0.0
+        ],
+        "diffusion_ratio_factor": [
+          34.9453057159997,
+          35.30057917321738,
+          35.30057917321738
+        ],
+        "gas_diffusivity": [
+          5.027567238730142e-07,
+          4.646788963577685e-07,
+          4.769565878014621e-07
+        ],
+        "nitrate_co2_ratio": [
+          0.5787037037037036,
+          2.3148148148148144,
+          100.0
+        ],
+        "water_filled_percent": [
+          55.55555555555556,
+          88.8888888888889,
+          100.0
+        ],
+        "water_ratio_factor": [
+          0.5133333333333334,
+          1.0133333333333334,
+          1.18
+        ]
+      }
+    },
+    {
+      "name": "field_capacity_zero_ratio_floor",
+      "ammonium": [
+        1.0,
+        2.0,
+        0.0
+      ],
+      "nitrate": [
+        0.5,
+        1.0,
+        0.0
+      ],
+      "potential_respiration": [
+        1e-05,
+        5e-06,
+        0.0
+      ],
+      "temperature_scalar": [
+        0.5,
+        1.0,
+        2.0
+      ],
+      "moisture_scalar": [
+        0.7,
+        0.9,
+        0.0
+      ],
+      "soil": {
+        "temperature": [
+          285.0,
+          298.15,
+          310.0
+        ],
+        "porosity": [
+          0.45,
+          0.45,
+          0.45
+        ],
+        "field_capacity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "exponent": [
+          4.0,
+          4.0,
+          4.0
+        ],
+        "organic_matter": [
+          0.0,
+          50.0,
+          130.0
+        ],
+        "potential": [
+          -0.1,
+          -1.0,
+          -15.0
+        ],
+        "total_water_volume": [
+          0.25,
+          0.4,
+          0.45
+        ],
+        "liquid": [
+          10.0,
+          50.0,
+          100.0
+        ],
+        "thickness": [
+          0.1,
+          0.2,
+          0.3
+        ],
+        "dry_bulk_density": [
+          1200.0,
+          1300.0,
+          1000.0
+        ]
+      },
+      "oxygen": {
+        "consumption": [
+          1e-07,
+          1e-05,
+          0.0
+        ],
+        "concentration": [
+          0.2,
+          0.3,
+          0.0
+        ]
+      },
+      "anoxia_parameters": {
+        "surface_tension": 0.072,
+        "coefficient": 1e-07,
+        "alpha": 0.5,
+        "beta": 0.5,
+        "gamma": 1.0,
+        "delta": 1.0,
+        "organic_scale": 1.0,
+        "organic_max": -1.0
+      },
+      "parameters": {
+        "maximum_nitrification_per_day": 0.1,
+        "respiration_coefficient": 0.1,
+        "respiration_exponent": 1.3,
+        "nitrate_coefficient": 0.2,
+        "nitrate_exponent": 1.1
+      },
+      "use_methane": true,
+      "no_frozen": false,
+      "expected": {
+        "nitrification": [
+          3.353138967972519e-07,
+          8.479338055346746e-07,
+          0.0
+        ],
+        "denitrification": [
+          8.848209843145972e-08,
+          1.8999405355799003e-07,
+          0.0
+        ],
+        "n2_n2o_ratio": [
+          0.5492703136036813,
+          0.2756266666666667,
+          0.32096
+        ],
+        "anaerobic_fraction": [
+          0.10001941191866558,
+          0.557473707991163,
+          0.0
+        ],
+        "relative_diffusivity": [
+          0.3448392445770989,
+          0.3448392445770989,
+          0.3448392445770989
+        ],
+        "minimum_radius": [
+          0.00014684647201350986,
+          1.4684647201350987e-05,
+          9.789764800900657e-07
+        ],
+        "radius": [
+          0.00014684647201350986,
+          4.6436931792286335e-05,
+          1.198996423203298e-05
+        ],
+        "water_gas_diffusivity_ratio": [
+          979.7654910570791,
+          931.8574641533406,
+          892.3633512700687
+        ],
+        "organic_fraction": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "temperature_factor": [
+          0.5,
+          1.0,
+          1.0
+        ],
+        "ph_factor": [
+          0.9197379545722362,
+          0.9197379545722362,
+          0.9197379545722362
+        ],
+        "moisture_factor": [
+          0.7,
+          0.9,
+          0.0
+        ],
+        "rate_constant": [
+          3.725790325234753e-07,
+          9.580603693460794e-07,
+          0.0
+        ],
+        "wet_bulk_density": [
+          1300.0,
+          1550.0,
+          1333.3333333333335
+        ],
+        "nitrate_mass_density": [
+          0.38461538461538464,
+          0.6451612903225806,
+          0.0
+        ],
+        "co2_production": [
+          0.6646153846153847,
+          0.2787096774193549,
+          0.0
+        ],
+        "maximum_carbon_denitrification": [
+          8.846492569203682e-07,
+          3.4081258153434167e-07,
+          0.0
+        ],
+        "maximum_nitrate_denitrification": [
+          1.0519350424360715e-06,
+          2.215557794259122e-06,
+          0.0
+        ],
+        "base_denitrification": [
+          8.846492569203682e-07,
+          3.4081258153434167e-07,
+          0.0
+        ],
+        "diffusion_ratio_factor": [
+          1.7,
+          1.7,
+          1.7
+        ],
+        "gas_diffusivity": [
+          1.7564386922534533e-05,
+          1.809493934227863e-05,
+          1.8573041712922548e-05
+        ],
+        "nitrate_co2_ratio": [
+          0.5787037037037036,
+          2.3148148148148144,
+          100.0
+        ],
+        "water_filled_percent": [
+          55.55555555555556,
+          88.8888888888889,
+          100.0
+        ],
+        "water_ratio_factor": [
+          0.5133333333333334,
+          1.0133333333333334,
+          1.18
+        ]
+      }
+    },
+    {
+      "name": "field_capacity_equals_porosity",
+      "ammonium": [
+        1.0,
+        2.0,
+        0.0
+      ],
+      "nitrate": [
+        0.5,
+        1.0,
+        0.0
+      ],
+      "potential_respiration": [
+        1e-05,
+        5e-06,
+        0.0
+      ],
+      "temperature_scalar": [
+        0.5,
+        1.0,
+        2.0
+      ],
+      "moisture_scalar": [
+        0.7,
+        0.9,
+        0.0
+      ],
+      "soil": {
+        "temperature": [
+          285.0,
+          298.15,
+          310.0
+        ],
+        "porosity": [
+          0.45,
+          0.45,
+          0.45
+        ],
+        "field_capacity": [
+          0.45,
+          0.45,
+          0.45
+        ],
+        "exponent": [
+          4.0,
+          4.0,
+          4.0
+        ],
+        "organic_matter": [
+          0.0,
+          50.0,
+          130.0
+        ],
+        "potential": [
+          -0.1,
+          -1.0,
+          -15.0
+        ],
+        "total_water_volume": [
+          0.25,
+          0.4,
+          0.45
+        ],
+        "liquid": [
+          10.0,
+          50.0,
+          100.0
+        ],
+        "thickness": [
+          0.1,
+          0.2,
+          0.3
+        ],
+        "dry_bulk_density": [
+          1200.0,
+          1300.0,
+          1000.0
+        ]
+      },
+      "oxygen": {
+        "consumption": [
+          1e-07,
+          1e-05,
+          0.0
+        ],
+        "concentration": [
+          0.2,
+          0.3,
+          0.0
+        ]
+      },
+      "anoxia_parameters": {
+        "surface_tension": 0.072,
+        "coefficient": 1e-07,
+        "alpha": 0.5,
+        "beta": 0.5,
+        "gamma": 1.0,
+        "delta": 1.0,
+        "organic_scale": 1.0,
+        "organic_max": 130.0
+      },
+      "parameters": {
+        "maximum_nitrification_per_day": 0.1,
+        "respiration_coefficient": 0.1,
+        "respiration_exponent": 1.3,
+        "nitrate_coefficient": 0.2,
+        "nitrate_exponent": 1.1
+      },
+      "use_methane": true,
+      "no_frozen": false,
+      "expected": {
+        "nitrification": [
+          3.353138967972519e-07,
+          8.479338055346746e-07,
+          0.0
+        ],
+        "denitrification": [
+          8.848209843145972e-08,
+          1.8999405355799003e-07,
+          0.0
+        ],
+        "n2_n2o_ratio": [
+          12.407047083753742,
+          6.22592,
+          7.2499199999999995
+        ],
+        "anaerobic_fraction": [
+          0.10001941191866558,
+          0.557473707991163,
+          0.0
+        ],
+        "relative_diffusivity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "minimum_radius": [
+          0.00014684647201350986,
+          1.4684647201350987e-05,
+          9.789764800900657e-07
+        ],
+        "radius": [
+          0.00014684647201350986,
+          4.6436931792286335e-05,
+          1.198996423203298e-05
+        ],
+        "water_gas_diffusivity_ratio": [
+          979.7654910570791,
+          931.8574641533406,
+          892.3633512700687
+        ],
+        "organic_fraction": [
+          0.0,
+          0.38461538461538464,
+          1.0
+        ],
+        "temperature_factor": [
+          0.5,
+          1.0,
+          1.0
+        ],
+        "ph_factor": [
+          0.9197379545722362,
+          0.9197379545722362,
+          0.9197379545722362
+        ],
+        "moisture_factor": [
+          0.7,
+          0.9,
+          0.0
+        ],
+        "rate_constant": [
+          3.725790325234753e-07,
+          9.580603693460794e-07,
+          0.0
+        ],
+        "wet_bulk_density": [
+          1300.0,
+          1550.0,
+          1333.3333333333335
+        ],
+        "nitrate_mass_density": [
+          0.38461538461538464,
+          0.6451612903225806,
+          0.0
+        ],
+        "co2_production": [
+          0.6646153846153847,
+          0.2787096774193549,
+          0.0
+        ],
+        "maximum_carbon_denitrification": [
+          8.846492569203682e-07,
+          3.4081258153434167e-07,
+          0.0
+        ],
+        "maximum_nitrate_denitrification": [
+          1.0519350424360715e-06,
+          2.215557794259122e-06,
+          0.0
+        ],
+        "base_denitrification": [
+          8.846492569203682e-07,
+          3.4081258153434167e-07,
+          0.0
+        ],
+        "diffusion_ratio_factor": [
+          38.4,
+          38.4,
+          38.4
+        ],
+        "gas_diffusivity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "nitrate_co2_ratio": [
+          0.5787037037037036,
+          2.3148148148148144,
+          100.0
+        ],
+        "water_filled_percent": [
+          55.55555555555556,
+          88.8888888888889,
+          100.0
+        ],
+        "water_ratio_factor": [
+          0.5133333333333334,
+          1.0133333333333334,
+          1.18
+        ]
+      }
+    },
+    {
+      "name": "no_oxygen_consumption",
+      "ammonium": [
+        1.0,
+        2.0,
+        0.0
+      ],
+      "nitrate": [
+        0.5,
+        1.0,
+        0.0
+      ],
+      "potential_respiration": [
+        1e-05,
+        5e-06,
+        0.0
+      ],
+      "temperature_scalar": [
+        0.5,
+        1.0,
+        2.0
+      ],
+      "moisture_scalar": [
+        0.7,
+        0.9,
+        0.0
+      ],
+      "soil": {
+        "temperature": [
+          285.0,
+          298.15,
+          310.0
+        ],
+        "porosity": [
+          0.45,
+          0.45,
+          0.45
+        ],
+        "field_capacity": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "exponent": [
+          4.0,
+          4.0,
+          4.0
+        ],
+        "organic_matter": [
+          0.0,
+          50.0,
+          130.0
+        ],
+        "potential": [
+          -0.1,
+          -1.0,
+          -15.0
+        ],
+        "total_water_volume": [
+          0.25,
+          0.4,
+          0.45
+        ],
+        "liquid": [
+          10.0,
+          50.0,
+          100.0
+        ],
+        "thickness": [
+          0.1,
+          0.2,
+          0.3
+        ],
+        "dry_bulk_density": [
+          1200.0,
+          1300.0,
+          1000.0
+        ]
+      },
+      "oxygen": {
+        "consumption": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "concentration": [
+          0.2,
+          0.3,
+          0.0
+        ]
+      },
+      "anoxia_parameters": {
+        "surface_tension": 0.072,
+        "coefficient": 1e-07,
+        "alpha": 0.5,
+        "beta": 0.5,
+        "gamma": 1.0,
+        "delta": 1.0,
+        "organic_scale": 1.0,
+        "organic_max": 130.0
+      },
+      "parameters": {
+        "maximum_nitrification_per_day": 0.1,
+        "respiration_coefficient": 0.1,
+        "respiration_exponent": 1.3,
+        "nitrate_coefficient": 0.2,
+        "nitrate_exponent": 1.1
+      },
+      "use_methane": true,
+      "no_frozen": false,
+      "expected": {
+        "nitrification": [
+          3.725790325234753e-07,
+          1.9161207386921587e-06,
+          0.0
+        ],
+        "denitrification": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "n2_n2o_ratio": [
+          11.290834723296276,
+          5.687953388496481,
+          6.664749347903441
+        ],
+        "anaerobic_fraction": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "relative_diffusivity": [
+          0.009870555097143697,
+          0.0094801447045968,
+          0.008855488076521761
+        ],
+        "minimum_radius": [
+          0.00014684647201350986,
+          1.4684647201350987e-05,
+          9.789764800900657e-07
+        ],
+        "radius": [
+          0.00014684647201350986,
+          4.6436931792286335e-05,
+          1.198996423203298e-05
+        ],
+        "water_gas_diffusivity_ratio": [
+          979.7654910570791,
+          931.8574641533406,
+          892.3633512700687
+        ],
+        "organic_fraction": [
+          0.0,
+          0.38461538461538464,
+          1.0
+        ],
+        "temperature_factor": [
+          0.5,
+          1.0,
+          1.0
+        ],
+        "ph_factor": [
+          0.9197379545722362,
+          0.9197379545722362,
+          0.9197379545722362
+        ],
+        "moisture_factor": [
+          0.7,
+          0.9,
+          0.0
+        ],
+        "rate_constant": [
+          3.725790325234753e-07,
+          9.580603693460794e-07,
+          0.0
+        ],
+        "wet_bulk_density": [
+          1300.0,
+          1550.0,
+          1333.3333333333335
+        ],
+        "nitrate_mass_density": [
+          0.38461538461538464,
+          0.6451612903225806,
+          0.0
+        ],
+        "co2_production": [
+          0.6646153846153847,
+          0.2787096774193549,
+          0.0
+        ],
+        "maximum_carbon_denitrification": [
+          8.846492569203682e-07,
+          3.4081258153434167e-07,
+          0.0
+        ],
+        "maximum_nitrate_denitrification": [
+          1.0519350424360715e-06,
+          2.215557794259122e-06,
+          0.0
+        ],
+        "base_denitrification": [
+          8.846492569203682e-07,
+          3.4081258153434167e-07,
+          0.0
+        ],
+        "diffusion_ratio_factor": [
+          34.9453057159997,
+          35.08194935339112,
+          35.30057917321738
+        ],
+        "gas_diffusivity": [
+          5.027567238730142e-07,
+          4.974568471638954e-07,
+          4.769565878014621e-07
+        ],
+        "nitrate_co2_ratio": [
+          0.5787037037037036,
+          2.3148148148148144,
+          100.0
+        ],
+        "water_filled_percent": [
+          55.55555555555556,
+          88.8888888888889,
+          100.0
+        ],
+        "water_ratio_factor": [
+          0.5133333333333334,
+          1.0133333333333334,
+          1.18
+        ]
+      }
+    },
+    {
+      "name": "oxygen_zero",
+      "ammonium": [
+        1.0,
+        2.0,
+        0.0
+      ],
+      "nitrate": [
+        0.5,
+        1.0,
+        0.0
+      ],
+      "potential_respiration": [
+        1e-05,
+        5e-06,
+        0.0
+      ],
+      "temperature_scalar": [
+        0.5,
+        1.0,
+        2.0
+      ],
+      "moisture_scalar": [
+        0.7,
+        0.9,
+        0.0
+      ],
+      "soil": {
+        "temperature": [
+          285.0,
+          298.15,
+          310.0
+        ],
+        "porosity": [
+          0.45,
+          0.45,
+          0.45
+        ],
+        "field_capacity": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "exponent": [
+          4.0,
+          4.0,
+          4.0
+        ],
+        "organic_matter": [
+          0.0,
+          50.0,
+          130.0
+        ],
+        "potential": [
+          -0.1,
+          -1.0,
+          -15.0
+        ],
+        "total_water_volume": [
+          0.25,
+          0.4,
+          0.45
+        ],
+        "liquid": [
+          10.0,
+          50.0,
+          100.0
+        ],
+        "thickness": [
+          0.1,
+          0.2,
+          0.3
+        ],
+        "dry_bulk_density": [
+          1200.0,
+          1300.0,
+          1000.0
+        ]
+      },
+      "oxygen": {
+        "consumption": [
+          1e-07,
+          1e-07,
+          1e-07
+        ],
+        "concentration": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "anoxia_parameters": {
+        "surface_tension": 0.072,
+        "coefficient": 1e-07,
+        "alpha": 0.5,
+        "beta": 0.5,
+        "gamma": 1.0,
+        "delta": 1.0,
+        "organic_scale": 1.0,
+        "organic_max": 130.0
+      },
+      "parameters": {
+        "maximum_nitrification_per_day": 0.1,
+        "respiration_coefficient": 0.1,
+        "respiration_exponent": 1.3,
+        "nitrate_coefficient": 0.2,
+        "nitrate_exponent": 1.1
+      },
+      "use_methane": true,
+      "no_frozen": false,
+      "expected": {
+        "nitrification": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "denitrification": [
+          8.846492569203682e-07,
+          3.4081258153434167e-07,
+          0.0
+        ],
+        "n2_n2o_ratio": [
+          11.290834723296276,
+          5.687953388496481,
+          6.664749347903441
+        ],
+        "anaerobic_fraction": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "relative_diffusivity": [
+          0.009870555097143697,
+          0.0094801447045968,
+          0.008855488076521761
+        ],
+        "minimum_radius": [
+          0.00014684647201350986,
+          1.4684647201350987e-05,
+          9.789764800900657e-07
+        ],
+        "radius": [
+          0.00014684647201350986,
+          4.6436931792286335e-05,
+          1.198996423203298e-05
+        ],
+        "water_gas_diffusivity_ratio": [
+          979.7654910570791,
+          931.8574641533406,
+          892.3633512700687
+        ],
+        "organic_fraction": [
+          0.0,
+          0.38461538461538464,
+          1.0
+        ],
+        "temperature_factor": [
+          0.5,
+          1.0,
+          1.0
+        ],
+        "ph_factor": [
+          0.9197379545722362,
+          0.9197379545722362,
+          0.9197379545722362
+        ],
+        "moisture_factor": [
+          0.7,
+          0.9,
+          0.0
+        ],
+        "rate_constant": [
+          3.725790325234753e-07,
+          9.580603693460794e-07,
+          0.0
+        ],
+        "wet_bulk_density": [
+          1300.0,
+          1550.0,
+          1333.3333333333335
+        ],
+        "nitrate_mass_density": [
+          0.38461538461538464,
+          0.6451612903225806,
+          0.0
+        ],
+        "co2_production": [
+          0.6646153846153847,
+          0.2787096774193549,
+          0.0
+        ],
+        "maximum_carbon_denitrification": [
+          8.846492569203682e-07,
+          3.4081258153434167e-07,
+          0.0
+        ],
+        "maximum_nitrate_denitrification": [
+          1.0519350424360715e-06,
+          2.215557794259122e-06,
+          0.0
+        ],
+        "base_denitrification": [
+          8.846492569203682e-07,
+          3.4081258153434167e-07,
+          0.0
+        ],
+        "diffusion_ratio_factor": [
+          34.9453057159997,
+          35.08194935339112,
+          35.30057917321738
+        ],
+        "gas_diffusivity": [
+          5.027567238730142e-07,
+          4.974568471638954e-07,
+          4.769565878014621e-07
+        ],
+        "nitrate_co2_ratio": [
+          0.5787037037037036,
+          2.3148148148148144,
+          100.0
+        ],
+        "water_filled_percent": [
+          55.55555555555556,
+          88.8888888888889,
+          100.0
+        ],
+        "water_ratio_factor": [
+          0.5133333333333334,
+          1.0133333333333334,
+          1.18
+        ]
+      }
+    },
+    {
+      "name": "freeze_boundary_enabled",
+      "ammonium": [
+        1.0,
+        2.0,
+        0.0
+      ],
+      "nitrate": [
+        0.5,
+        1.0,
+        0.0
+      ],
+      "potential_respiration": [
+        1e-05,
+        5e-06,
+        0.0
+      ],
+      "temperature_scalar": [
+        0.5,
+        1.0,
+        2.0
+      ],
+      "moisture_scalar": [
+        0.7,
+        0.9,
+        0.0
+      ],
+      "soil": {
+        "temperature": [
+          273.14999998999997,
+          273.15,
+          273.15000001
+        ],
+        "porosity": [
+          0.45,
+          0.45,
+          0.45
+        ],
+        "field_capacity": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "exponent": [
+          4.0,
+          4.0,
+          4.0
+        ],
+        "organic_matter": [
+          0.0,
+          50.0,
+          130.0
+        ],
+        "potential": [
+          -0.1,
+          -1.0,
+          -15.0
+        ],
+        "total_water_volume": [
+          0.25,
+          0.4,
+          0.45
+        ],
+        "liquid": [
+          10.0,
+          50.0,
+          100.0
+        ],
+        "thickness": [
+          0.1,
+          0.2,
+          0.3
+        ],
+        "dry_bulk_density": [
+          1200.0,
+          1300.0,
+          1000.0
+        ]
+      },
+      "oxygen": {
+        "consumption": [
+          1e-07,
+          1e-05,
+          0.0
+        ],
+        "concentration": [
+          0.2,
+          0.3,
+          0.0
+        ]
+      },
+      "anoxia_parameters": {
+        "surface_tension": 0.072,
+        "coefficient": 1e-07,
+        "alpha": 0.5,
+        "beta": 0.5,
+        "gamma": 1.0,
+        "delta": 1.0,
+        "organic_scale": 1.0,
+        "organic_max": 130.0
+      },
+      "parameters": {
+        "maximum_nitrification_per_day": 0.1,
+        "respiration_coefficient": 0.1,
+        "respiration_exponent": 1.3,
+        "nitrate_coefficient": 0.2,
+        "nitrate_exponent": 1.1
+      },
+      "use_methane": true,
+      "no_frozen": true,
+      "expected": {
+        "nitrification": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "denitrification": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "n2_n2o_ratio": [
+          11.290834723296276,
+          5.687953388496481,
+          6.664749347903441
+        ],
+        "anaerobic_fraction": [
+          0.08949124255975262,
+          0.5251764532819363,
+          0.0
+        ],
+        "relative_diffusivity": [
+          0.009870555097143697,
+          0.0094801447045968,
+          0.008855488076521761
+        ],
+        "minimum_radius": [
+          0.00014684647201350986,
+          1.4684647201350987e-05,
+          9.789764800900657e-07
+        ],
+        "radius": [
+          0.00014684647201350986,
+          4.6436931792286335e-05,
+          1.198996423203298e-05
+        ],
+        "water_gas_diffusivity_ratio": [
+          1027.1226742336762,
+          1027.122674191882,
+          1027.1226741500877
+        ],
+        "organic_fraction": [
+          0.0,
+          0.38461538461538464,
+          1.0
+        ],
+        "temperature_factor": [
+          0.5,
+          1.0,
+          1.0
+        ],
+        "ph_factor": [
+          0.9197379545722362,
+          0.9197379545722362,
+          0.9197379545722362
+        ],
+        "moisture_factor": [
+          0.7,
+          0.9,
+          0.0
+        ],
+        "rate_constant": [
+          3.725790325234753e-07,
+          9.580603693460794e-07,
+          0.0
+        ],
+        "wet_bulk_density": [
+          1300.0,
+          1550.0,
+          1333.3333333333335
+        ],
+        "nitrate_mass_density": [
+          0.38461538461538464,
+          0.6451612903225806,
+          0.0
+        ],
+        "co2_production": [
+          0.6646153846153847,
+          0.2787096774193549,
+          0.0
+        ],
+        "maximum_carbon_denitrification": [
+          8.846492569203682e-07,
+          3.4081258153434167e-07,
+          0.0
+        ],
+        "maximum_nitrate_denitrification": [
+          1.0519350424360715e-06,
+          2.215557794259122e-06,
+          0.0
+        ],
+        "base_denitrification": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "diffusion_ratio_factor": [
+          34.9453057159997,
+          35.08194935339112,
+          35.30057917321738
+        ],
+        "gas_diffusivity": [
+          4.890716927470308e-07,
+          4.6972742390294976e-07,
+          4.3877659374430325e-07
+        ],
+        "nitrate_co2_ratio": [
+          0.5787037037037036,
+          2.3148148148148144,
+          100.0
+        ],
+        "water_filled_percent": [
+          55.55555555555556,
+          88.8888888888889,
+          100.0
+        ],
+        "water_ratio_factor": [
+          0.5133333333333334,
+          1.0133333333333334,
+          1.18
+        ]
+      }
+    },
+    {
+      "name": "freeze_boundary_default",
+      "ammonium": [
+        1.0,
+        2.0,
+        0.0
+      ],
+      "nitrate": [
+        0.5,
+        1.0,
+        0.0
+      ],
+      "potential_respiration": [
+        1e-05,
+        5e-06,
+        0.0
+      ],
+      "temperature_scalar": [
+        0.5,
+        1.0,
+        2.0
+      ],
+      "moisture_scalar": [
+        0.7,
+        0.9,
+        0.0
+      ],
+      "soil": {
+        "temperature": [
+          273.14999998999997,
+          273.15,
+          273.15000001
+        ],
+        "porosity": [
+          0.45,
+          0.45,
+          0.45
+        ],
+        "field_capacity": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "exponent": [
+          4.0,
+          4.0,
+          4.0
+        ],
+        "organic_matter": [
+          0.0,
+          50.0,
+          130.0
+        ],
+        "potential": [
+          -0.1,
+          -1.0,
+          -15.0
+        ],
+        "total_water_volume": [
+          0.25,
+          0.4,
+          0.45
+        ],
+        "liquid": [
+          10.0,
+          50.0,
+          100.0
+        ],
+        "thickness": [
+          0.1,
+          0.2,
+          0.3
+        ],
+        "dry_bulk_density": [
+          1200.0,
+          1300.0,
+          1000.0
+        ]
+      },
+      "oxygen": {
+        "consumption": [
+          1e-07,
+          1e-05,
+          0.0
+        ],
+        "concentration": [
+          0.2,
+          0.3,
+          0.0
+        ]
+      },
+      "anoxia_parameters": {
+        "surface_tension": 0.072,
+        "coefficient": 1e-07,
+        "alpha": 0.5,
+        "beta": 0.5,
+        "gamma": 1.0,
+        "delta": 1.0,
+        "organic_scale": 1.0,
+        "organic_max": 130.0
+      },
+      "parameters": {
+        "maximum_nitrification_per_day": 0.1,
+        "respiration_coefficient": 0.1,
+        "respiration_exponent": 1.3,
+        "nitrate_coefficient": 0.2,
+        "nitrate_exponent": 1.1
+      },
+      "use_methane": true,
+      "no_frozen": false,
+      "expected": {
+        "nitrification": [
+          3.3923647195123904e-07,
+          9.09819245085847e-07,
+          0.0
+        ],
+        "denitrification": [
+          7.916836123136559e-08,
+          1.7898674280406628e-07,
+          0.0
+        ],
+        "n2_n2o_ratio": [
+          11.290834723296276,
+          5.687953388496481,
+          6.664749347903441
+        ],
+        "anaerobic_fraction": [
+          0.08949124255975262,
+          0.5251764532819363,
+          0.0
+        ],
+        "relative_diffusivity": [
+          0.009870555097143697,
+          0.0094801447045968,
+          0.008855488076521761
+        ],
+        "minimum_radius": [
+          0.00014684647201350986,
+          1.4684647201350987e-05,
+          9.789764800900657e-07
+        ],
+        "radius": [
+          0.00014684647201350986,
+          4.6436931792286335e-05,
+          1.198996423203298e-05
+        ],
+        "water_gas_diffusivity_ratio": [
+          1027.1226742336762,
+          1027.122674191882,
+          1027.1226741500877
+        ],
+        "organic_fraction": [
+          0.0,
+          0.38461538461538464,
+          1.0
+        ],
+        "temperature_factor": [
+          0.5,
+          1.0,
+          1.0
+        ],
+        "ph_factor": [
+          0.9197379545722362,
+          0.9197379545722362,
+          0.9197379545722362
+        ],
+        "moisture_factor": [
+          0.7,
+          0.9,
+          0.0
+        ],
+        "rate_constant": [
+          3.725790325234753e-07,
+          9.580603693460794e-07,
+          0.0
+        ],
+        "wet_bulk_density": [
+          1300.0,
+          1550.0,
+          1333.3333333333335
+        ],
+        "nitrate_mass_density": [
+          0.38461538461538464,
+          0.6451612903225806,
+          0.0
+        ],
+        "co2_production": [
+          0.6646153846153847,
+          0.2787096774193549,
+          0.0
+        ],
+        "maximum_carbon_denitrification": [
+          8.846492569203682e-07,
+          3.4081258153434167e-07,
+          0.0
+        ],
+        "maximum_nitrate_denitrification": [
+          1.0519350424360715e-06,
+          2.215557794259122e-06,
+          0.0
+        ],
+        "base_denitrification": [
+          8.846492569203682e-07,
+          3.4081258153434167e-07,
+          0.0
+        ],
+        "diffusion_ratio_factor": [
+          34.9453057159997,
+          35.08194935339112,
+          35.30057917321738
+        ],
+        "gas_diffusivity": [
+          4.890716927470308e-07,
+          4.6972742390294976e-07,
+          4.3877659374430325e-07
+        ],
+        "nitrate_co2_ratio": [
+          0.5787037037037036,
+          2.3148148148148144,
+          100.0
+        ],
+        "water_filled_percent": [
+          55.55555555555556,
+          88.8888888888889,
+          100.0
+        ],
+        "water_ratio_factor": [
+          0.5133333333333334,
+          1.0133333333333334,
+          1.18
+        ]
+      }
+    },
+    {
+      "name": "zero_stocks_and_respiration",
+      "ammonium": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "nitrate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "potential_respiration": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "temperature_scalar": [
+        0.5,
+        1.0,
+        2.0
+      ],
+      "moisture_scalar": [
+        0.7,
+        0.9,
+        0.0
+      ],
+      "soil": {
+        "temperature": [
+          285.0,
+          298.15,
+          310.0
+        ],
+        "porosity": [
+          0.45,
+          0.45,
+          0.45
+        ],
+        "field_capacity": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "exponent": [
+          4.0,
+          4.0,
+          4.0
+        ],
+        "organic_matter": [
+          0.0,
+          50.0,
+          130.0
+        ],
+        "potential": [
+          -0.1,
+          -1.0,
+          -15.0
+        ],
+        "total_water_volume": [
+          0.25,
+          0.4,
+          0.45
+        ],
+        "liquid": [
+          10.0,
+          50.0,
+          100.0
+        ],
+        "thickness": [
+          0.1,
+          0.2,
+          0.3
+        ],
+        "dry_bulk_density": [
+          1200.0,
+          1300.0,
+          1000.0
+        ]
+      },
+      "oxygen": {
+        "consumption": [
+          1e-07,
+          1e-05,
+          0.0
+        ],
+        "concentration": [
+          0.2,
+          0.3,
+          0.0
+        ]
+      },
+      "anoxia_parameters": {
+        "surface_tension": 0.072,
+        "coefficient": 1e-07,
+        "alpha": 0.5,
+        "beta": 0.5,
+        "gamma": 1.0,
+        "delta": 1.0,
+        "organic_scale": 1.0,
+        "organic_max": 130.0
+      },
+      "parameters": {
+        "maximum_nitrification_per_day": 0.1,
+        "respiration_coefficient": 0.1,
+        "respiration_exponent": 1.3,
+        "nitrate_coefficient": 0.2,
+        "nitrate_exponent": 1.1
+      },
+      "use_methane": true,
+      "no_frozen": false,
+      "expected": {
+        "nitrification": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "denitrification": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "n2_n2o_ratio": [
+          2.8701744428074427,
+          5.687953388496481,
+          6.664749347903441
+        ],
+        "anaerobic_fraction": [
+          0.10001941191866558,
+          0.557473707991163,
+          0.0
+        ],
+        "relative_diffusivity": [
+          0.009870555097143697,
+          0.0094801447045968,
+          0.008855488076521761
+        ],
+        "minimum_radius": [
+          0.00014684647201350986,
+          1.4684647201350987e-05,
+          9.789764800900657e-07
+        ],
+        "radius": [
+          0.00014684647201350986,
+          4.6436931792286335e-05,
+          1.198996423203298e-05
+        ],
+        "water_gas_diffusivity_ratio": [
+          979.7654910570791,
+          931.8574641533406,
+          892.3633512700687
+        ],
+        "organic_fraction": [
+          0.0,
+          0.38461538461538464,
+          1.0
+        ],
+        "temperature_factor": [
+          0.5,
+          1.0,
+          1.0
+        ],
+        "ph_factor": [
+          0.9197379545722362,
+          0.9197379545722362,
+          0.9197379545722362
+        ],
+        "moisture_factor": [
+          0.7,
+          0.9,
+          0.0
+        ],
+        "rate_constant": [
+          3.725790325234753e-07,
+          9.580603693460794e-07,
+          0.0
+        ],
+        "wet_bulk_density": [
+          1300.0,
+          1550.0,
+          1333.3333333333335
+        ],
+        "nitrate_mass_density": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "co2_production": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "maximum_carbon_denitrification": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "maximum_nitrate_denitrification": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "base_denitrification": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "diffusion_ratio_factor": [
+          34.9453057159997,
+          35.08194935339112,
+          35.30057917321738
+        ],
+        "gas_diffusivity": [
+          5.027567238730142e-07,
+          4.974568471638954e-07,
+          4.769565878014621e-07
+        ],
+        "nitrate_co2_ratio": [
+          100.0,
+          100.0,
+          100.0
+        ],
+        "water_filled_percent": [
+          55.55555555555556,
+          88.8888888888889,
+          100.0
+        ],
+        "water_ratio_factor": [
+          0.5133333333333334,
+          1.0133333333333334,
+          1.18
+        ]
+      }
+    },
+    {
+      "name": "tiny_respiration_fallback",
+      "ammonium": [
+        1.0,
+        2.0,
+        0.0
+      ],
+      "nitrate": [
+        0.5,
+        1.0,
+        0.0
+      ],
+      "potential_respiration": [
+        1e-20,
+        1e-15,
+        1e-12
+      ],
+      "temperature_scalar": [
+        0.5,
+        1.0,
+        2.0
+      ],
+      "moisture_scalar": [
+        0.7,
+        0.9,
+        0.0
+      ],
+      "soil": {
+        "temperature": [
+          285.0,
+          298.15,
+          310.0
+        ],
+        "porosity": [
+          0.45,
+          0.45,
+          0.45
+        ],
+        "field_capacity": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "exponent": [
+          4.0,
+          4.0,
+          4.0
+        ],
+        "organic_matter": [
+          0.0,
+          50.0,
+          130.0
+        ],
+        "potential": [
+          -0.1,
+          -1.0,
+          -15.0
+        ],
+        "total_water_volume": [
+          0.25,
+          0.4,
+          0.45
+        ],
+        "liquid": [
+          10.0,
+          50.0,
+          100.0
+        ],
+        "thickness": [
+          0.1,
+          0.2,
+          0.3
+        ],
+        "dry_bulk_density": [
+          1200.0,
+          1300.0,
+          1000.0
+        ]
+      },
+      "oxygen": {
+        "consumption": [
+          1e-07,
+          1e-05,
+          0.0
+        ],
+        "concentration": [
+          0.2,
+          0.3,
+          0.0
+        ]
+      },
+      "anoxia_parameters": {
+        "surface_tension": 0.072,
+        "coefficient": 1e-07,
+        "alpha": 0.5,
+        "beta": 0.5,
+        "gamma": 1.0,
+        "delta": 1.0,
+        "organic_scale": 1.0,
+        "organic_max": 130.0
+      },
+      "parameters": {
+        "maximum_nitrification_per_day": 0.1,
+        "respiration_coefficient": 0.1,
+        "respiration_exponent": 1.3,
+        "nitrate_coefficient": 0.2,
+        "nitrate_exponent": 1.1
+      },
+      "use_methane": true,
+      "no_frozen": false,
+      "expected": {
+        "nitrification": [
+          3.353138967972519e-07,
+          8.479338055346746e-07,
+          0.0
+        ],
+        "denitrification": [
+          2.7980496319462425e-27,
+          4.67820235213348e-20,
+          0.0
+        ],
+        "n2_n2o_ratio": [
+          2.8701744428074427,
+          5.687953388496481,
+          41.6546834243965
+        ],
+        "anaerobic_fraction": [
+          0.10001941191866558,
+          0.557473707991163,
+          0.0
+        ],
+        "relative_diffusivity": [
+          0.009870555097143697,
+          0.0094801447045968,
+          0.008855488076521761
+        ],
+        "minimum_radius": [
+          0.00014684647201350986,
+          1.4684647201350987e-05,
+          9.789764800900657e-07
+        ],
+        "radius": [
+          0.00014684647201350986,
+          4.6436931792286335e-05,
+          1.198996423203298e-05
+        ],
+        "water_gas_diffusivity_ratio": [
+          979.7654910570791,
+          931.8574641533406,
+          892.3633512700687
+        ],
+        "organic_fraction": [
+          0.0,
+          0.38461538461538464,
+          1.0
+        ],
+        "temperature_factor": [
+          0.5,
+          1.0,
+          1.0
+        ],
+        "ph_factor": [
+          0.9197379545722362,
+          0.9197379545722362,
+          0.9197379545722362
+        ],
+        "moisture_factor": [
+          0.7,
+          0.9,
+          0.0
+        ],
+        "rate_constant": [
+          3.725790325234753e-07,
+          9.580603693460794e-07,
+          0.0
+        ],
+        "wet_bulk_density": [
+          1300.0,
+          1550.0,
+          1333.3333333333335
+        ],
+        "nitrate_mass_density": [
+          0.38461538461538464,
+          0.6451612903225806,
+          0.0
+        ],
+        "co2_production": [
+          6.646153846153846e-16,
+          5.5741935483870975e-11,
+          6.48e-08
+        ],
+        "maximum_carbon_denitrification": [
+          2.797506582243833e-26,
+          8.391790115073262e-20,
+          6.97384839143654e-16
+        ],
+        "maximum_nitrate_denitrification": [
+          1.0519350424360715e-06,
+          2.215557794259122e-06,
+          0.0
+        ],
+        "base_denitrification": [
+          2.797506582243833e-26,
+          8.391790115073262e-20,
+          0.0
+        ],
+        "diffusion_ratio_factor": [
+          34.9453057159997,
+          35.08194935339112,
+          35.30057917321738
+        ],
+        "gas_diffusivity": [
+          5.027567238730142e-07,
+          4.974568471638954e-07,
+          4.769565878014621e-07
+        ],
+        "nitrate_co2_ratio": [
+          100.0,
+          100.0,
+          0.0
+        ],
+        "water_filled_percent": [
+          55.55555555555556,
+          88.8888888888889,
+          100.0
+        ],
+        "water_ratio_factor": [
+          0.5133333333333334,
+          1.0133333333333334,
+          1.18
+        ]
+      }
+    },
+    {
+      "name": "nitrate_limited",
+      "ammonium": [
+        1.0,
+        2.0,
+        0.0
+      ],
+      "nitrate": [
+        1e-08,
+        1e-08,
+        1e-08
+      ],
+      "potential_respiration": [
+        1e-05,
+        1e-05,
+        1e-05
+      ],
+      "temperature_scalar": [
+        0.5,
+        1.0,
+        2.0
+      ],
+      "moisture_scalar": [
+        0.7,
+        0.9,
+        0.0
+      ],
+      "soil": {
+        "temperature": [
+          285.0,
+          298.15,
+          310.0
+        ],
+        "porosity": [
+          0.45,
+          0.45,
+          0.45
+        ],
+        "field_capacity": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "exponent": [
+          4.0,
+          4.0,
+          4.0
+        ],
+        "organic_matter": [
+          0.0,
+          50.0,
+          130.0
+        ],
+        "potential": [
+          -0.1,
+          -1.0,
+          -15.0
+        ],
+        "total_water_volume": [
+          0.25,
+          0.4,
+          0.45
+        ],
+        "liquid": [
+          10.0,
+          50.0,
+          100.0
+        ],
+        "thickness": [
+          0.1,
+          0.2,
+          0.3
+        ],
+        "dry_bulk_density": [
+          1200.0,
+          1300.0,
+          1000.0
+        ]
+      },
+      "oxygen": {
+        "consumption": [
+          1e-07,
+          1e-05,
+          0.0
+        ],
+        "concentration": [
+          0.2,
+          0.3,
+          0.0
+        ]
+      },
+      "anoxia_parameters": {
+        "surface_tension": 0.072,
+        "coefficient": 1e-07,
+        "alpha": 0.5,
+        "beta": 0.5,
+        "gamma": 1.0,
+        "delta": 1.0,
+        "organic_scale": 1.0,
+        "organic_max": 130.0
+      },
+      "parameters": {
+        "maximum_nitrification_per_day": 0.1,
+        "respiration_coefficient": 0.1,
+        "respiration_exponent": 1.3,
+        "nitrate_coefficient": 0.2,
+        "nitrate_exponent": 1.1
+      },
+      "use_methane": true,
+      "no_frozen": false,
+      "expected": {
+        "nitrification": [
+          3.353138967972519e-07,
+          8.479338055346746e-07,
+          0.0
+        ],
+        "denitrification": [
+          3.5744252115663707e-16,
+          1.9575257022356847e-15,
+          0.0
+        ],
+        "n2_n2o_ratio": [
+          17.938590101448458,
+          35.549708348939035,
+          41.654683038704995
+        ],
+        "anaerobic_fraction": [
+          0.10001941191866558,
+          0.557473707991163,
+          0.0
+        ],
+        "relative_diffusivity": [
+          0.009870555097143697,
+          0.0094801447045968,
+          0.008855488076521761
+        ],
+        "minimum_radius": [
+          0.00014684647201350986,
+          1.4684647201350987e-05,
+          9.789764800900657e-07
+        ],
+        "radius": [
+          0.00014684647201350986,
+          4.6436931792286335e-05,
+          1.198996423203298e-05
+        ],
+        "water_gas_diffusivity_ratio": [
+          979.7654910570791,
+          931.8574641533406,
+          892.3633512700687
+        ],
+        "organic_fraction": [
+          0.0,
+          0.38461538461538464,
+          1.0
+        ],
+        "temperature_factor": [
+          0.5,
+          1.0,
+          1.0
+        ],
+        "ph_factor": [
+          0.9197379545722362,
+          0.9197379545722362,
+          0.9197379545722362
+        ],
+        "moisture_factor": [
+          0.7,
+          0.9,
+          0.0
+        ],
+        "rate_constant": [
+          3.725790325234753e-07,
+          9.580603693460794e-07,
+          0.0
+        ],
+        "wet_bulk_density": [
+          1300.0,
+          1550.0,
+          1333.3333333333335
+        ],
+        "nitrate_mass_density": [
+          7.692307692307693e-09,
+          6.451612903225806e-09,
+          7.5e-09
+        ],
+        "co2_production": [
+          0.6646153846153847,
+          0.5574193548387097,
+          0.648
+        ],
+        "maximum_carbon_denitrification": [
+          8.846492569203682e-07,
+          8.391790115073271e-07,
+          8.779554957979345e-07
+        ],
+        "maximum_nitrate_denitrification": [
+          3.5737314817178136e-15,
+          3.511422465625437e-15,
+          3.564695020969474e-15
+        ],
+        "base_denitrification": [
+          3.5737314817178136e-15,
+          3.511422465625437e-15,
+          3.564695020969474e-15
+        ],
+        "diffusion_ratio_factor": [
+          34.9453057159997,
+          35.08194935339112,
+          35.30057917321738
+        ],
+        "gas_diffusivity": [
+          5.027567238730142e-07,
+          4.974568471638954e-07,
+          4.769565878014621e-07
+        ],
+        "nitrate_co2_ratio": [
+          1.1574074074074072e-08,
+          1.1574074074074072e-08,
+          1.1574074074074072e-08
+        ],
+        "water_filled_percent": [
+          55.55555555555556,
+          88.8888888888889,
+          100.0
+        ],
+        "water_ratio_factor": [
+          0.5133333333333334,
+          1.0133333333333334,
+          1.18
+        ]
+      }
+    },
+    {
+      "name": "carbon_limited",
+      "ammonium": [
+        1.0,
+        2.0,
+        0.0
+      ],
+      "nitrate": [
+        100.0,
+        100.0,
+        100.0
+      ],
+      "potential_respiration": [
+        1e-12,
+        1e-12,
+        1e-12
+      ],
+      "temperature_scalar": [
+        0.5,
+        1.0,
+        2.0
+      ],
+      "moisture_scalar": [
+        0.7,
+        0.9,
+        0.0
+      ],
+      "soil": {
+        "temperature": [
+          285.0,
+          298.15,
+          310.0
+        ],
+        "porosity": [
+          0.45,
+          0.45,
+          0.45
+        ],
+        "field_capacity": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "exponent": [
+          4.0,
+          4.0,
+          4.0
+        ],
+        "organic_matter": [
+          0.0,
+          50.0,
+          130.0
+        ],
+        "potential": [
+          -0.1,
+          -1.0,
+          -15.0
+        ],
+        "total_water_volume": [
+          0.25,
+          0.4,
+          0.45
+        ],
+        "liquid": [
+          10.0,
+          50.0,
+          100.0
+        ],
+        "thickness": [
+          0.1,
+          0.2,
+          0.3
+        ],
+        "dry_bulk_density": [
+          1200.0,
+          1300.0,
+          1000.0
+        ]
+      },
+      "oxygen": {
+        "consumption": [
+          1e-07,
+          1e-05,
+          0.0
+        ],
+        "concentration": [
+          0.2,
+          0.3,
+          0.0
+        ]
+      },
+      "anoxia_parameters": {
+        "surface_tension": 0.072,
+        "coefficient": 1e-07,
+        "alpha": 0.5,
+        "beta": 0.5,
+        "gamma": 1.0,
+        "delta": 1.0,
+        "organic_scale": 1.0,
+        "organic_max": 130.0
+      },
+      "parameters": {
+        "maximum_nitrification_per_day": 0.1,
+        "respiration_coefficient": 0.1,
+        "respiration_exponent": 1.3,
+        "nitrate_coefficient": 0.2,
+        "nitrate_exponent": 1.1
+      },
+      "use_methane": true,
+      "no_frozen": false,
+      "expected": {
+        "nitrification": [
+          3.353138967972519e-07,
+          8.479338055346746e-07,
+          0.0
+        ],
+        "denitrification": [
+          7.028382905176146e-17,
+          3.716028216053169e-16,
+          0.0
+        ],
+        "n2_n2o_ratio": [
+          2.8701744428074427,
+          5.687953388496481,
+          6.664749347903441
+        ],
+        "anaerobic_fraction": [
+          0.10001941191866558,
+          0.557473707991163,
+          0.0
+        ],
+        "relative_diffusivity": [
+          0.009870555097143697,
+          0.0094801447045968,
+          0.008855488076521761
+        ],
+        "minimum_radius": [
+          0.00014684647201350986,
+          1.4684647201350987e-05,
+          9.789764800900657e-07
+        ],
+        "radius": [
+          0.00014684647201350986,
+          4.6436931792286335e-05,
+          1.198996423203298e-05
+        ],
+        "water_gas_diffusivity_ratio": [
+          979.7654910570791,
+          931.8574641533406,
+          892.3633512700687
+        ],
+        "organic_fraction": [
+          0.0,
+          0.38461538461538464,
+          1.0
+        ],
+        "temperature_factor": [
+          0.5,
+          1.0,
+          1.0
+        ],
+        "ph_factor": [
+          0.9197379545722362,
+          0.9197379545722362,
+          0.9197379545722362
+        ],
+        "moisture_factor": [
+          0.7,
+          0.9,
+          0.0
+        ],
+        "rate_constant": [
+          3.725790325234753e-07,
+          9.580603693460794e-07,
+          0.0
+        ],
+        "wet_bulk_density": [
+          1300.0,
+          1550.0,
+          1333.3333333333335
+        ],
+        "nitrate_mass_density": [
+          76.92307692307693,
+          64.51612903225806,
+          74.99999999999999
+        ],
+        "co2_production": [
+          6.646153846153847e-08,
+          5.5741935483870965e-08,
+          6.48e-08
+        ],
+        "maximum_carbon_denitrification": [
+          7.02701882599703e-16,
+          6.66583582828282e-16,
+          6.97384839143654e-16
+        ],
+        "maximum_nitrate_denitrification": [
+          0.00035737314817178216,
+          0.0003511422465625444,
+          0.00035646950209694816
+        ],
+        "base_denitrification": [
+          7.02701882599703e-16,
+          6.66583582828282e-16,
+          6.97384839143654e-16
+        ],
+        "diffusion_ratio_factor": [
+          34.9453057159997,
+          35.08194935339112,
+          35.30057917321738
+        ],
+        "gas_diffusivity": [
+          5.027567238730142e-07,
+          4.974568471638954e-07,
+          4.769565878014621e-07
+        ],
+        "nitrate_co2_ratio": [
+          1157407407.4074075,
+          1157407407.4074075,
+          1157407407.4074073
+        ],
+        "water_filled_percent": [
+          55.55555555555556,
+          88.8888888888889,
+          100.0
+        ],
+        "water_ratio_factor": [
+          0.5133333333333334,
+          1.0133333333333334,
+          1.18
+        ]
+      }
+    },
+    {
+      "name": "wfps_bounds",
+      "ammonium": [
+        1.0,
+        2.0,
+        0.0
+      ],
+      "nitrate": [
+        0.5,
+        1.0,
+        0.0
+      ],
+      "potential_respiration": [
+        1e-05,
+        5e-06,
+        0.0
+      ],
+      "temperature_scalar": [
+        0.5,
+        1.0,
+        2.0
+      ],
+      "moisture_scalar": [
+        0.7,
+        0.9,
+        0.0
+      ],
+      "soil": {
+        "temperature": [
+          285.0,
+          298.15,
+          310.0
+        ],
+        "porosity": [
+          0.45,
+          0.45,
+          0.45
+        ],
+        "field_capacity": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "exponent": [
+          4.0,
+          4.0,
+          4.0
+        ],
+        "organic_matter": [
+          0.0,
+          50.0,
+          130.0
+        ],
+        "potential": [
+          -0.1,
+          -1.0,
+          -15.0
+        ],
+        "total_water_volume": [
+          0.0,
+          0.225,
+          0.9
+        ],
+        "liquid": [
+          10.0,
+          50.0,
+          100.0
+        ],
+        "thickness": [
+          0.1,
+          0.2,
+          0.3
+        ],
+        "dry_bulk_density": [
+          1200.0,
+          1300.0,
+          1000.0
+        ]
+      },
+      "oxygen": {
+        "consumption": [
+          1e-07,
+          1e-05,
+          0.0
+        ],
+        "concentration": [
+          0.2,
+          0.3,
+          0.0
+        ]
+      },
+      "anoxia_parameters": {
+        "surface_tension": 0.072,
+        "coefficient": 1e-07,
+        "alpha": 0.5,
+        "beta": 0.5,
+        "gamma": 1.0,
+        "delta": 1.0,
+        "organic_scale": 1.0,
+        "organic_max": 130.0
+      },
+      "parameters": {
+        "maximum_nitrification_per_day": 0.1,
+        "respiration_coefficient": 0.1,
+        "respiration_exponent": 1.3,
+        "nitrate_coefficient": 0.2,
+        "nitrate_exponent": 1.1
+      },
+      "use_methane": true,
+      "no_frozen": false,
+      "expected": {
+        "nitrification": [
+          3.352652421516012e-07,
+          8.476735333783333e-07,
+          0.0
+        ],
+        "denitrification": [
+          8.859762370895347e-08,
+          1.9004034710500563e-07,
+          0.0
+        ],
+        "n2_n2o_ratio": [
+          2.199513257784989,
+          2.413638115513309,
+          6.664749347903441
+        ],
+        "anaerobic_fraction": [
+          0.10015000071031381,
+          0.5576095408492318,
+          0.0
+        ],
+        "relative_diffusivity": [
+          0.009870555097143697,
+          0.0094801447045968,
+          0.008855488076521761
+        ],
+        "minimum_radius": [
+          0.00014684647201350986,
+          1.4684647201350987e-05,
+          9.789764800900657e-07
+        ],
+        "radius": [
+          0.00014684647201350986,
+          4.6436931792286335e-05,
+          1.198996423203298e-05
+        ],
+        "water_gas_diffusivity_ratio": [
+          979.7654910570791,
+          931.8574641533406,
+          892.3633512700687
+        ],
+        "organic_fraction": [
+          0.0,
+          0.38461538461538464,
+          1.0
+        ],
+        "temperature_factor": [
+          0.5,
+          1.0,
+          1.0
+        ],
+        "ph_factor": [
+          0.9197379545722362,
+          0.9197379545722362,
+          0.9197379545722362
+        ],
+        "moisture_factor": [
+          0.7,
+          0.9,
+          0.0
+        ],
+        "rate_constant": [
+          3.725790325234753e-07,
+          9.580603693460794e-07,
+          0.0
+        ],
+        "wet_bulk_density": [
+          1300.0,
+          1550.0,
+          1333.3333333333335
+        ],
+        "nitrate_mass_density": [
+          0.38461538461538464,
+          0.6451612903225806,
+          0.0
+        ],
+        "co2_production": [
+          0.6646153846153847,
+          0.2787096774193549,
+          0.0
+        ],
+        "maximum_carbon_denitrification": [
+          8.846492569203682e-07,
+          3.4081258153434167e-07,
+          0.0
+        ],
+        "maximum_nitrate_denitrification": [
+          1.0519350424360715e-06,
+          2.215557794259122e-06,
+          0.0
+        ],
+        "base_denitrification": [
+          8.846492569203682e-07,
+          3.4081258153434167e-07,
+          0.0
+        ],
+        "diffusion_ratio_factor": [
+          34.9453057159997,
+          35.08194935339112,
+          35.30057917321738
+        ],
+        "gas_diffusivity": [
+          5.027567238730142e-07,
+          4.974568471638954e-07,
+          4.769565878014621e-07
+        ],
+        "nitrate_co2_ratio": [
+          0.5787037037037036,
+          2.3148148148148144,
+          100.0
+        ],
+        "water_filled_percent": [
+          0.0,
+          50.0,
+          100.0
+        ],
+        "water_ratio_factor": [
+          0.1,
+          0.43,
+          1.18
+        ]
+      }
+    },
+    {
+      "name": "rates_disabled",
+      "ammonium": [
+        1.0,
+        2.0,
+        0.0
+      ],
+      "nitrate": [
+        0.5,
+        1.0,
+        0.0
+      ],
+      "potential_respiration": [
+        1e-05,
+        5e-06,
+        0.0
+      ],
+      "temperature_scalar": [
+        0.5,
+        1.0,
+        2.0
+      ],
+      "moisture_scalar": [
+        0.7,
+        0.9,
+        0.0
+      ],
+      "soil": {
+        "temperature": [
+          285.0,
+          298.15,
+          310.0
+        ],
+        "porosity": [
+          0.45,
+          0.45,
+          0.45
+        ],
+        "field_capacity": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "exponent": [
+          4.0,
+          4.0,
+          4.0
+        ],
+        "organic_matter": [
+          0.0,
+          50.0,
+          130.0
+        ],
+        "potential": [
+          -0.1,
+          -1.0,
+          -15.0
+        ],
+        "total_water_volume": [
+          0.25,
+          0.4,
+          0.45
+        ],
+        "liquid": [
+          10.0,
+          50.0,
+          100.0
+        ],
+        "thickness": [
+          0.1,
+          0.2,
+          0.3
+        ],
+        "dry_bulk_density": [
+          1200.0,
+          1300.0,
+          1000.0
+        ]
+      },
+      "oxygen": {
+        "consumption": [
+          1e-07,
+          1e-05,
+          0.0
+        ],
+        "concentration": [
+          0.2,
+          0.3,
+          0.0
+        ]
+      },
+      "anoxia_parameters": {
+        "surface_tension": 0.072,
+        "coefficient": 1e-07,
+        "alpha": 0.5,
+        "beta": 0.5,
+        "gamma": 1.0,
+        "delta": 1.0,
+        "organic_scale": 1.0,
+        "organic_max": 130.0
+      },
+      "parameters": {
+        "maximum_nitrification_per_day": 0.0,
+        "respiration_coefficient": 0.0,
+        "respiration_exponent": 1.3,
+        "nitrate_coefficient": 0.0,
+        "nitrate_exponent": 1.1
+      },
+      "use_methane": true,
+      "no_frozen": false,
+      "expected": {
+        "nitrification": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "denitrification": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "n2_n2o_ratio": [
+          11.290834723296276,
+          5.687953388496481,
+          6.664749347903441
+        ],
+        "anaerobic_fraction": [
+          0.10001941191866558,
+          0.557473707991163,
+          0.0
+        ],
+        "relative_diffusivity": [
+          0.009870555097143697,
+          0.0094801447045968,
+          0.008855488076521761
+        ],
+        "minimum_radius": [
+          0.00014684647201350986,
+          1.4684647201350987e-05,
+          9.789764800900657e-07
+        ],
+        "radius": [
+          0.00014684647201350986,
+          4.6436931792286335e-05,
+          1.198996423203298e-05
+        ],
+        "water_gas_diffusivity_ratio": [
+          979.7654910570791,
+          931.8574641533406,
+          892.3633512700687
+        ],
+        "organic_fraction": [
+          0.0,
+          0.38461538461538464,
+          1.0
+        ],
+        "temperature_factor": [
+          0.5,
+          1.0,
+          1.0
+        ],
+        "ph_factor": [
+          0.9197379545722362,
+          0.9197379545722362,
+          0.9197379545722362
+        ],
+        "moisture_factor": [
+          0.7,
+          0.9,
+          0.0
+        ],
+        "rate_constant": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "wet_bulk_density": [
+          1300.0,
+          1550.0,
+          1333.3333333333335
+        ],
+        "nitrate_mass_density": [
+          0.38461538461538464,
+          0.6451612903225806,
+          0.0
+        ],
+        "co2_production": [
+          0.6646153846153847,
+          0.2787096774193549,
+          0.0
+        ],
+        "maximum_carbon_denitrification": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "maximum_nitrate_denitrification": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "base_denitrification": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "diffusion_ratio_factor": [
+          34.9453057159997,
+          35.08194935339112,
+          35.30057917321738
+        ],
+        "gas_diffusivity": [
+          5.027567238730142e-07,
+          4.974568471638954e-07,
+          4.769565878014621e-07
+        ],
+        "nitrate_co2_ratio": [
+          0.5787037037037036,
+          2.3148148148148144,
+          100.0
+        ],
+        "water_filled_percent": [
+          55.55555555555556,
+          88.8888888888889,
+          100.0
+        ],
+        "water_ratio_factor": [
+          0.5133333333333334,
+          1.0133333333333334,
+          1.18
+        ]
+      }
+    },
+    {
+      "name": "zero_substrate_zero_exponents",
+      "ammonium": [
+        1.0,
+        2.0,
+        0.0
+      ],
+      "nitrate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "potential_respiration": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "temperature_scalar": [
+        0.5,
+        1.0,
+        2.0
+      ],
+      "moisture_scalar": [
+        0.7,
+        0.9,
+        0.0
+      ],
+      "soil": {
+        "temperature": [
+          285.0,
+          298.15,
+          310.0
+        ],
+        "porosity": [
+          0.45,
+          0.45,
+          0.45
+        ],
+        "field_capacity": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "exponent": [
+          4.0,
+          4.0,
+          4.0
+        ],
+        "organic_matter": [
+          0.0,
+          50.0,
+          130.0
+        ],
+        "potential": [
+          -0.1,
+          -1.0,
+          -15.0
+        ],
+        "total_water_volume": [
+          0.25,
+          0.4,
+          0.45
+        ],
+        "liquid": [
+          10.0,
+          50.0,
+          100.0
+        ],
+        "thickness": [
+          0.1,
+          0.2,
+          0.3
+        ],
+        "dry_bulk_density": [
+          1200.0,
+          1300.0,
+          1000.0
+        ]
+      },
+      "oxygen": {
+        "consumption": [
+          1e-07,
+          1e-05,
+          0.0
+        ],
+        "concentration": [
+          0.2,
+          0.3,
+          0.0
+        ]
+      },
+      "anoxia_parameters": {
+        "surface_tension": 0.072,
+        "coefficient": 1e-07,
+        "alpha": 0.5,
+        "beta": 0.5,
+        "gamma": 1.0,
+        "delta": 1.0,
+        "organic_scale": 1.0,
+        "organic_max": 130.0
+      },
+      "parameters": {
+        "maximum_nitrification_per_day": 0.1,
+        "respiration_coefficient": 0.1,
+        "respiration_exponent": 0.0,
+        "nitrate_coefficient": 0.2,
+        "nitrate_exponent": 0.0
+      },
+      "use_methane": true,
+      "no_frozen": false,
+      "expected": {
+        "nitrification": [
+          3.353138967972519e-07,
+          8.479338055346746e-07,
+          0.0
+        ],
+        "denitrification": [
+          1.5049217071095515e-07,
+          1.0000975085489614e-06,
+          0.0
+        ],
+        "n2_n2o_ratio": [
+          2.8701744428074427,
+          5.687953388496481,
+          6.664749347903441
+        ],
+        "anaerobic_fraction": [
+          0.10001941191866558,
+          0.557473707991163,
+          0.0
+        ],
+        "relative_diffusivity": [
+          0.009870555097143697,
+          0.0094801447045968,
+          0.008855488076521761
+        ],
+        "minimum_radius": [
+          0.00014684647201350986,
+          1.4684647201350987e-05,
+          9.789764800900657e-07
+        ],
+        "radius": [
+          0.00014684647201350986,
+          4.6436931792286335e-05,
+          1.198996423203298e-05
+        ],
+        "water_gas_diffusivity_ratio": [
+          979.7654910570791,
+          931.8574641533406,
+          892.3633512700687
+        ],
+        "organic_fraction": [
+          0.0,
+          0.38461538461538464,
+          1.0
+        ],
+        "temperature_factor": [
+          0.5,
+          1.0,
+          1.0
+        ],
+        "ph_factor": [
+          0.9197379545722362,
+          0.9197379545722362,
+          0.9197379545722362
+        ],
+        "moisture_factor": [
+          0.7,
+          0.9,
+          0.0
+        ],
+        "rate_constant": [
+          3.725790325234753e-07,
+          9.580603693460794e-07,
+          0.0
+        ],
+        "wet_bulk_density": [
+          1300.0,
+          1550.0,
+          1333.3333333333335
+        ],
+        "nitrate_mass_density": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "co2_production": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "maximum_carbon_denitrification": [
+          1.5046296296296296e-06,
+          1.7939814814814814e-06,
+          1.5432098765432102e-06
+        ],
+        "maximum_nitrate_denitrification": [
+          3.0092592592592593e-06,
+          3.587962962962963e-06,
+          3.0864197530864204e-06
+        ],
+        "base_denitrification": [
+          1.5046296296296296e-06,
+          1.7939814814814814e-06,
+          1.5432098765432102e-06
+        ],
+        "diffusion_ratio_factor": [
+          34.9453057159997,
+          35.08194935339112,
+          35.30057917321738
+        ],
+        "gas_diffusivity": [
+          5.027567238730142e-07,
+          4.974568471638954e-07,
+          4.769565878014621e-07
+        ],
+        "nitrate_co2_ratio": [
+          100.0,
+          100.0,
+          100.0
+        ],
+        "water_filled_percent": [
+          55.55555555555556,
+          88.8888888888889,
+          100.0
+        ],
+        "water_ratio_factor": [
+          0.5133333333333334,
+          1.0133333333333334,
+          1.18
+        ]
+      }
+    }
+  ]
+}

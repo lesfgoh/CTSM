@@ -1,0 +1,5 @@
+fixture.F90:49:56:
+
+   49 |     !  / \      /  \     / \      /  \     / \      /  \
+Warning: backslash and newline separated by space
+/Users/hongdetho/Documents/Personal Projects/CTSM/gpu_ctsm/fixtures/patch_insertion_reference.json

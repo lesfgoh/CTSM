@@ -1,0 +1,850 @@
+{
+  "scope": "Native runoff/snow/redox memory and physical/unequal-virtual-layer CH4 remapping; inundation diagnosis producer explicit boundary",
+  "ctsm_revision": "f302090baae41eb99907df4e223fae2e0cc4ed3a",
+  "source_sha256": {
+    "src/biogeochem/ch4Mod.F90": "453c96040134602d4884d2f706c2339aecd2aed95d5370c73e47fcc130dd0515"
+  },
+  "compiler": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0",
+  "cases": [
+    {
+      "name": "rising_inundation",
+      "fraction": 0.2,
+      "pre_snow": 0.2,
+      "lagged_fraction": 0.1,
+      "lagged_runoff": 0.001,
+      "first_step": false,
+      "diagnosed_fraction": 0.6,
+      "snow_depth": 0.0,
+      "runoff": 0.002,
+      "latitude": 9.0,
+      "timestep": 1800.0,
+      "runoff_timescale": 2592000.0,
+      "high_latitude_factor": 2.0,
+      "redox_timescale": 864000.0,
+      "unsaturated": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "saturated": [
+        10.0,
+        20.0,
+        30.0
+      ],
+      "dry_surface": 4.0,
+      "wet_surface": 40.0,
+      "dry_thickness": 0.13,
+      "wet_thickness": 0.02,
+      "expected": {
+        "fraction": [
+          0.6
+        ],
+        "pre_snow": [
+          0.6
+        ],
+        "lagged_fraction": [
+          0.10104058235035038
+        ],
+        "lagged_runoff": [
+          0.0010006942033737077
+        ],
+        "unsaturated": [
+          1.0,
+          2.0,
+          3.0
+        ],
+        "saturated": [
+          4.0,
+          8.0,
+          12.0
+        ],
+        "dry_surface": [
+          4.0
+        ],
+        "wet_surface": [
+          30.666666666666664
+        ]
+      }
+    },
+    {
+      "name": "falling_inundation",
+      "fraction": 0.6,
+      "pre_snow": 0.2,
+      "lagged_fraction": 0.1,
+      "lagged_runoff": 0.001,
+      "first_step": false,
+      "diagnosed_fraction": 0.2,
+      "snow_depth": 0.0,
+      "runoff": 0.002,
+      "latitude": 9.0,
+      "timestep": 1800.0,
+      "runoff_timescale": 2592000.0,
+      "high_latitude_factor": 2.0,
+      "redox_timescale": 864000.0,
+      "unsaturated": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "saturated": [
+        10.0,
+        20.0,
+        30.0
+      ],
+      "dry_surface": 4.0,
+      "wet_surface": 40.0,
+      "dry_thickness": 0.13,
+      "wet_thickness": 0.02,
+      "expected": {
+        "fraction": [
+          0.2
+        ],
+        "pre_snow": [
+          0.2
+        ],
+        "lagged_fraction": [
+          0.10020811647007008
+        ],
+        "lagged_runoff": [
+          0.0010006942033737077
+        ],
+        "unsaturated": [
+          5.499999999999999,
+          10.999999999999998,
+          16.499999999999996
+        ],
+        "saturated": [
+          10.0,
+          20.0,
+          30.0
+        ],
+        "dry_surface": [
+          5.076923076923077
+        ],
+        "wet_surface": [
+          40.0
+        ]
+      }
+    },
+    {
+      "name": "unchanged",
+      "fraction": 0.2,
+      "pre_snow": 0.2,
+      "lagged_fraction": 0.1,
+      "lagged_runoff": 0.001,
+      "first_step": false,
+      "diagnosed_fraction": 0.2,
+      "snow_depth": 0.0,
+      "runoff": 0.002,
+      "latitude": 9.0,
+      "timestep": 1800.0,
+      "runoff_timescale": 2592000.0,
+      "high_latitude_factor": 2.0,
+      "redox_timescale": 864000.0,
+      "unsaturated": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "saturated": [
+        10.0,
+        20.0,
+        30.0
+      ],
+      "dry_surface": 4.0,
+      "wet_surface": 40.0,
+      "dry_thickness": 0.13,
+      "wet_thickness": 0.02,
+      "expected": {
+        "fraction": [
+          0.2
+        ],
+        "pre_snow": [
+          0.2
+        ],
+        "lagged_fraction": [
+          0.10020811647007008
+        ],
+        "lagged_runoff": [
+          0.0010006942033737077
+        ],
+        "unsaturated": [
+          1.0,
+          2.0,
+          3.0
+        ],
+        "saturated": [
+          10.0,
+          20.0,
+          30.0
+        ],
+        "dry_surface": [
+          4.0
+        ],
+        "wet_surface": [
+          40.0
+        ]
+      }
+    },
+    {
+      "name": "all_inundated",
+      "fraction": 0.2,
+      "pre_snow": 0.2,
+      "lagged_fraction": 0.1,
+      "lagged_runoff": 0.001,
+      "first_step": false,
+      "diagnosed_fraction": 1.0,
+      "snow_depth": 0.0,
+      "runoff": 0.002,
+      "latitude": 9.0,
+      "timestep": 1800.0,
+      "runoff_timescale": 2592000.0,
+      "high_latitude_factor": 2.0,
+      "redox_timescale": 864000.0,
+      "unsaturated": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "saturated": [
+        10.0,
+        20.0,
+        30.0
+      ],
+      "dry_surface": 4.0,
+      "wet_surface": 40.0,
+      "dry_thickness": 0.13,
+      "wet_thickness": 0.02,
+      "expected": {
+        "fraction": [
+          1.0
+        ],
+        "pre_snow": [
+          1.0
+        ],
+        "lagged_fraction": [
+          0.10187304823063068
+        ],
+        "lagged_runoff": [
+          0.0010006942033737077
+        ],
+        "unsaturated": [
+          1.0,
+          2.0,
+          3.0
+        ],
+        "saturated": [
+          2.8,
+          5.6,
+          8.4
+        ],
+        "dry_surface": [
+          4.0
+        ],
+        "wet_surface": [
+          28.8
+        ]
+      }
+    },
+    {
+      "name": "all_dry",
+      "fraction": 0.2,
+      "pre_snow": 0.2,
+      "lagged_fraction": 0.1,
+      "lagged_runoff": 0.001,
+      "first_step": false,
+      "diagnosed_fraction": 0.0,
+      "snow_depth": 0.0,
+      "runoff": 0.002,
+      "latitude": 9.0,
+      "timestep": 1800.0,
+      "runoff_timescale": 2592000.0,
+      "high_latitude_factor": 2.0,
+      "redox_timescale": 864000.0,
+      "unsaturated": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "saturated": [
+        10.0,
+        20.0,
+        30.0
+      ],
+      "dry_surface": 4.0,
+      "wet_surface": 40.0,
+      "dry_thickness": 0.13,
+      "wet_thickness": 0.02,
+      "expected": {
+        "fraction": [
+          0.0
+        ],
+        "pre_snow": [
+          0.0
+        ],
+        "lagged_fraction": [
+          0.09979188352992993
+        ],
+        "lagged_runoff": [
+          0.0010006942033737077
+        ],
+        "unsaturated": [
+          2.8,
+          5.6,
+          8.4
+        ],
+        "saturated": [
+          10.0,
+          20.0,
+          30.0
+        ],
+        "dry_surface": [
+          4.430769230769231
+        ],
+        "wet_surface": [
+          40.0
+        ]
+      }
+    },
+    {
+      "name": "from_all_dry",
+      "fraction": 0.0,
+      "pre_snow": 0.2,
+      "lagged_fraction": 0.1,
+      "lagged_runoff": 0.001,
+      "first_step": false,
+      "diagnosed_fraction": 0.4,
+      "snow_depth": 0.0,
+      "runoff": 0.002,
+      "latitude": 9.0,
+      "timestep": 1800.0,
+      "runoff_timescale": 2592000.0,
+      "high_latitude_factor": 2.0,
+      "redox_timescale": 864000.0,
+      "unsaturated": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "saturated": [
+        10.0,
+        20.0,
+        30.0
+      ],
+      "dry_surface": 4.0,
+      "wet_surface": 40.0,
+      "dry_thickness": 0.13,
+      "wet_thickness": 0.02,
+      "expected": {
+        "fraction": [
+          0.4
+        ],
+        "pre_snow": [
+          0.4
+        ],
+        "lagged_fraction": [
+          0.10062434941021023
+        ],
+        "lagged_runoff": [
+          0.0010006942033737077
+        ],
+        "unsaturated": [
+          1.0,
+          2.0,
+          3.0
+        ],
+        "saturated": [
+          1.0,
+          2.0,
+          3.0000000000000004
+        ],
+        "dry_surface": [
+          4.0
+        ],
+        "wet_surface": [
+          26.0
+        ]
+      }
+    },
+    {
+      "name": "from_all_wet",
+      "fraction": 1.0,
+      "pre_snow": 0.2,
+      "lagged_fraction": 0.1,
+      "lagged_runoff": 0.001,
+      "first_step": false,
+      "diagnosed_fraction": 0.4,
+      "snow_depth": 0.0,
+      "runoff": 0.002,
+      "latitude": 9.0,
+      "timestep": 1800.0,
+      "runoff_timescale": 2592000.0,
+      "high_latitude_factor": 2.0,
+      "redox_timescale": 864000.0,
+      "unsaturated": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "saturated": [
+        10.0,
+        20.0,
+        30.0
+      ],
+      "dry_surface": 4.0,
+      "wet_surface": 40.0,
+      "dry_thickness": 0.13,
+      "wet_thickness": 0.02,
+      "expected": {
+        "fraction": [
+          0.4
+        ],
+        "pre_snow": [
+          0.4
+        ],
+        "lagged_fraction": [
+          0.10062434941021023
+        ],
+        "lagged_runoff": [
+          0.0010006942033737077
+        ],
+        "unsaturated": [
+          10.0,
+          20.0,
+          30.0
+        ],
+        "saturated": [
+          10.0,
+          20.0,
+          30.0
+        ],
+        "dry_surface": [
+          6.153846153846154
+        ],
+        "wet_surface": [
+          40.0
+        ]
+      }
+    },
+    {
+      "name": "first_step_skips_mixing",
+      "fraction": 0.2,
+      "pre_snow": 0.2,
+      "lagged_fraction": 0.1,
+      "lagged_runoff": 0.001,
+      "first_step": true,
+      "diagnosed_fraction": 0.6,
+      "snow_depth": 0.0,
+      "runoff": 0.002,
+      "latitude": 9.0,
+      "timestep": 1800.0,
+      "runoff_timescale": 2592000.0,
+      "high_latitude_factor": 2.0,
+      "redox_timescale": 864000.0,
+      "unsaturated": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "saturated": [
+        10.0,
+        20.0,
+        30.0
+      ],
+      "dry_surface": 4.0,
+      "wet_surface": 40.0,
+      "dry_thickness": 0.13,
+      "wet_thickness": 0.02,
+      "expected": {
+        "fraction": [
+          0.6
+        ],
+        "pre_snow": [
+          0.6
+        ],
+        "lagged_fraction": [
+          0.10104058235035038
+        ],
+        "lagged_runoff": [
+          0.0010006942033737077
+        ],
+        "unsaturated": [
+          1.0,
+          2.0,
+          3.0
+        ],
+        "saturated": [
+          10.0,
+          20.0,
+          30.0
+        ],
+        "dry_surface": [
+          4.0
+        ],
+        "wet_surface": [
+          40.0
+        ]
+      }
+    },
+    {
+      "name": "snow_retains_last_snow_free",
+      "fraction": 0.2,
+      "pre_snow": 0.3,
+      "lagged_fraction": 0.1,
+      "lagged_runoff": 0.001,
+      "first_step": false,
+      "diagnosed_fraction": 0.6,
+      "snow_depth": 0.1,
+      "runoff": 0.002,
+      "latitude": 9.0,
+      "timestep": 1800.0,
+      "runoff_timescale": 2592000.0,
+      "high_latitude_factor": 2.0,
+      "redox_timescale": 864000.0,
+      "unsaturated": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "saturated": [
+        10.0,
+        20.0,
+        30.0
+      ],
+      "dry_surface": 4.0,
+      "wet_surface": 40.0,
+      "dry_thickness": 0.13,
+      "wet_thickness": 0.02,
+      "expected": {
+        "fraction": [
+          0.3
+        ],
+        "pre_snow": [
+          0.3
+        ],
+        "lagged_fraction": [
+          0.10041623294014015
+        ],
+        "lagged_runoff": [
+          0.0010006942033737077
+        ],
+        "unsaturated": [
+          1.0,
+          2.0,
+          3.0
+        ],
+        "saturated": [
+          7.000000000000001,
+          14.000000000000002,
+          21.0
+        ],
+        "dry_surface": [
+          4.0
+        ],
+        "wet_surface": [
+          35.333333333333336
+        ]
+      }
+    },
+    {
+      "name": "snow_free_fraction_clamped_high",
+      "fraction": 0.2,
+      "pre_snow": 0.2,
+      "lagged_fraction": 0.1,
+      "lagged_runoff": 0.001,
+      "first_step": false,
+      "diagnosed_fraction": 1.2,
+      "snow_depth": 0.0,
+      "runoff": 0.002,
+      "latitude": 9.0,
+      "timestep": 1800.0,
+      "runoff_timescale": 2592000.0,
+      "high_latitude_factor": 2.0,
+      "redox_timescale": 864000.0,
+      "unsaturated": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "saturated": [
+        10.0,
+        20.0,
+        30.0
+      ],
+      "dry_surface": 4.0,
+      "wet_surface": 40.0,
+      "dry_thickness": 0.13,
+      "wet_thickness": 0.02,
+      "expected": {
+        "fraction": [
+          1.0
+        ],
+        "pre_snow": [
+          1.0
+        ],
+        "lagged_fraction": [
+          0.10187304823063068
+        ],
+        "lagged_runoff": [
+          0.0010006942033737077
+        ],
+        "unsaturated": [
+          1.0,
+          2.0,
+          3.0
+        ],
+        "saturated": [
+          2.8,
+          5.6,
+          8.4
+        ],
+        "dry_surface": [
+          4.0
+        ],
+        "wet_surface": [
+          28.8
+        ]
+      }
+    },
+    {
+      "name": "snow_free_fraction_clamped_low",
+      "fraction": 0.2,
+      "pre_snow": 0.2,
+      "lagged_fraction": 0.1,
+      "lagged_runoff": 0.001,
+      "first_step": false,
+      "diagnosed_fraction": -0.2,
+      "snow_depth": 0.0,
+      "runoff": 0.002,
+      "latitude": 9.0,
+      "timestep": 1800.0,
+      "runoff_timescale": 2592000.0,
+      "high_latitude_factor": 2.0,
+      "redox_timescale": 864000.0,
+      "unsaturated": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "saturated": [
+        10.0,
+        20.0,
+        30.0
+      ],
+      "dry_surface": 4.0,
+      "wet_surface": 40.0,
+      "dry_thickness": 0.13,
+      "wet_thickness": 0.02,
+      "expected": {
+        "fraction": [
+          0.0
+        ],
+        "pre_snow": [
+          0.0
+        ],
+        "lagged_fraction": [
+          0.09979188352992993
+        ],
+        "lagged_runoff": [
+          0.0010006942033737077
+        ],
+        "unsaturated": [
+          2.8,
+          5.6,
+          8.4
+        ],
+        "saturated": [
+          10.0,
+          20.0,
+          30.0
+        ],
+        "dry_surface": [
+          4.430769230769231
+        ],
+        "wet_surface": [
+          40.0
+        ]
+      }
+    },
+    {
+      "name": "latitude_at_northern_threshold",
+      "fraction": 0.2,
+      "pre_snow": 0.2,
+      "lagged_fraction": 0.1,
+      "lagged_runoff": 0.001,
+      "first_step": false,
+      "diagnosed_fraction": 0.6,
+      "snow_depth": 0.0,
+      "runoff": 0.002,
+      "latitude": 45.0,
+      "timestep": 1800.0,
+      "runoff_timescale": 2592000.0,
+      "high_latitude_factor": 2.0,
+      "redox_timescale": 864000.0,
+      "unsaturated": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "saturated": [
+        10.0,
+        20.0,
+        30.0
+      ],
+      "dry_surface": 4.0,
+      "wet_surface": 40.0,
+      "dry_thickness": 0.13,
+      "wet_thickness": 0.02,
+      "expected": {
+        "fraction": [
+          0.6
+        ],
+        "pre_snow": [
+          0.6
+        ],
+        "lagged_fraction": [
+          0.10104058235035038
+        ],
+        "lagged_runoff": [
+          0.001000347161947563
+        ],
+        "unsaturated": [
+          1.0,
+          2.0,
+          3.0
+        ],
+        "saturated": [
+          4.0,
+          8.0,
+          12.0
+        ],
+        "dry_surface": [
+          4.0
+        ],
+        "wet_surface": [
+          30.666666666666664
+        ]
+      }
+    },
+    {
+      "name": "southern_high_latitude_uses_low_latitude_lag",
+      "fraction": 0.2,
+      "pre_snow": 0.2,
+      "lagged_fraction": 0.1,
+      "lagged_runoff": 0.001,
+      "first_step": false,
+      "diagnosed_fraction": 0.6,
+      "snow_depth": 0.0,
+      "runoff": 0.002,
+      "latitude": -70.0,
+      "timestep": 1800.0,
+      "runoff_timescale": 2592000.0,
+      "high_latitude_factor": 2.0,
+      "redox_timescale": 864000.0,
+      "unsaturated": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "saturated": [
+        10.0,
+        20.0,
+        30.0
+      ],
+      "dry_surface": 4.0,
+      "wet_surface": 40.0,
+      "dry_thickness": 0.13,
+      "wet_thickness": 0.02,
+      "expected": {
+        "fraction": [
+          0.6
+        ],
+        "pre_snow": [
+          0.6
+        ],
+        "lagged_fraction": [
+          0.10104058235035038
+        ],
+        "lagged_runoff": [
+          0.0010006942033737077
+        ],
+        "unsaturated": [
+          1.0,
+          2.0,
+          3.0
+        ],
+        "saturated": [
+          4.0,
+          8.0,
+          12.0
+        ],
+        "dry_surface": [
+          4.0
+        ],
+        "wet_surface": [
+          30.666666666666664
+        ]
+      }
+    },
+    {
+      "name": "instant_surface_redox",
+      "fraction": 0.2,
+      "pre_snow": 0.2,
+      "lagged_fraction": 0.1,
+      "lagged_runoff": 0.001,
+      "first_step": false,
+      "diagnosed_fraction": 0.6,
+      "snow_depth": 0.0,
+      "runoff": 0.002,
+      "latitude": 9.0,
+      "timestep": 1800.0,
+      "runoff_timescale": 2592000.0,
+      "high_latitude_factor": 2.0,
+      "redox_timescale": 0.0,
+      "unsaturated": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "saturated": [
+        10.0,
+        20.0,
+        30.0
+      ],
+      "dry_surface": 4.0,
+      "wet_surface": 40.0,
+      "dry_thickness": 0.13,
+      "wet_thickness": 0.02,
+      "expected": {
+        "fraction": [
+          0.6
+        ],
+        "pre_snow": [
+          0.6
+        ],
+        "lagged_fraction": [
+          0.6
+        ],
+        "lagged_runoff": [
+          0.0010006942033737077
+        ],
+        "unsaturated": [
+          1.0,
+          2.0,
+          3.0
+        ],
+        "saturated": [
+          4.0,
+          8.0,
+          12.0
+        ],
+        "dry_surface": [
+          4.0
+        ],
+        "wet_surface": [
+          30.666666666666664
+        ]
+      }
+    }
+  ]
+}

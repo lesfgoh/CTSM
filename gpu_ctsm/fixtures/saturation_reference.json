@@ -1,0 +1,34 @@
+{
+  "metadata": {
+    "source": "src/biogeophys/SoilWaterMovementMod.F90",
+    "source_sha256": "1135abec95ae8a7c4422e0cca658320e9d1b553608fc9b562952afa2e4a6f06d",
+    "ctsm_revision": "f302090baae41eb99907df4e223fae2e0cc4ed3a",
+    "compiler": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0"
+  },
+  "liquid_before_surface_export": [
+    [
+      10.0,
+      20.0,
+      30.0,
+      40.0
+    ],
+    [
+      15.0,
+      60.0,
+      105.0,
+      150.0
+    ],
+    [
+      95.0,
+      60.0,
+      105.0,
+      150.0
+    ],
+    [
+      22.5,
+      60.0,
+      105.0,
+      150.0
+    ]
+  ]
+}

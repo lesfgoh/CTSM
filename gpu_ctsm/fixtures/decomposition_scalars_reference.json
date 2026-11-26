@@ -1,0 +1,971 @@
+{
+  "scope": "Extracted HydrologyNoDrainage soilpsi and vertical BGC thermal/moisture/oxygen/normalization/depth blocks; no cascade/pool advance or nonvertical branch",
+  "source_sha256": {
+    "src/biogeophys/HydrologyNoDrainageMod.F90": "fdc25c08aee3391ae22c803ab527d797b73988e281d3757101a71b0ef66fdb9f",
+    "src/soilbiogeochem/SoilBiogeochemDecompCascadeBGCMod.F90": "a58d4f85c52af0d25ad8637e308561303f0c3391815005391a2c4fc7d67ad0f0"
+  },
+  "ctsm_revision": "f302090baae41eb99907df4e223fae2e0cc4ed3a",
+  "compiler": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0",
+  "cases": [
+    {
+      "name": "default_normalized_q10",
+      "liquid": [
+        0.0,
+        20.0,
+        300.0
+      ],
+      "thickness": [
+        0.05,
+        0.15,
+        0.3
+      ],
+      "porosity": [
+        0.45,
+        0.45,
+        0.45
+      ],
+      "saturated_suction": [
+        100.0,
+        100.0,
+        100.0
+      ],
+      "exponent": [
+        4.0,
+        4.0,
+        4.0
+      ],
+      "temperature": [
+        260.0,
+        273.15,
+        298.15
+      ],
+      "potential": [
+        -15.0,
+        -1.0,
+        -0.001
+      ],
+      "depth": [
+        0.025,
+        0.125,
+        0.35
+      ],
+      "q10": 2.0,
+      "frozen_q10": 4.0,
+      "minimum_potential": -15.0,
+      "maximum_potential": -0.01,
+      "depth_efolding": 0.5,
+      "minimum_oxygen": 0.1,
+      "normalization_temperature": 15.0,
+      "century": false,
+      "normalize": true,
+      "methane": false,
+      "anoxia": false,
+      "oxygen_stress": [
+        0.0,
+        0.4,
+        1.0
+      ],
+      "expected": {
+        "soil_potential": [
+          -15.0,
+          -0.12715141113281253,
+          -4.018612499999999e-05
+        ],
+        "scalars": [
+          0.031245230792250493,
+          0.19341610155695785,
+          1.0941266960127267,
+          0.0,
+          0.37029517199872836,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.951229424500714,
+          0.7788007830714049,
+          0.4965853037914095
+        ]
+      }
+    },
+    {
+      "name": "unnormalized_q10",
+      "liquid": [
+        0.0,
+        20.0,
+        300.0
+      ],
+      "thickness": [
+        0.05,
+        0.15,
+        0.3
+      ],
+      "porosity": [
+        0.45,
+        0.45,
+        0.45
+      ],
+      "saturated_suction": [
+        100.0,
+        100.0,
+        100.0
+      ],
+      "exponent": [
+        4.0,
+        4.0,
+        4.0
+      ],
+      "temperature": [
+        260.0,
+        273.15,
+        298.15
+      ],
+      "potential": [
+        -15.0,
+        -1.0,
+        -0.001
+      ],
+      "depth": [
+        0.025,
+        0.125,
+        0.35
+      ],
+      "q10": 2.0,
+      "frozen_q10": 4.0,
+      "minimum_potential": -15.0,
+      "maximum_potential": -0.01,
+      "depth_efolding": 0.5,
+      "minimum_oxygen": 0.1,
+      "normalization_temperature": 15.0,
+      "century": false,
+      "normalize": false,
+      "methane": false,
+      "anoxia": false,
+      "oxygen_stress": [
+        0.0,
+        0.4,
+        1.0
+      ],
+      "expected": {
+        "soil_potential": [
+          -15.0,
+          -0.12715141113281253,
+          -4.018612499999999e-05
+        ],
+        "scalars": [
+          0.02855723281966886,
+          0.1767766952966369,
+          1.0,
+          0.0,
+          0.37029517199872836,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.951229424500714,
+          0.7788007830714049,
+          0.4965853037914095
+        ]
+      }
+    },
+    {
+      "name": "century",
+      "liquid": [
+        0.0,
+        20.0,
+        300.0
+      ],
+      "thickness": [
+        0.05,
+        0.15,
+        0.3
+      ],
+      "porosity": [
+        0.45,
+        0.45,
+        0.45
+      ],
+      "saturated_suction": [
+        100.0,
+        100.0,
+        100.0
+      ],
+      "exponent": [
+        4.0,
+        4.0,
+        4.0
+      ],
+      "temperature": [
+        260.0,
+        273.15,
+        298.15
+      ],
+      "potential": [
+        -15.0,
+        -1.0,
+        -0.001
+      ],
+      "depth": [
+        0.025,
+        0.125,
+        0.35
+      ],
+      "q10": 2.0,
+      "frozen_q10": 4.0,
+      "minimum_potential": -15.0,
+      "maximum_potential": -0.01,
+      "depth_efolding": 0.5,
+      "minimum_oxygen": 0.1,
+      "normalization_temperature": 15.0,
+      "century": true,
+      "normalize": false,
+      "methane": false,
+      "anoxia": false,
+      "oxygen_stress": [
+        0.0,
+        0.4,
+        1.0
+      ],
+      "expected": {
+        "soil_potential": [
+          -15.0,
+          -0.12715141113281253,
+          -4.018612499999999e-05
+        ],
+        "scalars": [
+          0.01,
+          0.11821191690733264,
+          0.9063598853799285,
+          0.0,
+          0.37029517199872836,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.951229424500714,
+          0.7788007830714049,
+          0.4965853037914095
+        ]
+      }
+    },
+    {
+      "name": "warm",
+      "liquid": [
+        0.0,
+        20.0,
+        300.0
+      ],
+      "thickness": [
+        0.05,
+        0.15,
+        0.3
+      ],
+      "porosity": [
+        0.45,
+        0.45,
+        0.45
+      ],
+      "saturated_suction": [
+        100.0,
+        100.0,
+        100.0
+      ],
+      "exponent": [
+        4.0,
+        4.0,
+        4.0
+      ],
+      "temperature": [
+        288.15,
+        298.15,
+        313.15
+      ],
+      "potential": [
+        -15.0,
+        -1.0,
+        -0.001
+      ],
+      "depth": [
+        0.025,
+        0.125,
+        0.35
+      ],
+      "q10": 2.0,
+      "frozen_q10": 4.0,
+      "minimum_potential": -15.0,
+      "maximum_potential": -0.01,
+      "depth_efolding": 0.5,
+      "minimum_oxygen": 0.1,
+      "normalization_temperature": 15.0,
+      "century": false,
+      "normalize": true,
+      "methane": false,
+      "anoxia": false,
+      "oxygen_stress": [
+        0.0,
+        0.4,
+        1.0
+      ],
+      "expected": {
+        "soil_potential": [
+          -15.0,
+          -0.12715141113281253,
+          -4.018612499999999e-05
+        ],
+        "scalars": [
+          0.5470633480063634,
+          1.0941266960127267,
+          3.0946576249113256,
+          0.0,
+          0.37029517199872836,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.951229424500714,
+          0.7788007830714049,
+          0.4965853037914095
+        ]
+      }
+    },
+    {
+      "name": "cold",
+      "liquid": [
+        0.0,
+        20.0,
+        300.0
+      ],
+      "thickness": [
+        0.05,
+        0.15,
+        0.3
+      ],
+      "porosity": [
+        0.45,
+        0.45,
+        0.45
+      ],
+      "saturated_suction": [
+        100.0,
+        100.0,
+        100.0
+      ],
+      "exponent": [
+        4.0,
+        4.0,
+        4.0
+      ],
+      "temperature": [
+        220.0,
+        250.0,
+        273.14999999
+      ],
+      "potential": [
+        -15.0,
+        -1.0,
+        -0.001
+      ],
+      "depth": [
+        0.025,
+        0.125,
+        0.35
+      ],
+      "q10": 2.0,
+      "frozen_q10": 4.0,
+      "minimum_potential": -15.0,
+      "maximum_potential": -0.01,
+      "depth_efolding": 0.5,
+      "minimum_oxygen": 0.1,
+      "normalization_temperature": 15.0,
+      "century": false,
+      "normalize": true,
+      "methane": false,
+      "anoxia": false,
+      "oxygen_stress": [
+        0.0,
+        0.4,
+        1.0
+      ],
+      "expected": {
+        "soil_potential": [
+          -15.0,
+          -0.12715141113281253,
+          -4.018612499999999e-05
+        ],
+        "scalars": [
+          0.00012205168278222849,
+          0.007811307698062623,
+          0.19341610128882752,
+          0.0,
+          0.37029517199872836,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.951229424500714,
+          0.7788007830714049,
+          0.4965853037914095
+        ]
+      }
+    },
+    {
+      "name": "dry_boundaries",
+      "liquid": [
+        0.0,
+        20.0,
+        300.0
+      ],
+      "thickness": [
+        0.05,
+        0.15,
+        0.3
+      ],
+      "porosity": [
+        0.45,
+        0.45,
+        0.45
+      ],
+      "saturated_suction": [
+        100.0,
+        100.0,
+        100.0
+      ],
+      "exponent": [
+        4.0,
+        4.0,
+        4.0
+      ],
+      "temperature": [
+        260.0,
+        273.15,
+        298.15
+      ],
+      "potential": [
+        -15.000001,
+        -15.0,
+        -14.999999
+      ],
+      "depth": [
+        0.025,
+        0.125,
+        0.35
+      ],
+      "q10": 2.0,
+      "frozen_q10": 4.0,
+      "minimum_potential": -15.0,
+      "maximum_potential": -0.01,
+      "depth_efolding": 0.5,
+      "minimum_oxygen": 0.1,
+      "normalization_temperature": 15.0,
+      "century": false,
+      "normalize": true,
+      "methane": false,
+      "anoxia": false,
+      "oxygen_stress": [
+        0.0,
+        0.4,
+        1.0
+      ],
+      "expected": {
+        "soil_potential": [
+          -15.0,
+          -0.12715141113281253,
+          -4.018612499999999e-05
+        ],
+        "scalars": [
+          0.031245230792250493,
+          0.19341610155695785,
+          1.0941266960127267,
+          0.0,
+          0.0,
+          9.115911366206005e-09,
+          1.0,
+          1.0,
+          1.0,
+          0.951229424500714,
+          0.7788007830714049,
+          0.4965853037914095
+        ]
+      }
+    },
+    {
+      "name": "wet_boundaries",
+      "liquid": [
+        0.0,
+        20.0,
+        300.0
+      ],
+      "thickness": [
+        0.05,
+        0.15,
+        0.3
+      ],
+      "porosity": [
+        0.45,
+        0.45,
+        0.45
+      ],
+      "saturated_suction": [
+        100.0,
+        100.0,
+        100.0
+      ],
+      "exponent": [
+        4.0,
+        4.0,
+        4.0
+      ],
+      "temperature": [
+        260.0,
+        273.15,
+        298.15
+      ],
+      "potential": [
+        -0.0100001,
+        -0.01,
+        0.0
+      ],
+      "depth": [
+        0.025,
+        0.125,
+        0.35
+      ],
+      "q10": 2.0,
+      "frozen_q10": 4.0,
+      "minimum_potential": -15.0,
+      "maximum_potential": -0.01,
+      "depth_efolding": 0.5,
+      "minimum_oxygen": 0.1,
+      "normalization_temperature": 15.0,
+      "century": false,
+      "normalize": true,
+      "methane": false,
+      "anoxia": false,
+      "oxygen_stress": [
+        0.0,
+        0.4,
+        1.0
+      ],
+      "expected": {
+        "soil_potential": [
+          -15.0,
+          -0.12715141113281253,
+          -4.018612499999999e-05
+        ],
+        "scalars": [
+          0.031245230792250493,
+          0.19341610155695785,
+          1.0941266960127267,
+          0.9999986326201767,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.951229424500714,
+          0.7788007830714049,
+          0.4965853037914095
+        ]
+      }
+    },
+    {
+      "name": "anoxia_floor",
+      "liquid": [
+        0.0,
+        20.0,
+        300.0
+      ],
+      "thickness": [
+        0.05,
+        0.15,
+        0.3
+      ],
+      "porosity": [
+        0.45,
+        0.45,
+        0.45
+      ],
+      "saturated_suction": [
+        100.0,
+        100.0,
+        100.0
+      ],
+      "exponent": [
+        4.0,
+        4.0,
+        4.0
+      ],
+      "temperature": [
+        260.0,
+        273.15,
+        298.15
+      ],
+      "potential": [
+        -15.0,
+        -1.0,
+        -0.001
+      ],
+      "depth": [
+        0.025,
+        0.125,
+        0.35
+      ],
+      "q10": 2.0,
+      "frozen_q10": 4.0,
+      "minimum_potential": -15.0,
+      "maximum_potential": -0.01,
+      "depth_efolding": 0.5,
+      "minimum_oxygen": 0.1,
+      "normalization_temperature": 15.0,
+      "century": false,
+      "normalize": true,
+      "methane": true,
+      "anoxia": true,
+      "oxygen_stress": [
+        0.0,
+        0.05,
+        0.9
+      ],
+      "expected": {
+        "soil_potential": [
+          -15.0,
+          -0.12715141113281253,
+          -4.018612499999999e-05
+        ],
+        "scalars": [
+          0.031245230792250493,
+          0.19341610155695785,
+          1.0941266960127267,
+          0.0,
+          0.37029517199872836,
+          1.0,
+          0.1,
+          0.1,
+          0.9,
+          0.951229424500714,
+          0.7788007830714049,
+          0.4965853037914095
+        ]
+      }
+    },
+    {
+      "name": "oxygen_not_upper_clipped",
+      "liquid": [
+        0.0,
+        20.0,
+        300.0
+      ],
+      "thickness": [
+        0.05,
+        0.15,
+        0.3
+      ],
+      "porosity": [
+        0.45,
+        0.45,
+        0.45
+      ],
+      "saturated_suction": [
+        100.0,
+        100.0,
+        100.0
+      ],
+      "exponent": [
+        4.0,
+        4.0,
+        4.0
+      ],
+      "temperature": [
+        260.0,
+        273.15,
+        298.15
+      ],
+      "potential": [
+        -15.0,
+        -1.0,
+        -0.001
+      ],
+      "depth": [
+        0.025,
+        0.125,
+        0.35
+      ],
+      "q10": 2.0,
+      "frozen_q10": 4.0,
+      "minimum_potential": -15.0,
+      "maximum_potential": -0.01,
+      "depth_efolding": 0.5,
+      "minimum_oxygen": 0.1,
+      "normalization_temperature": 15.0,
+      "century": false,
+      "normalize": true,
+      "methane": true,
+      "anoxia": true,
+      "oxygen_stress": [
+        0.2,
+        1.0,
+        1.1
+      ],
+      "expected": {
+        "soil_potential": [
+          -15.0,
+          -0.12715141113281253,
+          -4.018612499999999e-05
+        ],
+        "scalars": [
+          0.031245230792250493,
+          0.19341610155695785,
+          1.0941266960127267,
+          0.0,
+          0.37029517199872836,
+          1.0,
+          0.2,
+          1.0,
+          1.1,
+          0.951229424500714,
+          0.7788007830714049,
+          0.4965853037914095
+        ]
+      }
+    },
+    {
+      "name": "methane_without_anoxia",
+      "liquid": [
+        0.0,
+        20.0,
+        300.0
+      ],
+      "thickness": [
+        0.05,
+        0.15,
+        0.3
+      ],
+      "porosity": [
+        0.45,
+        0.45,
+        0.45
+      ],
+      "saturated_suction": [
+        100.0,
+        100.0,
+        100.0
+      ],
+      "exponent": [
+        4.0,
+        4.0,
+        4.0
+      ],
+      "temperature": [
+        260.0,
+        273.15,
+        298.15
+      ],
+      "potential": [
+        -15.0,
+        -1.0,
+        -0.001
+      ],
+      "depth": [
+        0.025,
+        0.125,
+        0.35
+      ],
+      "q10": 2.0,
+      "frozen_q10": 4.0,
+      "minimum_potential": -15.0,
+      "maximum_potential": -0.01,
+      "depth_efolding": 0.5,
+      "minimum_oxygen": 0.1,
+      "normalization_temperature": 15.0,
+      "century": false,
+      "normalize": true,
+      "methane": true,
+      "anoxia": false,
+      "oxygen_stress": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "soil_potential": [
+          -15.0,
+          -0.12715141113281253,
+          -4.018612499999999e-05
+        ],
+        "scalars": [
+          0.031245230792250493,
+          0.19341610155695785,
+          1.0941266960127267,
+          0.0,
+          0.37029517199872836,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.951229424500714,
+          0.7788007830714049,
+          0.4965853037914095
+        ]
+      }
+    },
+    {
+      "name": "normalization_other_parameters",
+      "liquid": [
+        0.0,
+        20.0,
+        300.0
+      ],
+      "thickness": [
+        0.05,
+        0.15,
+        0.3
+      ],
+      "porosity": [
+        0.45,
+        0.45,
+        0.45
+      ],
+      "saturated_suction": [
+        100.0,
+        100.0,
+        100.0
+      ],
+      "exponent": [
+        4.0,
+        4.0,
+        4.0
+      ],
+      "temperature": [
+        260.0,
+        273.15,
+        298.15
+      ],
+      "potential": [
+        -15.0,
+        -1.0,
+        -0.001
+      ],
+      "depth": [
+        0.025,
+        0.125,
+        0.35
+      ],
+      "q10": 1.5,
+      "frozen_q10": 1.8,
+      "minimum_potential": -15.0,
+      "maximum_potential": -0.01,
+      "depth_efolding": 0.5,
+      "minimum_oxygen": 0.1,
+      "normalization_temperature": 20.0,
+      "century": false,
+      "normalize": true,
+      "methane": false,
+      "anoxia": false,
+      "oxygen_stress": [
+        0.0,
+        0.4,
+        1.0
+      ],
+      "expected": {
+        "soil_potential": [
+          -15.0,
+          -0.12715141113281253,
+          -4.018612499999999e-05
+        ],
+        "scalars": [
+          0.15514379801348305,
+          0.3360607275237388,
+          0.9260744681493569,
+          0.0,
+          0.37029517199872836,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.951229424500714,
+          0.7788007830714049,
+          0.4965853037914095
+        ]
+      }
+    },
+    {
+      "name": "soil_saturation_floor_and_no_upper_cap",
+      "liquid": [
+        1e-09,
+        0.001,
+        300.0
+      ],
+      "thickness": [
+        0.05,
+        0.15,
+        0.3
+      ],
+      "porosity": [
+        0.45,
+        0.45,
+        0.45
+      ],
+      "saturated_suction": [
+        100.0,
+        100.0,
+        100.0
+      ],
+      "exponent": [
+        4.0,
+        4.0,
+        4.0
+      ],
+      "temperature": [
+        260.0,
+        273.15,
+        298.15
+      ],
+      "potential": [
+        -15.0,
+        -1.0,
+        -0.001
+      ],
+      "depth": [
+        0.025,
+        0.125,
+        0.35
+      ],
+      "q10": 2.0,
+      "frozen_q10": 4.0,
+      "minimum_potential": -15.0,
+      "maximum_potential": -0.01,
+      "depth_efolding": 0.5,
+      "minimum_oxygen": 0.1,
+      "normalization_temperature": 15.0,
+      "century": false,
+      "normalize": true,
+      "methane": false,
+      "anoxia": false,
+      "oxygen_stress": [
+        0.0,
+        0.4,
+        1.0
+      ],
+      "expected": {
+        "soil_potential": [
+          -15.0,
+          -15.0,
+          -4.018612499999999e-05
+        ],
+        "scalars": [
+          0.031245230792250493,
+          0.19341610155695785,
+          1.0941266960127267,
+          0.0,
+          0.37029517199872836,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.951229424500714,
+          0.7788007830714049,
+          0.4965853037914095
+        ]
+      }
+    }
+  ]
+}

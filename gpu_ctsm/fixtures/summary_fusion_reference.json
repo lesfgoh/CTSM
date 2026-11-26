@@ -1,0 +1,97 @@
+{
+  "metadata": {
+    "source": "src/fates/main/FatesRunningSummMod.F90",
+    "sha256": "933c1df20bcb61d0f1ab082a511eb16d615a1e2ab344b04040915f3e36d31349",
+    "compiler": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0"
+  },
+  "recipient": [
+    10.0,
+    20.0,
+    30.0,
+    40.0,
+    50.0,
+    60.0
+  ],
+  "donor": [
+    101.0,
+    102.0,
+    103.0,
+    104.0,
+    105.0,
+    106.0
+  ],
+  "cases": [
+    {
+      "recipient_index": 3,
+      "donor_index": 3,
+      "weight": 0.4,
+      "valid": true,
+      "expected": [
+        64.6,
+        69.19999999999999,
+        73.8,
+        78.4,
+        83.0,
+        87.6,
+        3.0
+      ]
+    },
+    {
+      "recipient_index": 0,
+      "donor_index": 0,
+      "weight": 0.4,
+      "valid": true,
+      "expected": [
+        10.0,
+        20.0,
+        30.0,
+        40.0,
+        50.0,
+        60.0,
+        0.0
+      ]
+    },
+    {
+      "recipient_index": 0,
+      "donor_index": 3,
+      "weight": 0.4,
+      "valid": false
+    },
+    {
+      "recipient_index": 3,
+      "donor_index": 0,
+      "weight": 0.4,
+      "valid": false
+    },
+    {
+      "recipient_index": 23,
+      "donor_index": 23,
+      "weight": 0.0,
+      "valid": true,
+      "expected": [
+        101.0,
+        102.0,
+        103.0,
+        104.0,
+        105.0,
+        106.0,
+        23.0
+      ]
+    },
+    {
+      "recipient_index": 23,
+      "donor_index": 23,
+      "weight": 1.0,
+      "valid": true,
+      "expected": [
+        10.0,
+        20.0,
+        30.0,
+        40.0,
+        50.0,
+        60.0,
+        23.0
+      ]
+    }
+  ]
+}

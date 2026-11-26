@@ -1,0 +1,101 @@
+{
+  "scope": "Original selected InitCold soil/crop assignments, preserving override order; inactive landunit/file operations excluded",
+  "ctsm_revision": "f302090baae41eb99907df4e223fae2e0cc4ed3a",
+  "compiler": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0",
+  "source_sha256": {
+    "src/biogeochem/ch4Mod.F90": "453c96040134602d4884d2f706c2339aecd2aed95d5370c73e47fcc130dd0515"
+  },
+  "physical_layers": 3,
+  "values": {
+    "annavg_somhr": [
+      1e+36
+    ],
+    "annavg_finrw": [
+      1e+36
+    ],
+    "annsum_counter": [
+      0.0
+    ],
+    "tempavg_somhr": [
+      0.0
+    ],
+    "tempavg_finrw": [
+      0.0
+    ],
+    "layer_sat_lag": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "conc_ch4_sat": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "conc_ch4_unsat": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "conc_o2_sat": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "conc_o2_unsat": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "conc_ch4_surface_layer_sat": [
+      0.0
+    ],
+    "conc_ch4_surface_layer_unsat": [
+      0.0
+    ],
+    "conc_o2_surface_layer_sat": [
+      0.0
+    ],
+    "conc_o2_surface_layer_unsat": [
+      0.0
+    ],
+    "surface_layer_thickness_sat": [
+      0.01
+    ],
+    "surface_layer_thickness_unsat": [
+      0.05
+    ],
+    "o2stress_sat": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "o2stress_unsat": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "o2_decomp_depth_sat": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "o2_decomp_depth_unsat": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "qflx_surf_lag": [
+      0.0
+    ],
+    "finundated": [
+      0.0
+    ],
+    "finundated_pre_snow": [
+      0.0
+    ],
+    "finundated_lag": [
+      0.0
+    ]
+  }
+}

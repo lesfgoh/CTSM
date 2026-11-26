@@ -1,0 +1,332 @@
+{
+  "metadata": {
+    "ctsm_revision": "f302090baae41eb99907df4e223fae2e0cc4ed3a",
+    "fates_revision": "c62abca2214059b2ed1710f596fb666365c63f61",
+    "compiler": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0",
+    "configuration": "C3/C4, FvCB1980/Johnson-Berry2021, Ball-Berry/Medlyn",
+    "units": "FATES leaf routine units; pressures Pa, fluxes umol m-2 s-1"
+  },
+  "cases": [
+    {
+      "function": "saturation_specific_humidity",
+      "inputs": {
+        "temp_k": 298.15,
+        "pressure_pa": 101325.0
+      },
+      "expected": [
+        0.019687519044305695,
+        3169.216926264847
+      ]
+    },
+    {
+      "function": "rubisco_c3",
+      "inputs": {
+        "vcmax": 80.0,
+        "ci_pa": 30.0,
+        "oxygen_pa": 21000.0,
+        "compensation_pa": 4.0,
+        "kc_pa": 40.0,
+        "ko_pa": 30000.0
+      },
+      "expected": 21.224489795918366
+    },
+    {
+      "function": "rubp_c3",
+      "inputs": {
+        "absorbed_par": 900.0,
+        "jmax": 150.0,
+        "nonphotosynthetic_fraction": 0.1,
+        "ci_pa": 30.0,
+        "compensation_pa": 4.0
+      },
+      "expected": 22.434462620069752
+    },
+    {
+      "function": "rubp_c4",
+      "inputs": {
+        "absorbed_par": 900.0
+      },
+      "expected": 45.0
+    },
+    {
+      "function": "pep_c4",
+      "inputs": {
+        "ci_pa": 30.0,
+        "kp": 20000.0,
+        "pressure_pa": 101325.0
+      },
+      "expected": 5.921539600296077
+    },
+    {
+      "function": "stomatal_conductance_ball_berry",
+      "inputs": {
+        "assimilation_for_stomata": 10.0,
+        "net_assimilation": 10.0,
+        "saturation_pa": 3169.216926264847,
+        "vapor_pa": 1000.0,
+        "intercept": 100.0,
+        "slope": 9.0,
+        "leaf_co2_pa": 35.0,
+        "pressure_pa": 101325.0,
+        "boundary_conductance": 1000000.0
+      },
+      "expected": 98269.80803289499
+    },
+    {
+      "function": "stomatal_conductance_medlyn",
+      "inputs": {
+        "net_assimilation": 10.0,
+        "saturation_pa": 3169.216926264847,
+        "vapor_pa": 1000.0,
+        "intercept": 100.0,
+        "slope": 4.0,
+        "stress_factor": 1.0,
+        "leaf_co2_pa": 35.0,
+        "pressure_pa": 101325.0,
+        "boundary_conductance": 1000000.0
+      },
+      "expected": 183261.36311550208
+    },
+    {
+      "function": "solve_c3_ball_berry",
+      "inputs": {
+        "par": 900.0,
+        "vcmax": 90.0,
+        "jmax": 150.0,
+        "lmr": 1.0,
+        "fnps": 0.1,
+        "gs0": 100.0,
+        "gs1": 9.0,
+        "gb": 1000000.0,
+        "pressure": 101325.0,
+        "co2": 40.0,
+        "oxygen": 21000.0,
+        "vapor": 1000.0,
+        "leaf_temperature": 298.15,
+        "co2_cpoint": 4.0,
+        "kc": 40.0,
+        "ko": 30000.0
+      },
+      "expected": {
+        "gross": 17.553551437995804,
+        "net": 16.553551437995804,
+        "stomatal_conductance": 165592.5246816882,
+        "ci": 21.445377438631297,
+        "c13_discrimination": 16.516638252826684
+      },
+      "rtol": 1e-07,
+      "atol": 1e-07
+    },
+    {
+      "function": "solve_leaf",
+      "inputs": {
+        "par": 900.0,
+        "vcmax": 90.0,
+        "jmax": 150.0,
+        "lmr": 1.0,
+        "fnps": 0.1,
+        "gs0": 100.0,
+        "gs1": 4.0,
+        "gb": 1000000.0,
+        "pressure": 101325.0,
+        "co2": 40.0,
+        "oxygen": 21000.0,
+        "vapor": 1000.0,
+        "leaf_temperature": 298.15,
+        "co2_cpoint": 4.0,
+        "kc": 40.0,
+        "ko": 30000.0
+      },
+      "options": {
+        "pathway": "c3",
+        "stomatal": "medlyn"
+      },
+      "expected": {
+        "gross": 21.921925735905745,
+        "net": 20.921925735905745,
+        "stomatal_conductance": 384373.65529673453,
+        "ci": 28.20773136882532,
+        "c13_discrimination": 20.337368223386306
+      },
+      "rtol": 1e-07,
+      "atol": 1e-07
+    },
+    {
+      "function": "solve_leaf",
+      "inputs": {
+        "par": 900.0,
+        "vcmax": 90.0,
+        "jmax": 150.0,
+        "lmr": 1.0,
+        "fnps": 0.1,
+        "gs0": 100.0,
+        "gs1": 9.0,
+        "gb": 1000000.0,
+        "pressure": 101325.0,
+        "co2": 40.0,
+        "oxygen": 21000.0,
+        "vapor": 1000.0,
+        "leaf_temperature": 298.15,
+        "co2_cpoint": 4.0,
+        "kc": 40.0,
+        "ko": 30000.0
+      },
+      "options": {
+        "pathway": "c3",
+        "assimilation": "gross"
+      },
+      "expected": {
+        "gross": 18.016892895992687,
+        "net": 17.016892895992687,
+        "stomatal_conductance": 177243.03816130612,
+        "ci": 22.02112063592164,
+        "c13_discrimination": 16.841933159295728
+      },
+      "rtol": 1e-07,
+      "atol": 1e-07
+    },
+    {
+      "function": "solve_leaf",
+      "inputs": {
+        "par": 900.0,
+        "vcmax": 90.0,
+        "jmax": 150.0,
+        "lmr": 1.0,
+        "fnps": 0.1,
+        "gs0": 100.0,
+        "gs1": 9.0,
+        "gb": 1000000.0,
+        "pressure": 101325.0,
+        "co2": 40.0,
+        "oxygen": 21000.0,
+        "vapor": 1000.0,
+        "leaf_temperature": 298.15,
+        "co2_cpoint": 4.0,
+        "kc": 40.0,
+        "ko": 30000.0,
+        "kp": 20000.0
+      },
+      "options": {
+        "pathway": "c4"
+      },
+      "expected": {
+        "gross": 3.5984481089869966,
+        "net": 2.5984481089869966,
+        "stomatal_conductance": 19759.050152274045,
+        "ci": 18.31152578417272,
+        "c13_discrimination": 14.746012068057587
+      },
+      "rtol": 1e-07,
+      "atol": 1e-07
+    },
+    {
+      "function": "solve_leaf",
+      "inputs": {
+        "par": 900.0,
+        "vcmax": 90.0,
+        "jmax": 150.0,
+        "lmr": 1.0,
+        "fnps": 0.1,
+        "gs0": 100.0,
+        "gs1": 9.0,
+        "gb": 1000000.0,
+        "pressure": 101325.0,
+        "co2": 40.0,
+        "oxygen": 21000.0,
+        "vapor": 1000.0,
+        "leaf_temperature": 298.15,
+        "co2_cpoint": 4.0,
+        "kc": 40.0,
+        "ko": 30000.0
+      },
+      "options": {
+        "pathway": "c3",
+        "electron_transport": "jb"
+      },
+      "expected": {
+        "gross": 17.107814848551303,
+        "net": 16.107814848551303,
+        "stomatal_conductance": 159705.29024511066,
+        "ci": 21.363664368386925,
+        "c13_discrimination": 16.470470368138614
+      },
+      "rtol": 1e-07,
+      "atol": 1e-07
+    },
+    {
+      "function": "canopy_gas_parameters",
+      "inputs": {
+        "pressure_pa": 101325.0,
+        "oxygen_pa": 21000.0,
+        "leaf_temperature_k": 298.15
+      },
+      "expected": {
+        "kc": 41.026492499999996,
+        "ko": 28208.879999999997,
+        "co2_compensation": 4.295454545454546
+      }
+    },
+    {
+      "function": "leaf_biophysical_rates",
+      "inputs": {
+        "vcmax25top": 50.0,
+        "jmax25top": 83.5,
+        "kp25": 1000000.0,
+        "nitrogen_scaler": 0.8,
+        "leaf_temperature_k": 298.15,
+        "daylength_factor": 0.9,
+        "btran": 0.6,
+        "params": {
+          "vcmaxha": 65330.0,
+          "jmaxha": 43540.0,
+          "vcmaxhd": 149250.0,
+          "jmaxhd": 152040.0,
+          "vcmaxse": 485.0,
+          "jmaxse": 495.0,
+          "stomatal_intercept": 10000.0,
+          "ball_berry_slope": 8.0,
+          "medlyn_slope": 4.1
+        }
+      },
+      "expected": {
+        "vcmax": 24.0,
+        "jmax": 66.8,
+        "kp": -9999.0,
+        "gs0": 6000.0,
+        "gs1": 8.0,
+        "gs2": 1.0
+      }
+    },
+    {
+      "function": "velocity_to_molar_conductance",
+      "inputs": {
+        "pressure_pa": 101325.0,
+        "temperature_k": 298.15
+      },
+      "expected": 40874058.37767172
+    },
+    {
+      "function": "leaf_humidity_stomatal_resistance",
+      "inputs": {
+        "leaf_water_potential_mpa": -1.0,
+        "humidity_scaler": 1.0,
+        "leaf_temperature_k": 298.15,
+        "canopy_vapor_pa": 1000.0,
+        "canopy_pressure_pa": 101325.0,
+        "boundary_resistance_s_m": 50.0,
+        "stomatal_conductance_m_s": 0.005,
+        "leaf_saturation_pa": 3169.216926264847
+      },
+      "expected": 202.66067181170615
+    },
+    {
+      "function": "low_storage_respiration_factor",
+      "inputs": {
+        "storage_fraction": 0.4,
+        "curvature": 0.5,
+        "intercept": 0.8
+      },
+      "expected": 0.5874267467916816
+    }
+  ]
+}

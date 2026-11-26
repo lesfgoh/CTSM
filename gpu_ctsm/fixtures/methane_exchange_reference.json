@@ -1,0 +1,2311 @@
+{
+  "scope": "Native complete SiteOxAere and non-lake ch4_ebul calculation body with original Henry/diffusion/shared constants; explicit diagnostic inputs",
+  "ctsm_revision": "f302090baae41eb99907df4e223fae2e0cc4ed3a",
+  "source_sha256": {
+    "src/biogeochem/ch4Mod.F90": "453c96040134602d4884d2f706c2339aecd2aed95d5370c73e47fcc130dd0515",
+    "src/main/clm_varcon.F90": "80c988f8e0d8d7d1eadf168d23f09c18b8d74ab498ceac571a26e087991dc43f",
+    "tools/mksurfdata_esmf/src/shr_kind_mod.F90": "66f7f317c05b5cdda168829b840b5427466e2cdd14c62088740fcf48e4e7cb28",
+    "tools/mksurfdata_esmf/src/shr_const_mod.F90": "fce54a60235a4244d00236ef9f8d9be95fe445f0666122225e0032c965af5d97"
+  },
+  "compiler": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0",
+  "aerenchyma": [
+    {
+      "name": "sequential_unsaturated_porosity",
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "water_volume": [
+        0.1,
+        0.3,
+        0.5
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "methane": [
+        0.01,
+        0.1,
+        1.0
+      ],
+      "oxygen": [
+        0.01,
+        0.02,
+        0.03
+      ],
+      "effective_roots": [
+        0.2,
+        0.3,
+        0.5
+      ],
+      "root_fraction": [
+        0.5,
+        0.3,
+        0.2
+      ],
+      "nodes": [
+        0.04,
+        0.18,
+        0.4
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "transpiration": 0.001,
+      "annual_npp": 600.0,
+      "ground_conductance": 0.01,
+      "atmospheric_methane": 8e-05,
+      "atmospheric_oxygen": 8.6,
+      "tiller_porosity": 0.3,
+      "aboveground_npp": 1e-05,
+      "belowground_npp": 2e-05,
+      "unsaturated_ratio": 0.2,
+      "minimum_porosity": 0.001,
+      "area_scale": 1.0,
+      "path_resistance": 1.0,
+      "jwt": 0,
+      "saturated": false,
+      "vegetated": true,
+      "transpiration_loss": true,
+      "prognostic_oxidation": true,
+      "expected": {
+        "transpiration": [
+          2.5638088294259847e-09,
+          2.740155239923346e-08,
+          3.3333333333333337e-06
+        ],
+        "diffusion": [
+          1.320620497698881e-05,
+          1.8641420483711492e-06,
+          8.665417235502353e-07
+        ],
+        "oxygen_import": [
+          0.00020431546715313415,
+          2.526597511732994e-06,
+          9.00930527106776e-08
+        ],
+        "final_tiller_porosity": [
+          0.0024000000000000002
+        ]
+      }
+    },
+    {
+      "name": "saturated_no_porosity_decay",
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "water_volume": [
+        0.1,
+        0.3,
+        0.5
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "methane": [
+        0.01,
+        0.1,
+        1.0
+      ],
+      "oxygen": [
+        0.01,
+        0.02,
+        0.03
+      ],
+      "effective_roots": [
+        0.2,
+        0.3,
+        0.5
+      ],
+      "root_fraction": [
+        0.5,
+        0.3,
+        0.2
+      ],
+      "nodes": [
+        0.04,
+        0.18,
+        0.4
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "transpiration": 0.001,
+      "annual_npp": 600.0,
+      "ground_conductance": 0.01,
+      "atmospheric_methane": 8e-05,
+      "atmospheric_oxygen": 8.6,
+      "tiller_porosity": 0.3,
+      "aboveground_npp": 1e-05,
+      "belowground_npp": 2e-05,
+      "unsaturated_ratio": 0.2,
+      "minimum_porosity": 0.001,
+      "area_scale": 1.0,
+      "path_resistance": 1.0,
+      "jwt": 0,
+      "saturated": true,
+      "vegetated": true,
+      "transpiration_loss": true,
+      "prognostic_oxidation": true,
+      "expected": {
+        "transpiration": [
+          2.5638088294259847e-09,
+          2.740155239923346e-08,
+          3.3333333333333337e-06
+        ],
+        "diffusion": [
+          6.595973197391888e-05,
+          4.659487244845252e-05,
+          0.00010828706252229827
+        ],
+        "oxygen_import": [
+          0.001020542463888919,
+          6.315379495284744e-05,
+          1.1258311675120393e-05
+        ],
+        "final_tiller_porosity": [
+          0.3
+        ]
+      }
+    },
+    {
+      "name": "warm_layers_only_mutate",
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "water_volume": [
+        0.1,
+        0.3,
+        0.5
+      ],
+      "temperature": [
+        270.0,
+        290.0,
+        300.0
+      ],
+      "methane": [
+        0.01,
+        0.1,
+        1.0
+      ],
+      "oxygen": [
+        0.01,
+        0.02,
+        0.03
+      ],
+      "effective_roots": [
+        0.2,
+        0.3,
+        0.5
+      ],
+      "root_fraction": [
+        0.5,
+        0.3,
+        0.2
+      ],
+      "nodes": [
+        0.04,
+        0.18,
+        0.4
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "transpiration": 0.001,
+      "annual_npp": 600.0,
+      "ground_conductance": 0.01,
+      "atmospheric_methane": 8e-05,
+      "atmospheric_oxygen": 8.6,
+      "tiller_porosity": 0.3,
+      "aboveground_npp": 1e-05,
+      "belowground_npp": 2e-05,
+      "unsaturated_ratio": 0.2,
+      "minimum_porosity": 0.001,
+      "area_scale": 1.0,
+      "path_resistance": 1.0,
+      "jwt": 0,
+      "saturated": false,
+      "vegetated": true,
+      "transpiration_loss": true,
+      "prognostic_oxidation": true,
+      "expected": {
+        "transpiration": [
+          3.04747627765408e-09,
+          2.740155239923346e-08,
+          3.3333333333333337e-06
+        ],
+        "diffusion": [
+          0.0,
+          9.320338126122842e-06,
+          4.3318995897670934e-06
+        ],
+        "oxygen_import": [
+          0.0,
+          1.263249648107075e-05,
+          4.5037570404030423e-07
+        ],
+        "final_tiller_porosity": [
+          0.012
+        ]
+      }
+    },
+    {
+      "name": "below_water_table_only",
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "water_volume": [
+        0.1,
+        0.3,
+        0.5
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "methane": [
+        0.01,
+        0.1,
+        1.0
+      ],
+      "oxygen": [
+        0.01,
+        0.02,
+        0.03
+      ],
+      "effective_roots": [
+        0.2,
+        0.3,
+        0.5
+      ],
+      "root_fraction": [
+        0.5,
+        0.3,
+        0.2
+      ],
+      "nodes": [
+        0.04,
+        0.18,
+        0.4
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "transpiration": 0.001,
+      "annual_npp": 600.0,
+      "ground_conductance": 0.01,
+      "atmospheric_methane": 8e-05,
+      "atmospheric_oxygen": 8.6,
+      "tiller_porosity": 0.3,
+      "aboveground_npp": 1e-05,
+      "belowground_npp": 2e-05,
+      "unsaturated_ratio": 0.2,
+      "minimum_porosity": 0.001,
+      "area_scale": 1.0,
+      "path_resistance": 1.0,
+      "jwt": 2,
+      "saturated": false,
+      "vegetated": true,
+      "transpiration_loss": true,
+      "prognostic_oxidation": true,
+      "expected": {
+        "transpiration": [
+          2.5638088294259847e-09,
+          2.740155239923346e-08,
+          3.3333333333333337e-06
+        ],
+        "diffusion": [
+          0.0,
+          0.0,
+          2.165850913714437e-05
+        ],
+        "oxygen_import": [
+          0.0,
+          0.0,
+          2.251771425499558e-06
+        ],
+        "final_tiller_porosity": [
+          0.06
+        ]
+      }
+    },
+    {
+      "name": "all_above_water_table",
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "water_volume": [
+        0.1,
+        0.3,
+        0.5
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "methane": [
+        0.01,
+        0.1,
+        1.0
+      ],
+      "oxygen": [
+        0.01,
+        0.02,
+        0.03
+      ],
+      "effective_roots": [
+        0.2,
+        0.3,
+        0.5
+      ],
+      "root_fraction": [
+        0.5,
+        0.3,
+        0.2
+      ],
+      "nodes": [
+        0.04,
+        0.18,
+        0.4
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "transpiration": 0.001,
+      "annual_npp": 600.0,
+      "ground_conductance": 0.01,
+      "atmospheric_methane": 8e-05,
+      "atmospheric_oxygen": 8.6,
+      "tiller_porosity": 0.3,
+      "aboveground_npp": 1e-05,
+      "belowground_npp": 2e-05,
+      "unsaturated_ratio": 0.2,
+      "minimum_porosity": 0.001,
+      "area_scale": 1.0,
+      "path_resistance": 1.0,
+      "jwt": 3,
+      "saturated": false,
+      "vegetated": true,
+      "transpiration_loss": true,
+      "prognostic_oxidation": true,
+      "expected": {
+        "transpiration": [
+          2.5638088294259847e-09,
+          2.740155239923346e-08,
+          3.3333333333333337e-06
+        ],
+        "diffusion": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "oxygen_import": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "final_tiller_porosity": [
+          0.3
+        ]
+      }
+    },
+    {
+      "name": "bare_patch",
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "water_volume": [
+        0.1,
+        0.3,
+        0.5
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "methane": [
+        0.01,
+        0.1,
+        1.0
+      ],
+      "oxygen": [
+        0.01,
+        0.02,
+        0.03
+      ],
+      "effective_roots": [
+        0.2,
+        0.3,
+        0.5
+      ],
+      "root_fraction": [
+        0.5,
+        0.3,
+        0.2
+      ],
+      "nodes": [
+        0.04,
+        0.18,
+        0.4
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "transpiration": 0.001,
+      "annual_npp": 600.0,
+      "ground_conductance": 0.01,
+      "atmospheric_methane": 8e-05,
+      "atmospheric_oxygen": 8.6,
+      "tiller_porosity": 0.3,
+      "aboveground_npp": 1e-05,
+      "belowground_npp": 2e-05,
+      "unsaturated_ratio": 0.2,
+      "minimum_porosity": 0.001,
+      "area_scale": 1.0,
+      "path_resistance": 1.0,
+      "jwt": 0,
+      "saturated": false,
+      "vegetated": false,
+      "transpiration_loss": true,
+      "prognostic_oxidation": true,
+      "expected": {
+        "transpiration": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "diffusion": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "oxygen_import": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "final_tiller_porosity": [
+          0.3
+        ]
+      }
+    },
+    {
+      "name": "negative_transpiration",
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "water_volume": [
+        0.1,
+        0.3,
+        0.5
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "methane": [
+        0.01,
+        0.1,
+        1.0
+      ],
+      "oxygen": [
+        0.01,
+        0.02,
+        0.03
+      ],
+      "effective_roots": [
+        0.2,
+        0.3,
+        0.5
+      ],
+      "root_fraction": [
+        0.5,
+        0.3,
+        0.2
+      ],
+      "nodes": [
+        0.04,
+        0.18,
+        0.4
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "transpiration": -0.001,
+      "annual_npp": 600.0,
+      "ground_conductance": 0.01,
+      "atmospheric_methane": 8e-05,
+      "atmospheric_oxygen": 8.6,
+      "tiller_porosity": 0.3,
+      "aboveground_npp": 1e-05,
+      "belowground_npp": 2e-05,
+      "unsaturated_ratio": 0.2,
+      "minimum_porosity": 0.001,
+      "area_scale": 1.0,
+      "path_resistance": 1.0,
+      "jwt": 0,
+      "saturated": false,
+      "vegetated": true,
+      "transpiration_loss": true,
+      "prognostic_oxidation": true,
+      "expected": {
+        "transpiration": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "diffusion": [
+          1.320620497698881e-05,
+          1.8641420483711492e-06,
+          8.665417235502353e-07
+        ],
+        "oxygen_import": [
+          0.00020431546715313415,
+          2.526597511732994e-06,
+          9.00930527106776e-08
+        ],
+        "final_tiller_porosity": [
+          0.0024000000000000002
+        ]
+      }
+    },
+    {
+      "name": "transpiration_off",
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "water_volume": [
+        0.1,
+        0.3,
+        0.5
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "methane": [
+        0.01,
+        0.1,
+        1.0
+      ],
+      "oxygen": [
+        0.01,
+        0.02,
+        0.03
+      ],
+      "effective_roots": [
+        0.2,
+        0.3,
+        0.5
+      ],
+      "root_fraction": [
+        0.5,
+        0.3,
+        0.2
+      ],
+      "nodes": [
+        0.04,
+        0.18,
+        0.4
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "transpiration": 0.001,
+      "annual_npp": 600.0,
+      "ground_conductance": 0.01,
+      "atmospheric_methane": 8e-05,
+      "atmospheric_oxygen": 8.6,
+      "tiller_porosity": 0.3,
+      "aboveground_npp": 1e-05,
+      "belowground_npp": 2e-05,
+      "unsaturated_ratio": 0.2,
+      "minimum_porosity": 0.001,
+      "area_scale": 1.0,
+      "path_resistance": 1.0,
+      "jwt": 0,
+      "saturated": false,
+      "vegetated": true,
+      "transpiration_loss": false,
+      "prognostic_oxidation": true,
+      "expected": {
+        "transpiration": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "diffusion": [
+          1.320620497698881e-05,
+          1.8641420483711492e-06,
+          8.665417235502353e-07
+        ],
+        "oxygen_import": [
+          0.00020431546715313415,
+          2.526597511732994e-06,
+          9.00930527106776e-08
+        ],
+        "final_tiller_porosity": [
+          0.0024000000000000002
+        ]
+      }
+    },
+    {
+      "name": "fixed_aere_oxidation",
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "water_volume": [
+        0.1,
+        0.3,
+        0.5
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "methane": [
+        0.01,
+        0.1,
+        1.0
+      ],
+      "oxygen": [
+        0.01,
+        0.02,
+        0.03
+      ],
+      "effective_roots": [
+        0.2,
+        0.3,
+        0.5
+      ],
+      "root_fraction": [
+        0.5,
+        0.3,
+        0.2
+      ],
+      "nodes": [
+        0.04,
+        0.18,
+        0.4
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "transpiration": 0.001,
+      "annual_npp": 600.0,
+      "ground_conductance": 0.01,
+      "atmospheric_methane": 8e-05,
+      "atmospheric_oxygen": 8.6,
+      "tiller_porosity": 0.3,
+      "aboveground_npp": 1e-05,
+      "belowground_npp": 2e-05,
+      "unsaturated_ratio": 0.2,
+      "minimum_porosity": 0.001,
+      "area_scale": 1.0,
+      "path_resistance": 1.0,
+      "jwt": 0,
+      "saturated": false,
+      "vegetated": true,
+      "transpiration_loss": true,
+      "prognostic_oxidation": false,
+      "expected": {
+        "transpiration": [
+          2.5638088294259847e-09,
+          2.740155239923346e-08,
+          3.3333333333333337e-06
+        ],
+        "diffusion": [
+          1.320620497698881e-05,
+          1.8641420483711492e-06,
+          8.665417235502353e-07
+        ],
+        "oxygen_import": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "final_tiller_porosity": [
+          0.0024000000000000002
+        ]
+      }
+    },
+    {
+      "name": "missing_annual_npp_ratio",
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "water_volume": [
+        0.1,
+        0.3,
+        0.5
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "methane": [
+        0.01,
+        0.1,
+        1.0
+      ],
+      "oxygen": [
+        0.01,
+        0.02,
+        0.03
+      ],
+      "effective_roots": [
+        0.2,
+        0.3,
+        0.5
+      ],
+      "root_fraction": [
+        0.5,
+        0.3,
+        0.2
+      ],
+      "nodes": [
+        0.04,
+        0.18,
+        0.4
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "transpiration": 0.001,
+      "annual_npp": 600.0,
+      "ground_conductance": 0.01,
+      "atmospheric_methane": 8e-05,
+      "atmospheric_oxygen": 8.6,
+      "tiller_porosity": 0.3,
+      "aboveground_npp": null,
+      "belowground_npp": null,
+      "unsaturated_ratio": 0.2,
+      "minimum_porosity": 0.001,
+      "area_scale": 1.0,
+      "path_resistance": 1.0,
+      "jwt": 0,
+      "saturated": false,
+      "vegetated": true,
+      "transpiration_loss": true,
+      "prognostic_oxidation": true,
+      "expected": {
+        "transpiration": [
+          2.5638088294259847e-09,
+          2.740155239923346e-08,
+          3.3333333333333337e-06
+        ],
+        "diffusion": [
+          9.905323909815786e-06,
+          1.39811552238179e-06,
+          6.49956458948783e-07
+        ],
+        "oxygen_import": [
+          0.0001532463298675514,
+          1.894960680157884e-06,
+          6.757534818732295e-08
+        ],
+        "final_tiller_porosity": [
+          0.0024000000000000002
+        ]
+      }
+    },
+    {
+      "name": "nonpositive_npp_ratio_fallback",
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "water_volume": [
+        0.1,
+        0.3,
+        0.5
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "methane": [
+        0.01,
+        0.1,
+        1.0
+      ],
+      "oxygen": [
+        0.01,
+        0.02,
+        0.03
+      ],
+      "effective_roots": [
+        0.2,
+        0.3,
+        0.5
+      ],
+      "root_fraction": [
+        0.5,
+        0.3,
+        0.2
+      ],
+      "nodes": [
+        0.04,
+        0.18,
+        0.4
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "transpiration": 0.001,
+      "annual_npp": 600.0,
+      "ground_conductance": 0.01,
+      "atmospheric_methane": 8e-05,
+      "atmospheric_oxygen": 8.6,
+      "tiller_porosity": 0.3,
+      "aboveground_npp": -1.0,
+      "belowground_npp": 2e-05,
+      "unsaturated_ratio": 0.2,
+      "minimum_porosity": 0.001,
+      "area_scale": 1.0,
+      "path_resistance": 1.0,
+      "jwt": 0,
+      "saturated": false,
+      "vegetated": true,
+      "transpiration_loss": true,
+      "prognostic_oxidation": true,
+      "expected": {
+        "transpiration": [
+          2.5638088294259847e-09,
+          2.740155239923346e-08,
+          3.3333333333333337e-06
+        ],
+        "diffusion": [
+          9.905323909815786e-06,
+          1.39811552238179e-06,
+          6.49956458948783e-07
+        ],
+        "oxygen_import": [
+          0.0001532463298675514,
+          1.894960680157884e-06,
+          6.757534818732295e-08
+        ],
+        "final_tiller_porosity": [
+          0.0024000000000000002
+        ]
+      }
+    },
+    {
+      "name": "negative_annual_npp",
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "water_volume": [
+        0.1,
+        0.3,
+        0.5
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "methane": [
+        0.01,
+        0.1,
+        1.0
+      ],
+      "oxygen": [
+        0.01,
+        0.02,
+        0.03
+      ],
+      "effective_roots": [
+        0.2,
+        0.3,
+        0.5
+      ],
+      "root_fraction": [
+        0.5,
+        0.3,
+        0.2
+      ],
+      "nodes": [
+        0.04,
+        0.18,
+        0.4
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "transpiration": 0.001,
+      "annual_npp": -10.0,
+      "ground_conductance": 0.01,
+      "atmospheric_methane": 8e-05,
+      "atmospheric_oxygen": 8.6,
+      "tiller_porosity": 0.3,
+      "aboveground_npp": 1e-05,
+      "belowground_npp": 2e-05,
+      "unsaturated_ratio": 0.2,
+      "minimum_porosity": 0.001,
+      "area_scale": 1.0,
+      "path_resistance": 1.0,
+      "jwt": 0,
+      "saturated": false,
+      "vegetated": true,
+      "transpiration_loss": true,
+      "prognostic_oxidation": true,
+      "expected": {
+        "transpiration": [
+          2.5638088294259847e-09,
+          2.740155239923346e-08,
+          3.3333333333333337e-06
+        ],
+        "diffusion": [
+          4.888656280945306e-12,
+          2.587031203126769e-11,
+          2.003842288309988e-10
+        ],
+        "oxygen_import": [
+          8.061964440116153e-11,
+          3.737606444135788e-11,
+          2.2207218201301375e-11
+        ],
+        "final_tiller_porosity": [
+          0.0024000000000000002
+        ]
+      }
+    },
+    {
+      "name": "no_ground_conductance",
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "water_volume": [
+        0.1,
+        0.3,
+        0.5
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "methane": [
+        0.01,
+        0.1,
+        1.0
+      ],
+      "oxygen": [
+        0.01,
+        0.02,
+        0.03
+      ],
+      "effective_roots": [
+        0.2,
+        0.3,
+        0.5
+      ],
+      "root_fraction": [
+        0.5,
+        0.3,
+        0.2
+      ],
+      "nodes": [
+        0.04,
+        0.18,
+        0.4
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "transpiration": 0.001,
+      "annual_npp": 600.0,
+      "ground_conductance": 0.0,
+      "atmospheric_methane": 8e-05,
+      "atmospheric_oxygen": 8.6,
+      "tiller_porosity": 0.3,
+      "aboveground_npp": 1e-05,
+      "belowground_npp": 2e-05,
+      "unsaturated_ratio": 0.2,
+      "minimum_porosity": 0.001,
+      "area_scale": 1.0,
+      "path_resistance": 1.0,
+      "jwt": 0,
+      "saturated": false,
+      "vegetated": true,
+      "transpiration_loss": true,
+      "prognostic_oxidation": true,
+      "expected": {
+        "transpiration": [
+          2.5638088294259847e-09,
+          2.740155239923346e-08,
+          3.3333333333333337e-06
+        ],
+        "diffusion": [
+          4.888654472247098e-12,
+          2.58699530167214e-11,
+          2.003379015508499e-10
+        ],
+        "oxygen_import": [
+          8.061961260606436e-11,
+          3.7375511551301116e-11,
+          2.2201745652694346e-11
+        ],
+        "final_tiller_porosity": [
+          0.0024000000000000002
+        ]
+      }
+    },
+    {
+      "name": "no_roots_epsilon_conductance",
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "water_volume": [
+        0.1,
+        0.3,
+        0.5
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "methane": [
+        0.01,
+        0.1,
+        1.0
+      ],
+      "oxygen": [
+        0.01,
+        0.02,
+        0.03
+      ],
+      "effective_roots": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "root_fraction": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "nodes": [
+        0.04,
+        0.18,
+        0.4
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "transpiration": 0.001,
+      "annual_npp": 600.0,
+      "ground_conductance": 0.01,
+      "atmospheric_methane": 8e-05,
+      "atmospheric_oxygen": 8.6,
+      "tiller_porosity": 0.3,
+      "aboveground_npp": 1e-05,
+      "belowground_npp": 2e-05,
+      "unsaturated_ratio": 0.2,
+      "minimum_porosity": 0.001,
+      "area_scale": 1.0,
+      "path_resistance": 1.0,
+      "jwt": 0,
+      "saturated": false,
+      "vegetated": true,
+      "transpiration_loss": true,
+      "prognostic_oxidation": true,
+      "expected": {
+        "transpiration": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "diffusion": [
+          4.888656280945306e-12,
+          2.587031203126769e-11,
+          2.003842288309988e-10
+        ],
+        "oxygen_import": [
+          8.061964440116153e-11,
+          3.737606444135788e-11,
+          2.2207218201301375e-11
+        ],
+        "final_tiller_porosity": [
+          0.0024000000000000002
+        ]
+      }
+    },
+    {
+      "name": "no_backwards_diffusion",
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "water_volume": [
+        0.1,
+        0.3,
+        0.5
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "methane": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oxygen": [
+        10.0,
+        10.0,
+        10.0
+      ],
+      "effective_roots": [
+        0.2,
+        0.3,
+        0.5
+      ],
+      "root_fraction": [
+        0.5,
+        0.3,
+        0.2
+      ],
+      "nodes": [
+        0.04,
+        0.18,
+        0.4
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "transpiration": 0.001,
+      "annual_npp": 600.0,
+      "ground_conductance": 0.01,
+      "atmospheric_methane": 8e-05,
+      "atmospheric_oxygen": 8.6,
+      "tiller_porosity": 0.3,
+      "aboveground_npp": 1e-05,
+      "belowground_npp": 2e-05,
+      "unsaturated_ratio": 0.2,
+      "minimum_porosity": 0.001,
+      "area_scale": 1.0,
+      "path_resistance": 1.0,
+      "jwt": 0,
+      "saturated": false,
+      "vegetated": true,
+      "transpiration_loss": true,
+      "prognostic_oxidation": true,
+      "expected": {
+        "transpiration": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "diffusion": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "oxygen_import": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "final_tiller_porosity": [
+          0.0024000000000000002
+        ]
+      }
+    },
+    {
+      "name": "oversaturated_water",
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "water_volume": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "methane": [
+        0.01,
+        0.1,
+        1.0
+      ],
+      "oxygen": [
+        0.01,
+        0.02,
+        0.03
+      ],
+      "effective_roots": [
+        0.2,
+        0.3,
+        0.5
+      ],
+      "root_fraction": [
+        0.5,
+        0.3,
+        0.2
+      ],
+      "nodes": [
+        0.04,
+        0.18,
+        0.4
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "transpiration": 0.001,
+      "annual_npp": 600.0,
+      "ground_conductance": 0.01,
+      "atmospheric_methane": 8e-05,
+      "atmospheric_oxygen": 8.6,
+      "tiller_porosity": 0.3,
+      "aboveground_npp": 1e-05,
+      "belowground_npp": 2e-05,
+      "unsaturated_ratio": 0.2,
+      "minimum_porosity": 0.001,
+      "area_scale": 1.0,
+      "path_resistance": 1.0,
+      "jwt": 0,
+      "saturated": false,
+      "vegetated": true,
+      "transpiration_loss": true,
+      "prognostic_oxidation": true,
+      "expected": {
+        "transpiration": [
+          4.444444444444444e-08,
+          3e-07,
+          3.3333333333333337e-06
+        ],
+        "diffusion": [
+          1.320620497698881e-05,
+          1.8641420483711492e-06,
+          8.665417235502353e-07
+        ],
+        "oxygen_import": [
+          0.00020431546715313415,
+          2.526597511732994e-06,
+          9.00930527106776e-08
+        ],
+        "final_tiller_porosity": [
+          0.0024000000000000002
+        ]
+      }
+    },
+    {
+      "name": "porosity_minimum_floor",
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "water_volume": [
+        0.1,
+        0.3,
+        0.5
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "methane": [
+        0.01,
+        0.1,
+        1.0
+      ],
+      "oxygen": [
+        0.01,
+        0.02,
+        0.03
+      ],
+      "effective_roots": [
+        0.2,
+        0.3,
+        0.5
+      ],
+      "root_fraction": [
+        0.5,
+        0.3,
+        0.2
+      ],
+      "nodes": [
+        0.04,
+        0.18,
+        0.4
+      ],
+      "thickness": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "transpiration": 0.001,
+      "annual_npp": 600.0,
+      "ground_conductance": 0.01,
+      "atmospheric_methane": 8e-05,
+      "atmospheric_oxygen": 8.6,
+      "tiller_porosity": 0.3,
+      "aboveground_npp": 1e-05,
+      "belowground_npp": 2e-05,
+      "unsaturated_ratio": 0.0,
+      "minimum_porosity": 0.001,
+      "area_scale": 1.0,
+      "path_resistance": 1.0,
+      "jwt": 0,
+      "saturated": false,
+      "vegetated": true,
+      "transpiration_loss": true,
+      "prognostic_oxidation": true,
+      "expected": {
+        "transpiration": [
+          2.5638088294259847e-09,
+          2.740155239923346e-08,
+          3.3333333333333337e-06
+        ],
+        "diffusion": [
+          2.2016670666263476e-07,
+          1.5536991122113178e-07,
+          3.6117603331689066e-07
+        ],
+        "oxygen_import": [
+          3.4061858885512327e-06,
+          2.1058535870056346e-07,
+          3.75517350527252e-08
+        ],
+        "final_tiller_porosity": [
+          0.001
+        ]
+      }
+    }
+  ],
+  "ebullition": [
+    {
+      "name": "ordinary_unsaturated",
+      "methane": [
+        0.1,
+        1.0,
+        10.0
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "nodes": [
+        0.04,
+        0.18,
+        0.4
+      ],
+      "interfaces": [
+        0.0,
+        0.1,
+        0.3,
+        0.6
+      ],
+      "water_table_layer": 0,
+      "atmospheric_pressure": 101325.0,
+      "surface_water": 20.0,
+      "surface_fraction": 0.2,
+      "maximum_saturation": 0.9,
+      "timestep": 1800.0,
+      "saturated": false,
+      "expected": {
+        "rate": [
+          0.0,
+          0.00038732818385749324,
+          0.07630109449672029
+        ],
+        "pressure": [
+          101717.2464,
+          103090.1088,
+          105247.464
+        ],
+        "saturation_ratio": [
+          0.11190730799302115,
+          1.2101907309434878,
+          14.247197009409653
+        ]
+      }
+    },
+    {
+      "name": "saturated_pond_pressure",
+      "methane": [
+        0.1,
+        1.0,
+        10.0
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "nodes": [
+        0.04,
+        0.18,
+        0.4
+      ],
+      "interfaces": [
+        0.0,
+        0.1,
+        0.3,
+        0.6
+      ],
+      "water_table_layer": 0,
+      "atmospheric_pressure": 101325.0,
+      "surface_water": 20.0,
+      "surface_fraction": 0.2,
+      "maximum_saturation": 0.9,
+      "timestep": 1800.0,
+      "saturated": true,
+      "expected": {
+        "rate": [
+          0.0,
+          0.00038099310955481475,
+          0.0755704324186615
+        ],
+        "pressure": [
+          102697.8624,
+          104070.7248,
+          106228.08
+        ],
+        "saturation_ratio": [
+          0.11083875511207157,
+          1.1987875971986666,
+          14.115677835359072
+        ]
+      }
+    },
+    {
+      "name": "no_surface_fraction",
+      "methane": [
+        0.1,
+        1.0,
+        10.0
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "nodes": [
+        0.04,
+        0.18,
+        0.4
+      ],
+      "interfaces": [
+        0.0,
+        0.1,
+        0.3,
+        0.6
+      ],
+      "water_table_layer": 0,
+      "atmospheric_pressure": 101325.0,
+      "surface_water": 20.0,
+      "surface_fraction": 0.0,
+      "maximum_saturation": 0.9,
+      "timestep": 1800.0,
+      "saturated": true,
+      "expected": {
+        "rate": [
+          0.0,
+          0.00038732818385749324,
+          0.07630109449672029
+        ],
+        "pressure": [
+          101717.2464,
+          103090.1088,
+          105247.464
+        ],
+        "saturation_ratio": [
+          0.11190730799302115,
+          1.2101907309434878,
+          14.247197009409653
+        ]
+      }
+    },
+    {
+      "name": "no_pond_water",
+      "methane": [
+        0.1,
+        1.0,
+        10.0
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "nodes": [
+        0.04,
+        0.18,
+        0.4
+      ],
+      "interfaces": [
+        0.0,
+        0.1,
+        0.3,
+        0.6
+      ],
+      "water_table_layer": 0,
+      "atmospheric_pressure": 101325.0,
+      "surface_water": 0.0,
+      "surface_fraction": 0.2,
+      "maximum_saturation": 0.9,
+      "timestep": 1800.0,
+      "saturated": true,
+      "expected": {
+        "rate": [
+          0.0,
+          0.00038732818385749324,
+          0.07630109449672029
+        ],
+        "pressure": [
+          101717.2464,
+          103090.1088,
+          105247.464
+        ],
+        "saturation_ratio": [
+          0.11190730799302115,
+          1.2101907309434878,
+          14.247197009409653
+        ]
+      }
+    },
+    {
+      "name": "partial_water_table",
+      "methane": [
+        0.1,
+        1.0,
+        10.0
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "nodes": [
+        0.04,
+        0.18,
+        0.4
+      ],
+      "interfaces": [
+        0.0,
+        0.1,
+        0.3,
+        0.6
+      ],
+      "water_table_layer": 1,
+      "atmospheric_pressure": 101325.0,
+      "surface_water": 20.0,
+      "surface_fraction": 0.2,
+      "maximum_saturation": 0.9,
+      "timestep": 1800.0,
+      "saturated": false,
+      "expected": {
+        "rate": [
+          0.0,
+          0.00039378493686118265,
+          0.07704550013638245
+        ],
+        "pressure": [
+          0.0,
+          102109.49279999999,
+          104266.848
+        ],
+        "saturation_ratio": [
+          0.0,
+          1.2218128863501287,
+          14.381190024548841
+        ]
+      }
+    },
+    {
+      "name": "all_above_water_table",
+      "methane": [
+        0.1,
+        1.0,
+        10.0
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "nodes": [
+        0.04,
+        0.18,
+        0.4
+      ],
+      "interfaces": [
+        0.0,
+        0.1,
+        0.3,
+        0.6
+      ],
+      "water_table_layer": 3,
+      "atmospheric_pressure": 101325.0,
+      "surface_water": 20.0,
+      "surface_fraction": 0.2,
+      "maximum_saturation": 0.9,
+      "timestep": 1800.0,
+      "saturated": false,
+      "expected": {
+        "rate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pressure": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "saturation_ratio": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "freezing_gate",
+      "methane": [
+        0.1,
+        1.0,
+        10.0
+      ],
+      "temperature": [
+        270.0,
+        273.15,
+        273.15001
+      ],
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "nodes": [
+        0.04,
+        0.18,
+        0.4
+      ],
+      "interfaces": [
+        0.0,
+        0.1,
+        0.3,
+        0.6
+      ],
+      "water_table_layer": 0,
+      "atmospheric_pressure": 101325.0,
+      "surface_water": 20.0,
+      "surface_fraction": 0.2,
+      "maximum_saturation": 0.9,
+      "timestep": 1800.0,
+      "saturated": false,
+      "expected": {
+        "rate": [
+          0.0,
+          0.0,
+          0.04400720361344518
+        ],
+        "pressure": [
+          0.0,
+          0.0,
+          105247.464
+        ],
+        "saturation_ratio": [
+          0.0,
+          0.0,
+          8.434296650420132
+        ]
+      }
+    },
+    {
+      "name": "zero_methane",
+      "methane": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "nodes": [
+        0.04,
+        0.18,
+        0.4
+      ],
+      "interfaces": [
+        0.0,
+        0.1,
+        0.3,
+        0.6
+      ],
+      "water_table_layer": 0,
+      "atmospheric_pressure": 101325.0,
+      "surface_water": 20.0,
+      "surface_fraction": 0.2,
+      "maximum_saturation": 0.9,
+      "timestep": 1800.0,
+      "saturated": false,
+      "expected": {
+        "rate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pressure": [
+          101717.2464,
+          103090.1088,
+          105247.464
+        ],
+        "saturation_ratio": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "strong_supersaturation",
+      "methane": [
+        100.0,
+        100.0,
+        100.0
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "nodes": [
+        0.04,
+        0.18,
+        0.4
+      ],
+      "interfaces": [
+        0.0,
+        0.1,
+        0.3,
+        0.6
+      ],
+      "water_table_layer": 0,
+      "atmospheric_pressure": 101325.0,
+      "surface_water": 20.0,
+      "surface_fraction": 0.2,
+      "maximum_saturation": 0.9,
+      "timestep": 1800.0,
+      "saturated": false,
+      "expected": {
+        "rate": [
+          6.188572666278954,
+          6.694781838574932,
+          7.88660944967203
+        ],
+        "pressure": [
+          101717.2464,
+          103090.1088,
+          105247.464
+        ],
+        "saturation_ratio": [
+          111.90730799302118,
+          121.01907309434878,
+          142.47197009409655
+        ]
+      }
+    },
+    {
+      "name": "low_air_pressure",
+      "methane": [
+        0.1,
+        1.0,
+        10.0
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "nodes": [
+        0.04,
+        0.18,
+        0.4
+      ],
+      "interfaces": [
+        0.0,
+        0.1,
+        0.3,
+        0.6
+      ],
+      "water_table_layer": 0,
+      "atmospheric_pressure": 60000.0,
+      "surface_water": 20.0,
+      "surface_fraction": 0.2,
+      "maximum_saturation": 0.9,
+      "timestep": 1800.0,
+      "saturated": false,
+      "expected": {
+        "rate": [
+          0.0,
+          0.0008371608278487382,
+          0.127471196138562
+        ],
+        "pressure": [
+          60392.2464,
+          61765.1088,
+          63922.464
+        ],
+        "saturation_ratio": [
+          0.18848285830756614,
+          2.0198894901277287,
+          23.45781530494116
+        ]
+      }
+    },
+    {
+      "name": "timestep_scaling",
+      "methane": [
+        0.1,
+        1.0,
+        10.0
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "nodes": [
+        0.04,
+        0.18,
+        0.4
+      ],
+      "interfaces": [
+        0.0,
+        0.1,
+        0.3,
+        0.6
+      ],
+      "water_table_layer": 0,
+      "atmospheric_pressure": 101325.0,
+      "surface_water": 20.0,
+      "surface_fraction": 0.2,
+      "maximum_saturation": 0.9,
+      "timestep": 3600.0,
+      "saturated": false,
+      "expected": {
+        "rate": [
+          0.0,
+          0.00019366409192874662,
+          0.038150547248360145
+        ],
+        "pressure": [
+          101717.2464,
+          103090.1088,
+          105247.464
+        ],
+        "saturation_ratio": [
+          0.11190730799302115,
+          1.2101907309434878,
+          14.247197009409653
+        ]
+      }
+    },
+    {
+      "name": "zero_threshold",
+      "methane": [
+        0.1,
+        1.0,
+        10.0
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "nodes": [
+        0.04,
+        0.18,
+        0.4
+      ],
+      "interfaces": [
+        0.0,
+        0.1,
+        0.3,
+        0.6
+      ],
+      "water_table_layer": 0,
+      "atmospheric_pressure": 101325.0,
+      "surface_water": 20.0,
+      "surface_fraction": 0.2,
+      "maximum_saturation": 0.0,
+      "timestep": 1800.0,
+      "saturated": false,
+      "expected": {
+        "rate": [
+          6.217072666278953e-06,
+          0.0006723281838574933,
+          0.07915109449672031
+        ],
+        "pressure": [
+          101717.2464,
+          103090.1088,
+          105247.464
+        ],
+        "saturation_ratio": [
+          0.11190730799302115,
+          1.2101907309434878,
+          14.247197009409653
+        ]
+      }
+    }
+  ],
+  "column": [
+    {
+      "name": "patch_limits_before_weighting",
+      "timestep": 1800.0,
+      "patch_weights": [
+        0.2,
+        0.8
+      ],
+      "methane": [
+        0.01,
+        0.1,
+        1.0
+      ],
+      "production": [
+        1e-07,
+        2e-07,
+        3e-07
+      ],
+      "diffusion": [
+        [
+          1e-06,
+          1e-07,
+          1e-08
+        ],
+        [
+          1.0,
+          1.0,
+          1.0
+        ]
+      ],
+      "transpiration": [
+        [
+          1e-08,
+          1e-07,
+          1e-06
+        ],
+        [
+          2.0,
+          2.0,
+          2.0
+        ]
+      ],
+      "oxygen_import": [
+        [
+          1e-06,
+          2e-06,
+          3e-06
+        ],
+        [
+          4e-06,
+          5e-06,
+          6e-06
+        ]
+      ],
+      "expected": {
+        "methane": [
+          4.726444444444445e-06,
+          4.4644444444444445e-05,
+          0.00044488644444444443
+        ],
+        "transpiration": [
+          4.526444444444445e-06,
+          4.462444444444445e-05,
+          0.00044488444444444445
+        ],
+        "oxygen_import": [
+          3.3999999999999996e-06,
+          4.4e-06,
+          5.400000000000001e-06
+        ]
+      }
+    },
+    {
+      "name": "no_production",
+      "timestep": 1800.0,
+      "patch_weights": [
+        0.5,
+        0.5
+      ],
+      "methane": [
+        0.01,
+        0.1,
+        1.0
+      ],
+      "production": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "diffusion": [
+        [
+          1e-06,
+          1e-07,
+          1e-08
+        ],
+        [
+          1.0,
+          1.0,
+          1.0
+        ]
+      ],
+      "transpiration": [
+        [
+          1e-08,
+          1e-07,
+          1e-06
+        ],
+        [
+          2.0,
+          2.0,
+          2.0
+        ]
+      ],
+      "oxygen_import": [
+        [
+          1e-06,
+          2e-06,
+          3e-06
+        ],
+        [
+          4e-06,
+          5e-06,
+          6e-06
+        ]
+      ],
+      "expected": {
+        "methane": [
+          3.2827777777777777e-06,
+          2.7877777777777778e-05,
+          0.00027828277777777776
+        ],
+        "transpiration": [
+          2.782777777777778e-06,
+          2.782777777777778e-05,
+          0.0002782777777777778
+        ],
+        "oxygen_import": [
+          2.4999999999999998e-06,
+          3.5000000000000004e-06,
+          4.5e-06
+        ]
+      }
+    },
+    {
+      "name": "zero_stock_with_production",
+      "timestep": 3600.0,
+      "patch_weights": [
+        1.0,
+        0.0
+      ],
+      "methane": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "production": [
+        1e-06,
+        2e-06,
+        3e-06
+      ],
+      "diffusion": [
+        [
+          1e-06,
+          1e-07,
+          1e-08
+        ],
+        [
+          1.0,
+          1.0,
+          1.0
+        ]
+      ],
+      "transpiration": [
+        [
+          1e-08,
+          1e-07,
+          1e-06
+        ],
+        [
+          2.0,
+          2.0,
+          2.0
+        ]
+      ],
+      "oxygen_import": [
+        [
+          1e-06,
+          2e-06,
+          3e-06
+        ],
+        [
+          4e-06,
+          5e-06,
+          6e-06
+        ]
+      ],
+      "expected": {
+        "methane": [
+          1e-06,
+          2e-07,
+          1.0099999999999999e-06
+        ],
+        "transpiration": [
+          1e-08,
+          1e-07,
+          1e-06
+        ],
+        "oxygen_import": [
+          1e-06,
+          2e-06,
+          3e-06
+        ]
+      }
+    }
+  ]
+}

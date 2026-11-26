@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="10" time="2.231" timestamp="2026-11-18T11:24:42.502360+08:00" hostname="Mac"><testcase classname="tests.test_fusion_geometry" name="test_default_fusion_conserves_number_and_undamaged_crown_area[1]" time="0.433" /><testcase classname="tests.test_fusion_geometry" name="test_default_fusion_conserves_number_and_undamaged_crown_area[2]" time="0.090" /><testcase classname="tests.test_fusion_geometry" name="test_default_fusion_conserves_number_and_undamaged_crown_area[3]" time="0.095" /><testcase classname="tests.test_fusion_geometry" name="test_default_fusion_conserves_number_and_undamaged_crown_area[4]" time="0.596" /><testcase classname="tests.test_fusion_geometry" name="test_default_fusion_conserves_number_and_undamaged_crown_area[5]" time="0.085" /><testcase classname="tests.test_fusion_geometry" name="test_capped_nonwoody_fusion_uses_mean_dbh_and_recomputes_area[1]" time="0.061" /><testcase classname="tests.test_fusion_geometry" name="test_capped_nonwoody_fusion_uses_mean_dbh_and_recomputes_area[3]" time="0.047" /><testcase classname="tests.test_fusion_geometry" name="test_capped_nonwoody_fusion_uses_mean_dbh_and_recomputes_area[4]" time="0.129" /><testcase classname="tests.test_fusion_geometry" name="test_capped_nonwoody_fusion_uses_mean_dbh_and_recomputes_area[5]" time="0.049" /><testcase classname="tests.test_fusion_geometry" name="test_capped_woody_fusion_corrects_mean_dbh_against_fused_structural_pool" time="0.137"><failure message="AssertionError: &#10;Not equal to tolerance rtol=1e-09, atol=0&#10;&#10;Mismatched elements: 1 / 1 (100%)&#10;Max absolute difference among violations: 1.8412365e-07&#10;Max relative difference among violations: 2.04581833e-09&#10; ACTUAL: array(90.)&#10; DESIRED: array(90.)">def test_capped_woody_fusion_corrects_mean_dbh_against_fused_structural_pool():
+        curve=lambda d:woody_allometry(d,HP,LP,WP,.8,0.,1.,height_mode=3,
+            leaf_mode=3,wood_mode=2).structural.value
+        mass=curve(90.)
+        result=jax.jit(lambda mass:run(d1=60.,d2=80.,mass=mass,leaf_mode=3,woody=True))(mass)
+        assert result.valid and result.used_cap_fallback
+&gt;       np.testing.assert_allclose(result.diameter,90.,rtol=1e-9)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-09, atol=0
+E       
+E       Mismatched elements: 1 / 1 (100%)
+E       Max absolute difference among violations: 1.8412365e-07
+E       Max relative difference among violations: 2.04581833e-09
+E        ACTUAL: array(90.)
+E        DESIRED: array(90.)
+
+tests/test_fusion_geometry.py:53: AssertionError</failure></testcase></testsuite></testsuites>

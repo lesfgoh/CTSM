@@ -1,0 +1,186 @@
+{
+  "metadata": {
+    "sources": {
+      "src/fates/biogeochem/FatesCohortMod.F90": "7123e2dd041607cdcd110efba100a4ebd8d3e4131798f0f02217ebaa1a73c3a4",
+      "src/fates/biogeochem/EDCohortDynamicsMod.F90": "f929e5ca673f33c35c28eaddaa7276fee3f1f9cf827810ffc12d8d39d89af289",
+      "src/fates/biogeochem/EDPatchDynamicsMod.F90": "59017fc897aa45de4bc482ac79b72c68a077b000897521d1f78805c81c2e5fe0"
+    },
+    "compiler": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0",
+    "boundaries": "Original selected field statements; dgmort has no fusion assignment; represented unknown new diagnostics use explicit NaN convention"
+  },
+  "fields": [
+    "dmort",
+    "cmort",
+    "hmort",
+    "bmort",
+    "frmort",
+    "smort",
+    "asmort",
+    "dgmort",
+    "lmort_direct",
+    "lmort_collateral",
+    "lmort_infra",
+    "l_degrad"
+  ],
+  "recipient": [
+    1.0,
+    2.0,
+    3.0,
+    4.0,
+    5.0,
+    6.0,
+    7.0,
+    8.0,
+    9.0,
+    10.0,
+    11.0,
+    12.0
+  ],
+  "donor": [
+    101.0,
+    102.0,
+    103.0,
+    104.0,
+    105.0,
+    106.0,
+    107.0,
+    108.0,
+    109.0,
+    110.0,
+    111.0,
+    112.0
+  ],
+  "fusions": [
+    {
+      "recipient_number": 2.0,
+      "donor_number": 3.0,
+      "isnew": false,
+      "expected": [
+        61.0,
+        62.0,
+        63.0,
+        64.0,
+        65.0,
+        66.0,
+        67.0,
+        8.0,
+        69.0,
+        70.0,
+        71.0,
+        72.0
+      ]
+    },
+    {
+      "recipient_number": 0.0,
+      "donor_number": 3.0,
+      "isnew": false,
+      "expected": [
+        101.0,
+        102.0,
+        103.0,
+        104.0,
+        105.0,
+        106.0,
+        107.0,
+        8.0,
+        109.0,
+        110.0,
+        111.0,
+        112.0
+      ]
+    },
+    {
+      "recipient_number": 2.0,
+      "donor_number": 0.0,
+      "isnew": false,
+      "expected": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0,
+        9.0,
+        10.0,
+        11.0,
+        12.0
+      ]
+    },
+    {
+      "recipient_number": 1e-08,
+      "donor_number": 200000000.0,
+      "isnew": false,
+      "expected": [
+        101.0,
+        102.0,
+        103.0,
+        104.0,
+        105.0,
+        106.0,
+        107.0,
+        8.0,
+        109.0,
+        110.0,
+        111.0,
+        112.0
+      ]
+    },
+    {
+      "recipient_number": 2.0,
+      "donor_number": 3.0,
+      "isnew": true,
+      "expected": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0,
+        9.0,
+        10.0,
+        11.0,
+        12.0
+      ]
+    }
+  ],
+  "copies": [
+    {
+      "top": false,
+      "expected": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0,
+        9.0,
+        10.0,
+        11.0,
+        12.0
+      ]
+    },
+    {
+      "top": true,
+      "expected": [
+        1.0,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    }
+  ]
+}

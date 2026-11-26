@@ -1,0 +1,391 @@
+{
+  "scope": "Native nonurban/nonlake source accumulation and river-volume TWS conversion; canopy column averages explicit, no dynamic-landunit baseline subtraction",
+  "ctsm_revision": "f302090baae41eb99907df4e223fae2e0cc4ed3a",
+  "compiler": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0",
+  "source_sha256": {
+    "src/biogeophys/TotalWaterAndHeatMod.F90": "2e9c742fbb73899667774127cff99c655a8bd8108d625a03bb212c587aa61928",
+    "src/main/lnd2atmMod.F90": "6fd3153cdd4cb4f0c7d7750208f5bf30c87d4775774e408ae5b785a74241e467",
+    "src/biogeophys/WaterDiagnosticType.F90": "d603cacaf31ad6339ecf22e1c0673e17f6d0cb0520810bde8f0e0f2a37a35542"
+  },
+  "cold_tws": 1e+36,
+  "cases": [
+    {
+      "name": "all_soil_stores",
+      "canopy_liquid": 0.4,
+      "canopy_snow": 0.2,
+      "plant_water": 0.3,
+      "unresolved_snow": 0.1,
+      "snow_liquid": [
+        1.0,
+        2.0
+      ],
+      "snow_ice": [
+        3.0,
+        4.0
+      ],
+      "snow_layers": 2,
+      "aquifer": 5100.0,
+      "aquifer_baseline": 5000.0,
+      "hydrologically_active": true,
+      "surface_water": 5.0,
+      "soil_liquid": [
+        10.0,
+        20.0,
+        30.0
+      ],
+      "soil_ice": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "excess_ice": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "river_volume": 2000.0,
+      "grid_area_km2": 2.0,
+      "expected": [
+        168.7,
+        13.9,
+        183.6
+      ]
+    },
+    {
+      "name": "fixed_aquifer_baseline_cancels",
+      "canopy_liquid": 0.4,
+      "canopy_snow": 0.2,
+      "plant_water": 0.3,
+      "unresolved_snow": 0.1,
+      "snow_liquid": [
+        1.0,
+        2.0
+      ],
+      "snow_ice": [
+        3.0,
+        4.0
+      ],
+      "snow_layers": 2,
+      "aquifer": 5000.0,
+      "aquifer_baseline": 5000.0,
+      "hydrologically_active": true,
+      "surface_water": 5.0,
+      "soil_liquid": [
+        10.0,
+        20.0,
+        30.0
+      ],
+      "soil_ice": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "excess_ice": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "river_volume": 2000.0,
+      "grid_area_km2": 2.0,
+      "expected": [
+        68.7,
+        13.9,
+        83.60000000000001
+      ]
+    },
+    {
+      "name": "negative_net_aquifer",
+      "canopy_liquid": 0.4,
+      "canopy_snow": 0.2,
+      "plant_water": 0.3,
+      "unresolved_snow": 0.1,
+      "snow_liquid": [
+        1.0,
+        2.0
+      ],
+      "snow_ice": [
+        3.0,
+        4.0
+      ],
+      "snow_layers": 2,
+      "aquifer": 0.0,
+      "aquifer_baseline": 5000.0,
+      "hydrologically_active": true,
+      "surface_water": 5.0,
+      "soil_liquid": [
+        10.0,
+        20.0,
+        30.0
+      ],
+      "soil_ice": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "excess_ice": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "river_volume": 2000.0,
+      "grid_area_km2": 2.0,
+      "expected": [
+        -4931.3,
+        13.9,
+        -4916.400000000001
+      ]
+    },
+    {
+      "name": "inactive_aquifer_ignored",
+      "canopy_liquid": 0.4,
+      "canopy_snow": 0.2,
+      "plant_water": 0.3,
+      "unresolved_snow": 0.1,
+      "snow_liquid": [
+        1.0,
+        2.0
+      ],
+      "snow_ice": [
+        3.0,
+        4.0
+      ],
+      "snow_layers": 2,
+      "aquifer": 4000.0,
+      "aquifer_baseline": 5000.0,
+      "hydrologically_active": false,
+      "surface_water": 5.0,
+      "soil_liquid": [
+        10.0,
+        20.0,
+        30.0
+      ],
+      "soil_ice": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "excess_ice": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "river_volume": 2000.0,
+      "grid_area_km2": 2.0,
+      "expected": [
+        68.7,
+        13.9,
+        83.60000000000001
+      ]
+    },
+    {
+      "name": "no_resolved_snow",
+      "canopy_liquid": 0.4,
+      "canopy_snow": 0.2,
+      "plant_water": 0.3,
+      "unresolved_snow": 10.0,
+      "snow_liquid": [
+        1.0,
+        2.0
+      ],
+      "snow_ice": [
+        3.0,
+        4.0
+      ],
+      "snow_layers": 0,
+      "aquifer": 5100.0,
+      "aquifer_baseline": 5000.0,
+      "hydrologically_active": true,
+      "surface_water": 5.0,
+      "soil_liquid": [
+        10.0,
+        20.0,
+        30.0
+      ],
+      "soil_ice": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "excess_ice": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "river_volume": 2000.0,
+      "grid_area_km2": 2.0,
+      "expected": [
+        165.7,
+        16.8,
+        183.5
+      ]
+    },
+    {
+      "name": "one_resolved_snow_layer",
+      "canopy_liquid": 0.4,
+      "canopy_snow": 0.2,
+      "plant_water": 0.3,
+      "unresolved_snow": 0.1,
+      "snow_liquid": [
+        1.0,
+        2.0
+      ],
+      "snow_ice": [
+        3.0,
+        4.0
+      ],
+      "snow_layers": 1,
+      "aquifer": 5100.0,
+      "aquifer_baseline": 5000.0,
+      "hydrologically_active": true,
+      "surface_water": 5.0,
+      "soil_liquid": [
+        10.0,
+        20.0,
+        30.0
+      ],
+      "soil_ice": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "excess_ice": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "river_volume": 2000.0,
+      "grid_area_km2": 2.0,
+      "expected": [
+        167.7,
+        10.9,
+        179.6
+      ]
+    },
+    {
+      "name": "plant_water_disabled",
+      "canopy_liquid": 0.4,
+      "canopy_snow": 0.2,
+      "plant_water": 0.0,
+      "unresolved_snow": 0.1,
+      "snow_liquid": [
+        1.0,
+        2.0
+      ],
+      "snow_ice": [
+        3.0,
+        4.0
+      ],
+      "snow_layers": 2,
+      "aquifer": 5100.0,
+      "aquifer_baseline": 5000.0,
+      "hydrologically_active": true,
+      "surface_water": 5.0,
+      "soil_liquid": [
+        10.0,
+        20.0,
+        30.0
+      ],
+      "soil_ice": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "excess_ice": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "river_volume": 2000.0,
+      "grid_area_km2": 2.0,
+      "expected": [
+        168.4,
+        13.9,
+        183.3
+      ]
+    },
+    {
+      "name": "deep_soil_excess_ice",
+      "canopy_liquid": 0.4,
+      "canopy_snow": 0.2,
+      "plant_water": 0.3,
+      "unresolved_snow": 0.1,
+      "snow_liquid": [
+        1.0,
+        2.0
+      ],
+      "snow_ice": [
+        3.0,
+        4.0
+      ],
+      "snow_layers": 2,
+      "aquifer": 5100.0,
+      "aquifer_baseline": 5000.0,
+      "hydrologically_active": true,
+      "surface_water": 5.0,
+      "soil_liquid": [
+        10.0,
+        20.0,
+        30.0
+      ],
+      "soil_ice": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "excess_ice": [
+        0.0,
+        0.0,
+        100.0
+      ],
+      "river_volume": 2000.0,
+      "grid_area_km2": 2.0,
+      "expected": [
+        168.7,
+        113.3,
+        283.0
+      ]
+    },
+    {
+      "name": "no_river",
+      "canopy_liquid": 0.4,
+      "canopy_snow": 0.2,
+      "plant_water": 0.3,
+      "unresolved_snow": 0.1,
+      "snow_liquid": [
+        1.0,
+        2.0
+      ],
+      "snow_ice": [
+        3.0,
+        4.0
+      ],
+      "snow_layers": 2,
+      "aquifer": 5100.0,
+      "aquifer_baseline": 5000.0,
+      "hydrologically_active": true,
+      "surface_water": 5.0,
+      "soil_liquid": [
+        10.0,
+        20.0,
+        30.0
+      ],
+      "soil_ice": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "excess_ice": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "river_volume": 0.0,
+      "grid_area_km2": 2.0,
+      "expected": [
+        168.7,
+        13.9,
+        182.6
+      ]
+    }
+  ]
+}

@@ -1,0 +1,713 @@
+{
+  "scope": "Complete ch4_oxid calculation body; original Henry/Rgas constants, explicit nonhistorical diagnostic parameters",
+  "ctsm_revision": "f302090baae41eb99907df4e223fae2e0cc4ed3a",
+  "source_sha256": {
+    "src/biogeochem/ch4Mod.F90": "453c96040134602d4884d2f706c2339aecd2aed95d5370c73e47fcc130dd0515",
+    "src/main/clm_varcon.F90": "80c988f8e0d8d7d1eadf168d23f09c18b8d74ab498ceac571a26e087991dc43f"
+  },
+  "compiler": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0",
+  "cases": [
+    {
+      "name": "ordinary_unsaturated",
+      "methane": [
+        1e-05,
+        0.001,
+        0.1
+      ],
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "water": [
+        0.1,
+        0.3,
+        0.5
+      ],
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "potential": [
+        -10000.0,
+        -1000.0,
+        0.0
+      ],
+      "jwt": 2,
+      "saturated": false,
+      "maximum_saturated": 1.25e-05,
+      "methane_half_saturated": 0.01,
+      "q10": 2.0,
+      "critical_potential": -200000.0,
+      "oxygen_half": 0.02,
+      "methane_half_unsaturated": 0.001,
+      "maximum_unsaturated": 1.25e-06,
+      "expected": {
+        "methane": [
+          5.7353149450899825e-11,
+          3.692053368869461e-08,
+          8.330868247590464e-06
+        ],
+        "oxygen": [
+          1.1470629890179965e-10,
+          7.384106737738921e-08,
+          1.6661736495180928e-05
+        ]
+      }
+    },
+    {
+      "name": "saturated",
+      "methane": [
+        1e-05,
+        0.001,
+        0.1
+      ],
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "water": [
+        0.1,
+        0.3,
+        0.5
+      ],
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "potential": [
+        -10000.0,
+        -1000.0,
+        0.0
+      ],
+      "jwt": 0,
+      "saturated": true,
+      "maximum_saturated": 1.25e-05,
+      "methane_half_saturated": 0.01,
+      "q10": 2.0,
+      "critical_potential": -200000.0,
+      "oxygen_half": 0.02,
+      "methane_half_unsaturated": 0.001,
+      "maximum_unsaturated": 1.25e-06,
+      "expected": {
+        "methane": [
+          1.8560374415111532e-09,
+          7.952192418154536e-07,
+          8.330868247590464e-06
+        ],
+        "oxygen": [
+          3.7120748830223064e-09,
+          1.5904384836309072e-06,
+          1.6661736495180928e-05
+        ]
+      }
+    },
+    {
+      "name": "saturated_flag_with_nonzero_jwt",
+      "methane": [
+        1e-05,
+        0.001,
+        0.1
+      ],
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "water": [
+        0.1,
+        0.3,
+        0.5
+      ],
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "potential": [
+        -10000.0,
+        -1000.0,
+        0.0
+      ],
+      "jwt": 2,
+      "saturated": true,
+      "maximum_saturated": 1.25e-05,
+      "methane_half_saturated": 0.01,
+      "q10": 2.0,
+      "critical_potential": -200000.0,
+      "oxygen_half": 0.02,
+      "methane_half_unsaturated": 0.001,
+      "maximum_unsaturated": 1.25e-06,
+      "expected": {
+        "methane": [
+          5.7419310099667964e-11,
+          4.288171621597669e-08,
+          8.330868247590464e-06
+        ],
+        "oxygen": [
+          1.1483862019933593e-10,
+          8.576343243195338e-08,
+          1.6661736495180928e-05
+        ]
+      }
+    },
+    {
+      "name": "all_above_water_table",
+      "methane": [
+        1e-05,
+        0.001,
+        0.1
+      ],
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "water": [
+        0.1,
+        0.3,
+        0.5
+      ],
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "potential": [
+        -10000.0,
+        -1000.0,
+        0.0
+      ],
+      "jwt": 3,
+      "saturated": false,
+      "maximum_saturated": 1.25e-05,
+      "methane_half_saturated": 0.01,
+      "q10": 2.0,
+      "critical_potential": -200000.0,
+      "oxygen_half": 0.02,
+      "methane_half_unsaturated": 0.001,
+      "maximum_unsaturated": 1.25e-06,
+      "expected": {
+        "methane": [
+          5.7353149450899825e-11,
+          3.692053368869461e-08,
+          8.703892198975113e-07
+        ],
+        "oxygen": [
+          1.1470629890179965e-10,
+          7.384106737738921e-08,
+          1.7407784397950225e-06
+        ]
+      }
+    },
+    {
+      "name": "all_below_water_table",
+      "methane": [
+        1e-05,
+        0.001,
+        0.1
+      ],
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "water": [
+        0.1,
+        0.3,
+        0.5
+      ],
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "potential": [
+        -10000.0,
+        -1000.0,
+        0.0
+      ],
+      "jwt": 0,
+      "saturated": false,
+      "maximum_saturated": 1.25e-05,
+      "methane_half_saturated": 0.01,
+      "q10": 2.0,
+      "critical_potential": -200000.0,
+      "oxygen_half": 0.02,
+      "methane_half_unsaturated": 0.001,
+      "maximum_unsaturated": 1.25e-06,
+      "expected": {
+        "methane": [
+          1.8560374415111532e-09,
+          7.952192418154536e-07,
+          8.330868247590464e-06
+        ],
+        "oxygen": [
+          3.7120748830223064e-09,
+          1.5904384836309072e-06,
+          1.6661736495180928e-05
+        ]
+      }
+    },
+    {
+      "name": "freezing_gate",
+      "methane": [
+        1e-05,
+        0.001,
+        0.1
+      ],
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "temperature": [
+        270.0,
+        273.15,
+        273.15001
+      ],
+      "water": [
+        0.1,
+        0.3,
+        0.5
+      ],
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "potential": [
+        -10000.0,
+        -1000.0,
+        0.0
+      ],
+      "jwt": 2,
+      "saturated": false,
+      "maximum_saturated": 1.25e-05,
+      "methane_half_saturated": 0.01,
+      "q10": 2.0,
+      "critical_potential": -200000.0,
+      "oxygen_half": 0.02,
+      "methane_half_unsaturated": 0.001,
+      "maximum_unsaturated": 1.25e-06,
+      "expected": {
+        "methane": [
+          0.0,
+          0.0,
+          1.2954630457083387e-06
+        ],
+        "oxygen": [
+          0.0,
+          0.0,
+          2.5909260914166775e-06
+        ]
+      }
+    },
+    {
+      "name": "zero_methane",
+      "methane": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "water": [
+        0.1,
+        0.3,
+        0.5
+      ],
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "potential": [
+        -10000.0,
+        -1000.0,
+        0.0
+      ],
+      "jwt": 2,
+      "saturated": false,
+      "maximum_saturated": 1.25e-05,
+      "methane_half_saturated": 0.01,
+      "q10": 2.0,
+      "critical_potential": -200000.0,
+      "oxygen_half": 0.02,
+      "methane_half_unsaturated": 0.001,
+      "maximum_unsaturated": 1.25e-06,
+      "expected": {
+        "methane": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "oxygen": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "zero_oxygen",
+      "methane": [
+        1e-05,
+        0.001,
+        0.1
+      ],
+      "oxygen": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "water": [
+        0.1,
+        0.3,
+        0.5
+      ],
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "potential": [
+        -10000.0,
+        -1000.0,
+        0.0
+      ],
+      "jwt": 2,
+      "saturated": false,
+      "maximum_saturated": 1.25e-05,
+      "methane_half_saturated": 0.01,
+      "q10": 2.0,
+      "critical_potential": -200000.0,
+      "oxygen_half": 0.02,
+      "methane_half_unsaturated": 0.001,
+      "maximum_unsaturated": 1.25e-06,
+      "expected": {
+        "methane": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "oxygen": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "dry_upland",
+      "methane": [
+        1e-05,
+        0.001,
+        0.1
+      ],
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "water": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "potential": [
+        -10000.0,
+        -1000.0,
+        0.0
+      ],
+      "jwt": 3,
+      "saturated": false,
+      "maximum_saturated": 1.25e-05,
+      "methane_half_saturated": 0.01,
+      "q10": 2.0,
+      "critical_potential": -200000.0,
+      "oxygen_half": 0.02,
+      "methane_half_unsaturated": 0.001,
+      "maximum_unsaturated": 1.25e-06,
+      "expected": {
+        "methane": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "oxygen": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "oversaturated_water",
+      "methane": [
+        1e-05,
+        0.001,
+        0.1
+      ],
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "water": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "potential": [
+        -10000.0,
+        -1000.0,
+        0.0
+      ],
+      "jwt": 2,
+      "saturated": false,
+      "maximum_saturated": 1.25e-05,
+      "methane_half_saturated": 0.01,
+      "q10": 2.0,
+      "critical_potential": -200000.0,
+      "oxygen_half": 0.02,
+      "methane_half_unsaturated": 0.001,
+      "maximum_unsaturated": 1.25e-06,
+      "expected": {
+        "methane": [
+          7.789386127798708e-09,
+          5.275020462003464e-07,
+          8.330868247590464e-06
+        ],
+        "oxygen": [
+          1.5578772255597416e-08,
+          1.0550040924006928e-06,
+          1.6661736495180928e-05
+        ]
+      }
+    },
+    {
+      "name": "severe_moisture_stress",
+      "methane": [
+        1e-05,
+        0.001,
+        0.1
+      ],
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "water": [
+        0.1,
+        0.3,
+        0.5
+      ],
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "potential": [
+        -10000000.0,
+        -1000000.0,
+        -100000.0
+      ],
+      "jwt": 3,
+      "saturated": false,
+      "maximum_saturated": 1.25e-05,
+      "methane_half_saturated": 0.01,
+      "q10": 2.0,
+      "critical_potential": -200000.0,
+      "oxygen_half": 0.02,
+      "methane_half_unsaturated": 0.001,
+      "maximum_unsaturated": 1.25e-06,
+      "expected": {
+        "methane": [
+          1.1629148072426124e-32,
+          2.500155569648892e-10,
+          5.279177477512018e-07
+        ],
+        "oxygen": [
+          2.3258296144852248e-32,
+          5.000311139297784e-10,
+          1.0558354955024036e-06
+        ]
+      }
+    },
+    {
+      "name": "positive_matric_potential",
+      "methane": [
+        1e-05,
+        0.001,
+        0.1
+      ],
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "water": [
+        0.1,
+        0.3,
+        0.5
+      ],
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "potential": [
+        0.0,
+        1.0,
+        100.0
+      ],
+      "jwt": 3,
+      "saturated": false,
+      "maximum_saturated": 1.25e-05,
+      "methane_half_saturated": 0.01,
+      "q10": 2.0,
+      "critical_potential": -200000.0,
+      "oxygen_half": 0.02,
+      "methane_half_unsaturated": 0.001,
+      "maximum_unsaturated": 1.25e-06,
+      "expected": {
+        "methane": [
+          6.029370830386542e-11,
+          3.710559863394941e-08,
+          8.703892198975113e-07
+        ],
+        "oxygen": [
+          1.2058741660773084e-10,
+          7.421119726789881e-08,
+          1.7407784397950225e-06
+        ]
+      }
+    },
+    {
+      "name": "zero_maximum",
+      "methane": [
+        1e-05,
+        0.001,
+        0.1
+      ],
+      "oxygen": [
+        0.2,
+        0.1,
+        0.01
+      ],
+      "temperature": [
+        280.0,
+        290.0,
+        300.0
+      ],
+      "water": [
+        0.1,
+        0.3,
+        0.5
+      ],
+      "porosity": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "potential": [
+        -10000.0,
+        -1000.0,
+        0.0
+      ],
+      "jwt": 2,
+      "saturated": false,
+      "maximum_saturated": 0.0,
+      "methane_half_saturated": 0.01,
+      "q10": 2.0,
+      "critical_potential": -200000.0,
+      "oxygen_half": 0.02,
+      "methane_half_unsaturated": 0.001,
+      "maximum_unsaturated": 0.0,
+      "expected": {
+        "methane": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "oxygen": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  ]
+}

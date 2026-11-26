@@ -1,0 +1,55 @@
+{
+  "scope": "Original raw four-point TWS stencil with native ESMF bilinear weights for reconstructed BCI site",
+  "latitude": 9.152999877929688,
+  "longitude": 280.1539001464844,
+  "source_indices": [
+    30465,
+    30466,
+    30753,
+    30754
+  ],
+  "weights": [
+    0.6908807781512818,
+    0.09701033219556969,
+    0.18599264899925044,
+    0.026116240653898126
+  ],
+  "slope": -2.328450276576216e-05,
+  "intercept": 0.1476643032822376,
+  "stencil": {
+    "FWS_TWS_A": [
+      -3.53695431840606e-05,
+      1.18712587209302e-05,
+      0.0,
+      0.0
+    ],
+    "FWS_TWS_B": [
+      0.20169727504253387,
+      0.08571801334619522,
+      0.0,
+      0.0
+    ],
+    "LATIXY": [
+      8.952879581151834,
+      8.952879581151834,
+      9.895287958115185,
+      9.895287958115185
+    ],
+    "LONGXY": [
+      279.99999999999994,
+      281.25,
+      279.99999999999994,
+      281.25
+    ]
+  },
+  "esmf_version": "ESMF_VERSION_STRING:       8.9.1",
+  "source_urls": [
+    "https://svn-ccsm-inputdata.cgd.ucar.edu/trunk/inputdata/lnd/clm2/paramdata/finundated_inversiondata_0.9x1.25_c170706.nc",
+    "https://svn-ccsm-inputdata.cgd.ucar.edu/trunk/inputdata/lnd/clm2/paramdata/finundated_inversiondata_0.9x1_ESMFmesh_cdf5_130621.nc"
+  ],
+  "source_sha256": {
+    "finundated_inversiondata_0.9x1.25_c170706.nc": "a34d2ac1173c5bfaf6d62579f7c9e4b34a912fa066d7a067a3e57c79c0e6d88c",
+    "finundated_inversiondata_0.9x1_ESMFmesh_cdf5_130621.nc": "cd07e738889a67a9257258cebcae5059a910d04ba0703966bf43750cffd99ab4",
+    "weights.nc": "9e4d34b495c4feda7e4651c67ce42931bb3d04019c67dcd9d37f3b6d10db5f34"
+  }
+}

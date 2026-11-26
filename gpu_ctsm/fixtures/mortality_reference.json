@@ -1,0 +1,684 @@
+{
+  "metadata": {
+    "sources": {
+      "src/fates/biogeochem/EDMortalityFunctionsMod.F90": "33295663fdc3795b250ed7d32b4f869235a63047a40b1d5cdb2d71d7599404b5",
+      "src/fates/biogeochem/FatesAllometryMod.F90": "8ad6c9eaaa9f5c40036f8aa099f6435b80f2a8e7248a48b6ddb3a978db3c7f16"
+    },
+    "compiler": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0",
+    "selection": "normal physiology, non-hydraulic, damage off"
+  },
+  "cases": [
+    {
+      "storage": 0.2,
+      "target": 1.0,
+      "dbh": 20.0,
+      "age": 30.0,
+      "btran": 0.1,
+      "mean_temp": 298.15,
+      "habit": 1,
+      "status": 2,
+      "model": 1,
+      "root": [
+        0.1,
+        0.2,
+        0.3,
+        0.4
+      ],
+      "soil": [
+        298.15,
+        298.15,
+        298.15,
+        298.15
+      ],
+      "parameters": {
+        "background": 0.02,
+        "hydraulic_scalar": 0.1,
+        "hydraulic_threshold": 0.2,
+        "starvation_scalar": 0.3,
+        "starvation_threshold": 0.5,
+        "cold_scalar": 0.2,
+        "freezing_tolerance": -5.0,
+        "size_rate": 0.1,
+        "size_inflection": 40.0,
+        "age_rate": 0.05,
+        "age_inflection": 80.0
+      },
+      "population": {
+        "number": 100.0,
+        "canopy_layer": 1,
+        "woody": false,
+        "disturbance_fraction": 0.3,
+        "years_per_day": 0.0027397260273972603,
+        "logging_fraction": 0.0
+      },
+      "expected": [
+        0.02,
+        0.18,
+        0.05,
+        0.0,
+        0.11920292202211755,
+        0.07585818002124355,
+        4.0,
+        298.15,
+        -44.50611020433611,
+        99.87806545149498
+      ]
+    },
+    {
+      "storage": 0.0,
+      "target": 1.0,
+      "dbh": 20.0,
+      "age": 30.0,
+      "btran": 0.1,
+      "mean_temp": 298.15,
+      "habit": 1,
+      "status": 2,
+      "model": 2,
+      "root": [
+        0.1,
+        0.2,
+        0.3,
+        0.4
+      ],
+      "soil": [
+        298.15,
+        298.15,
+        298.15,
+        298.15
+      ],
+      "parameters": {
+        "background": 0.02,
+        "hydraulic_scalar": 0.1,
+        "hydraulic_threshold": 0.2,
+        "starvation_scalar": 0.3,
+        "starvation_threshold": 0.5,
+        "cold_scalar": 0.2,
+        "freezing_tolerance": -5.0,
+        "size_rate": 0.1,
+        "size_inflection": 40.0,
+        "age_rate": 0.05,
+        "age_inflection": 80.0
+      },
+      "population": {
+        "number": 101.0,
+        "canopy_layer": 2,
+        "woody": true,
+        "disturbance_fraction": 0.3,
+        "years_per_day": 0.0027397260273972603,
+        "logging_fraction": 0.0
+      },
+      "expected": [
+        0.02,
+        0.3,
+        0.05,
+        0.0,
+        0.11920292202211755,
+        0.07585818002124355,
+        4.0,
+        298.15,
+        -57.071171306379476,
+        100.84364062655787
+      ]
+    },
+    {
+      "storage": 2.0,
+      "target": 1.0,
+      "dbh": 20.0,
+      "age": 30.0,
+      "btran": 0.1,
+      "mean_temp": 298.15,
+      "habit": 1,
+      "status": 2,
+      "model": 1,
+      "root": [
+        0.1,
+        0.2,
+        0.3,
+        0.4
+      ],
+      "soil": [
+        298.15,
+        298.15,
+        298.15,
+        298.15
+      ],
+      "parameters": {
+        "background": 0.02,
+        "hydraulic_scalar": 0.1,
+        "hydraulic_threshold": 0.2,
+        "starvation_scalar": 0.3,
+        "starvation_threshold": 0.5,
+        "cold_scalar": 0.2,
+        "freezing_tolerance": -5.0,
+        "size_rate": 0.1,
+        "size_inflection": 40.0,
+        "age_rate": 0.05,
+        "age_inflection": 80.0
+      },
+      "population": {
+        "number": 102.0,
+        "canopy_layer": 1,
+        "woody": true,
+        "disturbance_fraction": 0.3,
+        "years_per_day": 0.0027397260273972603,
+        "logging_fraction": 0.0
+      },
+      "expected": [
+        0.02,
+        0.0,
+        0.05,
+        0.0,
+        0.11920292202211755,
+        0.07585818002124355,
+        4.0,
+        298.15,
+        -18.92536268589598,
+        101.94814969127152
+      ]
+    },
+    {
+      "storage": 0.2,
+      "target": 1.0,
+      "dbh": 20.0,
+      "age": 30.0,
+      "btran": 0.1,
+      "mean_temp": 298.15,
+      "habit": 2,
+      "status": 1,
+      "model": 2,
+      "root": [
+        0.1,
+        0.2,
+        0.3,
+        0.4
+      ],
+      "soil": [
+        298.15,
+        298.15,
+        298.15,
+        298.15
+      ],
+      "parameters": {
+        "background": 0.02,
+        "hydraulic_scalar": 0.1,
+        "hydraulic_threshold": 0.2,
+        "starvation_scalar": 0.3,
+        "starvation_threshold": 0.5,
+        "cold_scalar": 0.2,
+        "freezing_tolerance": -5.0,
+        "size_rate": 0.1,
+        "size_inflection": 40.0,
+        "age_rate": 0.05,
+        "age_inflection": 80.0
+      },
+      "population": {
+        "number": 103.0,
+        "canopy_layer": 2,
+        "woody": false,
+        "disturbance_fraction": 0.3,
+        "years_per_day": 0.0027397260273972603,
+        "logging_fraction": 0.003
+      },
+      "expected": [
+        0.02,
+        0.20109601381069178,
+        0.0,
+        0.0,
+        0.11920292202211755,
+        0.07585818002124355,
+        4.0,
+        298.15,
+        -155.64918293296745,
+        102.57356388237544
+      ]
+    },
+    {
+      "storage": 0.2,
+      "target": 1.0,
+      "dbh": 20.0,
+      "age": 30.0,
+      "btran": 0.1,
+      "mean_temp": 298.15,
+      "habit": 1,
+      "status": 2,
+      "model": 1,
+      "root": [
+        0.1,
+        0.2,
+        0.3,
+        0.4
+      ],
+      "soil": [
+        298.15,
+        298.15,
+        270.0,
+        298.15
+      ],
+      "parameters": {
+        "background": 0.02,
+        "hydraulic_scalar": 0.1,
+        "hydraulic_threshold": 0.2,
+        "starvation_scalar": 0.3,
+        "starvation_threshold": 0.5,
+        "cold_scalar": 0.2,
+        "freezing_tolerance": -5.0,
+        "size_rate": 0.1,
+        "size_inflection": 40.0,
+        "age_rate": 0.05,
+        "age_inflection": 80.0
+      },
+      "population": {
+        "number": 104.0,
+        "canopy_layer": 1,
+        "woody": true,
+        "disturbance_fraction": 0.3,
+        "years_per_day": 0.0027397260273972603,
+        "logging_fraction": 0.0
+      },
+      "expected": [
+        0.02,
+        0.18,
+        0.0,
+        0.0,
+        0.11920292202211755,
+        0.07585818002124355,
+        4.0,
+        270.0,
+        -28.760448228756683,
+        103.92120425142807
+      ]
+    },
+    {
+      "storage": 0.2,
+      "target": 1.0,
+      "dbh": 20.0,
+      "age": 30.0,
+      "btran": 0.1,
+      "mean_temp": 298.15,
+      "habit": 1,
+      "status": 2,
+      "model": 2,
+      "root": [
+        0.8,
+        0.1,
+        0.05,
+        0.05
+      ],
+      "soil": [
+        298.15,
+        268.0,
+        268.0,
+        268.0
+      ],
+      "parameters": {
+        "background": 0.02,
+        "hydraulic_scalar": 0.1,
+        "hydraulic_threshold": 0.2,
+        "starvation_scalar": 0.3,
+        "starvation_threshold": 0.5,
+        "cold_scalar": 0.2,
+        "freezing_tolerance": -5.0,
+        "size_rate": 0.1,
+        "size_inflection": 40.0,
+        "age_rate": 0.05,
+        "age_inflection": 80.0
+      },
+      "population": {
+        "number": 105.0,
+        "canopy_layer": 2,
+        "woody": true,
+        "disturbance_fraction": 0.3,
+        "years_per_day": 0.0027397260273972603,
+        "logging_fraction": 0.0
+      },
+      "expected": [
+        0.02,
+        0.20109601381069178,
+        0.05,
+        0.0,
+        0.11920292202211755,
+        0.07585818002124355,
+        1.0,
+        298.15,
+        -48.94649716467556,
+        104.86590000776802
+      ]
+    },
+    {
+      "storage": 0.2,
+      "target": 1.0,
+      "dbh": 20.0,
+      "age": 30.0,
+      "btran": 0.1,
+      "mean_temp": 298.15,
+      "habit": 1,
+      "status": 2,
+      "model": 1,
+      "root": [
+        0.1,
+        0.2,
+        0.3,
+        0.4
+      ],
+      "soil": [
+        298.15,
+        298.15,
+        298.15,
+        298.15
+      ],
+      "parameters": {
+        "background": 0.02,
+        "hydraulic_scalar": 0.1,
+        "hydraulic_threshold": 0.0,
+        "starvation_scalar": 0.3,
+        "starvation_threshold": 0.5,
+        "cold_scalar": 0.2,
+        "freezing_tolerance": -5.0,
+        "size_rate": 0.1,
+        "size_inflection": 40.0,
+        "age_rate": 0.05,
+        "age_inflection": 80.0
+      },
+      "population": {
+        "number": 106.0,
+        "canopy_layer": 1,
+        "woody": false,
+        "disturbance_fraction": 0.3,
+        "years_per_day": 0.0027397260273972603,
+        "logging_fraction": 0.0
+      },
+      "expected": [
+        0.02,
+        0.18,
+        0.0,
+        0.0,
+        0.11920292202211755,
+        0.07585818002124355,
+        4.0,
+        298.15,
+        -41.87647681659627,
+        105.88526992652987
+      ]
+    },
+    {
+      "storage": 0.2,
+      "target": 1.0,
+      "dbh": 20.0,
+      "age": 30.0,
+      "btran": 0.1,
+      "mean_temp": 298.15,
+      "habit": 1,
+      "status": 2,
+      "model": 2,
+      "root": [
+        0.1,
+        0.2,
+        0.3,
+        0.4
+      ],
+      "soil": [
+        271.15,
+        298.15,
+        298.15,
+        298.15
+      ],
+      "parameters": {
+        "background": 0.02,
+        "hydraulic_scalar": 0.1,
+        "hydraulic_threshold": 0.2,
+        "starvation_scalar": 0.3,
+        "starvation_threshold": 0.5,
+        "cold_scalar": 0.2,
+        "freezing_tolerance": -5.0,
+        "size_rate": 0.1,
+        "size_inflection": 40.0,
+        "age_rate": 0.05,
+        "age_inflection": 80.0
+      },
+      "population": {
+        "number": 107.0,
+        "canopy_layer": 2,
+        "woody": true,
+        "disturbance_fraction": 0.3,
+        "years_per_day": 0.0027397260273972603,
+        "logging_fraction": 0.0
+      },
+      "expected": [
+        0.02,
+        0.20109601381069178,
+        0.0,
+        0.0,
+        0.11920292202211755,
+        0.07585818002124355,
+        4.0,
+        271.15,
+        -44.52881139638366,
+        106.87800325644827
+      ]
+    },
+    {
+      "storage": 0.2,
+      "target": 1.0,
+      "dbh": 20.0,
+      "age": 30.0,
+      "btran": 0.1,
+      "mean_temp": 298.15,
+      "habit": 1,
+      "status": 2,
+      "model": 1,
+      "root": [
+        0.1,
+        0.2,
+        0.3,
+        0.4
+      ],
+      "soil": [
+        298.15,
+        298.15,
+        298.15,
+        298.15
+      ],
+      "parameters": {
+        "background": 0.02,
+        "hydraulic_scalar": 0.1,
+        "hydraulic_threshold": 0.2,
+        "starvation_scalar": 0.3,
+        "starvation_threshold": 0.5,
+        "cold_scalar": 0.2,
+        "freezing_tolerance": -5.0,
+        "size_rate": 0.1,
+        "size_inflection": 9.9e+32,
+        "age_rate": 0.05,
+        "age_inflection": 9.9e+32
+      },
+      "population": {
+        "number": 108.0,
+        "canopy_layer": 1,
+        "woody": true,
+        "disturbance_fraction": 0.3,
+        "years_per_day": 0.0027397260273972603,
+        "logging_fraction": 0.0
+      },
+      "expected": [
+        0.02,
+        0.18,
+        0.05,
+        0.0,
+        0.0,
+        0.0,
+        4.0,
+        298.15,
+        -18.899999999999995,
+        107.9482191780822
+      ]
+    },
+    {
+      "storage": 0.2,
+      "target": 1.0,
+      "dbh": 40.0,
+      "age": 80.0,
+      "btran": 0.1,
+      "mean_temp": 270.0,
+      "habit": 1,
+      "status": 2,
+      "model": 2,
+      "root": [
+        0.1,
+        0.2,
+        0.3,
+        0.4
+      ],
+      "soil": [
+        298.15,
+        298.15,
+        298.15,
+        298.15
+      ],
+      "parameters": {
+        "background": 0.02,
+        "hydraulic_scalar": 0.1,
+        "hydraulic_threshold": 0.2,
+        "starvation_scalar": 0.3,
+        "starvation_threshold": 0.5,
+        "cold_scalar": 0.2,
+        "freezing_tolerance": -5.0,
+        "size_rate": 0.1,
+        "size_inflection": 40.0,
+        "age_rate": 0.05,
+        "age_inflection": 80.0
+      },
+      "population": {
+        "number": 109.0,
+        "canopy_layer": 2,
+        "woody": false,
+        "disturbance_fraction": 0.3,
+        "years_per_day": 0.0027397260273972603,
+        "logging_fraction": 0.0
+      },
+      "expected": [
+        0.02,
+        0.20109601381069178,
+        0.05,
+        0.12599999999999908,
+        0.5,
+        0.5,
+        4.0,
+        298.15,
+        -152.2834655053653,
+        108.5827850260127
+      ]
+    },
+    {
+      "storage": -0.1,
+      "target": 1.0,
+      "dbh": 20.0,
+      "age": 30.0,
+      "btran": 0.1,
+      "mean_temp": 298.15,
+      "habit": 1,
+      "status": 2,
+      "model": 1,
+      "root": [
+        0.1,
+        0.2,
+        0.3,
+        0.4
+      ],
+      "soil": [
+        298.15,
+        298.15,
+        298.15,
+        298.15
+      ],
+      "parameters": {
+        "background": 0.02,
+        "hydraulic_scalar": 0.1,
+        "hydraulic_threshold": 0.2,
+        "starvation_scalar": 0.3,
+        "starvation_threshold": 0.5,
+        "cold_scalar": 0.2,
+        "freezing_tolerance": -5.0,
+        "size_rate": 0.1,
+        "size_inflection": 40.0,
+        "age_rate": 0.05,
+        "age_inflection": 80.0
+      },
+      "population": {
+        "number": 110.0,
+        "canopy_layer": 1,
+        "woody": true,
+        "disturbance_fraction": 0.3,
+        "years_per_day": 0.0027397260273972603,
+        "logging_fraction": 0.0
+      },
+      "expected": [
+        0.02,
+        0.3,
+        0.05,
+        0.0,
+        0.11920292202211755,
+        0.07585818002124355,
+        4.0,
+        298.15,
+        -43.509704857338804,
+        109.88079532915798
+      ]
+    },
+    {
+      "storage": 100.0,
+      "target": 0.0,
+      "dbh": 20.0,
+      "age": 30.0,
+      "btran": 0.1,
+      "mean_temp": 298.15,
+      "habit": 1,
+      "status": 2,
+      "model": 2,
+      "root": [
+        0.1,
+        0.2,
+        0.3,
+        0.4
+      ],
+      "soil": [
+        298.15,
+        298.15,
+        298.15,
+        298.15
+      ],
+      "parameters": {
+        "background": 0.02,
+        "hydraulic_scalar": 0.1,
+        "hydraulic_threshold": 0.2,
+        "starvation_scalar": 0.3,
+        "starvation_threshold": 0.5,
+        "cold_scalar": 0.2,
+        "freezing_tolerance": -5.0,
+        "size_rate": 0.1,
+        "size_inflection": 40.0,
+        "age_rate": 0.05,
+        "age_inflection": 80.0
+      },
+      "population": {
+        "number": 111.0,
+        "canopy_layer": 2,
+        "woody": true,
+        "disturbance_fraction": 0.3,
+        "years_per_day": 0.0027397260273972603,
+        "logging_fraction": 0.0
+      },
+      "expected": [
+        0.02,
+        0.0,
+        0.05,
+        0.0,
+        0.11920292202211755,
+        0.07585818002124355,
+        4.0,
+        298.15,
+        -29.42178232681308,
+        110.91939237718681
+      ]
+    }
+  ]
+}

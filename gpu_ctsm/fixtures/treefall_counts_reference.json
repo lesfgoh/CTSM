@@ -1,0 +1,325 @@
+{
+  "metadata": {
+    "sources": {
+      "src/fates/biogeochem/EDPatchDynamicsMod.F90": "59017fc897aa45de4bc482ac79b72c68a077b000897521d1f78805c81c2e5fe0",
+      "src/fates/biogeochem/EDMortalityFunctionsMod.F90": "33295663fdc3795b250ed7d32b4f869235a63047a40b1d5cdb2d71d7599404b5"
+    },
+    "compiler": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0"
+  },
+  "cases": [
+    {
+      "layer": 1,
+      "woody": 0,
+      "rate": 0.1,
+      "fraction": 0.8,
+      "understory": 0.3,
+      "number": 10.0,
+      "frequency": 0.0027397260273972603,
+      "donation": 20.0,
+      "area": 100.0,
+      "crown_area": 2.0,
+      "expected": [
+        9.997808219178083,
+        0.0,
+        0.0021917808219178085,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "layer": 1,
+      "woody": 1,
+      "rate": 0.1,
+      "fraction": 0.8,
+      "understory": 0.3,
+      "number": 10.0,
+      "frequency": 0.0027397260273972603,
+      "donation": 20.0,
+      "area": 100.0,
+      "crown_area": 2.0,
+      "expected": [
+        9.997808219178083,
+        0.0,
+        0.0021917808219178085,
+        0.0,
+        4.383561643835617e-06,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "layer": 2,
+      "woody": 0,
+      "rate": 0.1,
+      "fraction": 0.8,
+      "understory": 0.3,
+      "number": 10.0,
+      "frequency": 0.0027397260273972603,
+      "donation": 20.0,
+      "area": 100.0,
+      "crown_area": 2.0,
+      "expected": [
+        8.0,
+        2.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "layer": 2,
+      "woody": 1,
+      "rate": 0.1,
+      "fraction": 0.8,
+      "understory": 0.3,
+      "number": 10.0,
+      "frequency": 0.0027397260273972603,
+      "donation": 20.0,
+      "area": 100.0,
+      "crown_area": 2.0,
+      "expected": [
+        8.0,
+        1.4,
+        0.6000000000000001,
+        219.0,
+        0.0,
+        1.0416666666666667e-06,
+        6.944444444444444e-07
+      ]
+    },
+    {
+      "layer": 1,
+      "woody": 1,
+      "rate": 2.0,
+      "fraction": 0.8,
+      "understory": 0.3,
+      "number": 10.0,
+      "frequency": 0.0027397260273972603,
+      "donation": 20.0,
+      "area": 100.0,
+      "crown_area": 2.0,
+      "expected": [
+        9.956164383561644,
+        0.0,
+        0.04383561643835617,
+        0.0,
+        4.383561643835617e-05,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "layer": 1,
+      "woody": 1,
+      "rate": 365.0,
+      "fraction": 0.8,
+      "understory": 0.3,
+      "number": 10.0,
+      "frequency": 0.0027397260273972603,
+      "donation": 20.0,
+      "area": 100.0,
+      "crown_area": 2.0,
+      "expected": [
+        1.9999999999999996,
+        0.0,
+        8.0,
+        0.0,
+        4.383561643835617e-05,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "layer": 1,
+      "woody": 1,
+      "rate": 730.0,
+      "fraction": 0.8,
+      "understory": 0.3,
+      "number": 10.0,
+      "frequency": 0.0027397260273972603,
+      "donation": 20.0,
+      "area": 100.0,
+      "crown_area": 2.0,
+      "expected": [
+        1.9999999999999996,
+        0.0,
+        10.0,
+        0.0,
+        4.383561643835617e-05,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "layer": 1,
+      "woody": 1,
+      "rate": 730.0,
+      "fraction": 1.0,
+      "understory": 0.3,
+      "number": 10.0,
+      "frequency": 0.0027397260273972603,
+      "donation": 20.0,
+      "area": 100.0,
+      "crown_area": 2.0,
+      "expected": [
+        0.0,
+        0.0,
+        10.0,
+        0.0,
+        5.479452054794521e-05,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "layer": 1,
+      "woody": 1,
+      "rate": 0.1,
+      "fraction": 0.0,
+      "understory": 0.3,
+      "number": 10.0,
+      "frequency": 0.0027397260273972603,
+      "donation": 20.0,
+      "area": 100.0,
+      "crown_area": 2.0,
+      "expected": [
+        10.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "layer": 2,
+      "woody": 1,
+      "rate": 0.1,
+      "fraction": 0.8,
+      "understory": 0.0,
+      "number": 10.0,
+      "frequency": 0.0027397260273972603,
+      "donation": 20.0,
+      "area": 100.0,
+      "crown_area": 2.0,
+      "expected": [
+        8.0,
+        2.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "layer": 2,
+      "woody": 1,
+      "rate": 0.1,
+      "fraction": 0.8,
+      "understory": 1.0,
+      "number": 10.0,
+      "frequency": 0.0027397260273972603,
+      "donation": 20.0,
+      "area": 100.0,
+      "crown_area": 2.0,
+      "expected": [
+        8.0,
+        0.0,
+        2.0,
+        730.0,
+        0.0,
+        3.4722222222222224e-06,
+        2.314814814814815e-06
+      ]
+    },
+    {
+      "layer": 2,
+      "woody": 1,
+      "rate": 0.1,
+      "fraction": 0.8,
+      "understory": 0.3,
+      "number": 0.0,
+      "frequency": 0.0027397260273972603,
+      "donation": 20.0,
+      "area": 100.0,
+      "crown_area": 2.0,
+      "expected": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "caps": [
+    {
+      "rates": [
+        0.2,
+        0.3,
+        0.1,
+        0.0
+      ],
+      "landuse": [
+        0.1,
+        0.0
+      ],
+      "expected": [
+        0.2,
+        0.3,
+        0.1,
+        0.0,
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "rates": [
+        0.8,
+        0.5,
+        0.2,
+        0.1
+      ],
+      "landuse": [
+        0.3,
+        0.4
+      ],
+      "expected": [
+        0.34747826086956524,
+        0.21717391304347827,
+        0.08686956521739131,
+        0.043434782608695655,
+        0.13030434782608696,
+        0.17373913043478262
+      ]
+    },
+    {
+      "rates": [
+        0.999,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "landuse": [
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.999,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ]
+}

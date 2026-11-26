@@ -1,0 +1,946 @@
+{
+  "metadata": {
+    "source": "src/biogeophys/SurfaceRadiationMod.F90",
+    "source_sha256": "249bb7441a2a66fa549b3c5391999d2fe2760817908c8f58bf97670c64be3030",
+    "compiler": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0",
+    "boundary": "Unchanged SurfaceRadiation snow-layer redistribution, supplied absorption factors/streams/totals and current snl; no snow heat or host state advance."
+  },
+  "cases": [
+    {
+      "absorption": [
+        [
+          [
+            0.3,
+            0.3
+          ],
+          [
+            0.3,
+            0.3
+          ]
+        ],
+        [
+          [
+            0.4,
+            0.4
+          ],
+          [
+            0.4,
+            0.4
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.3,
+            0.3
+          ],
+          [
+            0.3,
+            0.3
+          ]
+        ]
+      ],
+      "cached_active": [
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "active": [
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "direct": [
+        100.0,
+        50.0
+      ],
+      "diffuse": [
+        20.0,
+        30.0
+      ],
+      "ground_absorbed": 180.0,
+      "snow_absorbed": 200.0,
+      "snow_depth": 0.2,
+      "subgrid_fluxes": true,
+      "lake": false,
+      "expected": {
+        "absorbed": [
+          0.0,
+          0.0,
+          0.0,
+          60.0,
+          80.0,
+          60.0
+        ],
+        "cached_active_sum": 200.0,
+        "subsurface_fraction": 0.7,
+        "penetrating": 120.0
+      }
+    },
+    {
+      "absorption": [
+        [
+          [
+            0.3,
+            0.3
+          ],
+          [
+            0.3,
+            0.3
+          ]
+        ],
+        [
+          [
+            0.4,
+            0.4
+          ],
+          [
+            0.4,
+            0.4
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.3,
+            0.3
+          ],
+          [
+            0.3,
+            0.3
+          ]
+        ]
+      ],
+      "cached_active": [
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "active": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "direct": [
+        100.0,
+        50.0
+      ],
+      "diffuse": [
+        20.0,
+        30.0
+      ],
+      "ground_absorbed": 180.0,
+      "snow_absorbed": 200.0,
+      "snow_depth": 0.2,
+      "subgrid_fluxes": true,
+      "lake": false,
+      "expected": {
+        "absorbed": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          120.0,
+          80.0
+        ],
+        "cached_active_sum": 140.0,
+        "subsurface_fraction": 0.42857142857142855,
+        "penetrating": 60.0
+      }
+    },
+    {
+      "absorption": [
+        [
+          [
+            0.7,
+            0.7
+          ],
+          [
+            0.7,
+            0.7
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.3,
+            0.3
+          ],
+          [
+            0.3,
+            0.3
+          ]
+        ]
+      ],
+      "cached_active": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "active": [
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "direct": [
+        100.0,
+        50.0
+      ],
+      "diffuse": [
+        20.0,
+        30.0
+      ],
+      "ground_absorbed": 180.0,
+      "snow_absorbed": 200.0,
+      "snow_depth": 0.2,
+      "subgrid_fluxes": true,
+      "lake": false,
+      "expected": {
+        "absorbed": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          140.0,
+          60.0
+        ],
+        "cached_active_sum": 200.0,
+        "subsurface_fraction": 1.0,
+        "penetrating": 180.0
+      }
+    },
+    {
+      "absorption": [
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "cached_active": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "active": [
+        true,
+        true,
+        true,
+        false,
+        false
+      ],
+      "direct": [
+        100.0,
+        50.0
+      ],
+      "diffuse": [
+        20.0,
+        30.0
+      ],
+      "ground_absorbed": 180.0,
+      "snow_absorbed": 200.0,
+      "snow_depth": 0.2,
+      "subgrid_fluxes": true,
+      "lake": false,
+      "expected": {
+        "absorbed": [
+          0.0,
+          0.0,
+          150.0,
+          50.0,
+          0.0,
+          0.0
+        ],
+        "cached_active_sum": 0.0,
+        "subsurface_fraction": 0.0,
+        "penetrating": 30.0
+      }
+    },
+    {
+      "absorption": [
+        [
+          [
+            0.3,
+            0.3
+          ],
+          [
+            0.3,
+            0.3
+          ]
+        ],
+        [
+          [
+            0.4,
+            0.4
+          ],
+          [
+            0.4,
+            0.4
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.3,
+            0.3
+          ],
+          [
+            0.3,
+            0.3
+          ]
+        ]
+      ],
+      "cached_active": [
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "active": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "direct": [
+        100.0,
+        50.0
+      ],
+      "diffuse": [
+        20.0,
+        30.0
+      ],
+      "ground_absorbed": 200.0,
+      "snow_absorbed": 200.0,
+      "snow_depth": 0.0,
+      "subgrid_fluxes": true,
+      "lake": false,
+      "expected": {
+        "absorbed": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          200.0
+        ],
+        "cached_active_sum": 200.0,
+        "subsurface_fraction": 0.0,
+        "penetrating": 0.0
+      }
+    },
+    {
+      "absorption": [
+        [
+          [
+            0.3,
+            0.3
+          ],
+          [
+            0.3,
+            0.3
+          ]
+        ],
+        [
+          [
+            0.4,
+            0.4
+          ],
+          [
+            0.4,
+            0.4
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.3,
+            0.3
+          ],
+          [
+            0.3,
+            0.3
+          ]
+        ]
+      ],
+      "cached_active": [
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "active": [
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "direct": [
+        100.0,
+        50.0
+      ],
+      "diffuse": [
+        20.0,
+        30.0
+      ],
+      "ground_absorbed": 200.0,
+      "snow_absorbed": 200.0,
+      "snow_depth": 0.05,
+      "subgrid_fluxes": false,
+      "lake": false,
+      "expected": {
+        "absorbed": [
+          0.0,
+          0.0,
+          0.0,
+          150.0,
+          50.0,
+          0.0
+        ],
+        "cached_active_sum": 200.0,
+        "subsurface_fraction": 0.7,
+        "penetrating": 50.0
+      }
+    },
+    {
+      "absorption": [
+        [
+          [
+            0.7,
+            0.7
+          ],
+          [
+            0.7,
+            0.7
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.3,
+            0.3
+          ],
+          [
+            0.3,
+            0.3
+          ]
+        ]
+      ],
+      "cached_active": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "active": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "direct": [
+        100.0,
+        50.0
+      ],
+      "diffuse": [
+        20.0,
+        30.0
+      ],
+      "ground_absorbed": 200.0,
+      "snow_absorbed": 200.0,
+      "snow_depth": 0.05,
+      "subgrid_fluxes": false,
+      "lake": false,
+      "expected": {
+        "absorbed": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          200.0,
+          0.0
+        ],
+        "cached_active_sum": 200.0,
+        "subsurface_fraction": 0.3,
+        "penetrating": 0.0
+      }
+    },
+    {
+      "absorption": [
+        [
+          [
+            0.3,
+            0.3
+          ],
+          [
+            0.3,
+            0.3
+          ]
+        ],
+        [
+          [
+            0.4,
+            0.4
+          ],
+          [
+            0.4,
+            0.4
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.3,
+            0.3
+          ],
+          [
+            0.3,
+            0.3
+          ]
+        ]
+      ],
+      "cached_active": [
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "active": [
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "direct": [
+        100.0,
+        50.0
+      ],
+      "diffuse": [
+        20.0,
+        30.0
+      ],
+      "ground_absorbed": 200.0,
+      "snow_absorbed": 200.0,
+      "snow_depth": 0.05,
+      "subgrid_fluxes": true,
+      "lake": true,
+      "expected": {
+        "absorbed": [
+          0.0,
+          0.0,
+          0.0,
+          150.0,
+          50.0,
+          0.0
+        ],
+        "cached_active_sum": 200.0,
+        "subsurface_fraction": 0.7,
+        "penetrating": 50.0
+      }
+    },
+    {
+      "absorption": [
+        [
+          [
+            0.3,
+            0.3
+          ],
+          [
+            0.3,
+            0.3
+          ]
+        ],
+        [
+          [
+            0.4,
+            0.4
+          ],
+          [
+            0.4,
+            0.4
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.3,
+            0.3
+          ],
+          [
+            0.3,
+            0.3
+          ]
+        ]
+      ],
+      "cached_active": [
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "active": [
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "direct": [
+        100.0,
+        50.0
+      ],
+      "diffuse": [
+        20.0,
+        30.0
+      ],
+      "ground_absorbed": 200.0,
+      "snow_absorbed": 200.0,
+      "snow_depth": 0.1,
+      "subgrid_fluxes": false,
+      "lake": false,
+      "expected": {
+        "absorbed": [
+          0.0,
+          0.0,
+          0.0,
+          60.0,
+          80.0,
+          60.0
+        ],
+        "cached_active_sum": 200.0,
+        "subsurface_fraction": 0.7,
+        "penetrating": 140.0
+      }
+    }
+  ]
+}

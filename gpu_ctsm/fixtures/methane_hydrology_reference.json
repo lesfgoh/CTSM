@@ -1,0 +1,334 @@
+{
+  "scope": "Native get_jwt loop and TWS diagnosis/clamping expressions, stream coefficients explicit",
+  "ctsm_revision": "f302090baae41eb99907df4e223fae2e0cc4ed3a",
+  "source_sha256": {
+    "src/biogeochem/ch4Mod.F90": "453c96040134602d4884d2f706c2339aecd2aed95d5370c73e47fcc130dd0515",
+    "src/cpl/share_esmf/ch4FInundatedStreamType.F90": "6aa0b9ed33d3dbf7757f90f79136a60b4b8a5bc4f29836f41db5deeb11a2abf7"
+  },
+  "compiler": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0",
+  "water_table": [
+    {
+      "name": "ordinary_crossing",
+      "temperature": [
+        280.0,
+        280.0,
+        280.0,
+        280.0
+      ],
+      "water_volume": [
+        0.1,
+        0.2,
+        0.5,
+        0.5
+      ],
+      "porosity": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "saturation_threshold": 0.9,
+      "expected": [
+        2,
+        4
+      ]
+    },
+    {
+      "name": "all_saturated",
+      "temperature": [
+        280.0,
+        280.0,
+        280.0,
+        280.0
+      ],
+      "water_volume": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "porosity": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "saturation_threshold": 0.9,
+      "expected": [
+        0,
+        4
+      ]
+    },
+    {
+      "name": "all_unsaturated",
+      "temperature": [
+        280.0,
+        280.0,
+        280.0,
+        280.0
+      ],
+      "water_volume": [
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "porosity": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "saturation_threshold": 0.9,
+      "expected": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "equality_is_not_saturated",
+      "temperature": [
+        280.0,
+        280.0,
+        280.0,
+        280.0
+      ],
+      "water_volume": [
+        0.45,
+        0.45,
+        0.45,
+        0.45
+      ],
+      "porosity": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "saturation_threshold": 0.9,
+      "expected": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "freezing_equality_is_permeable",
+      "temperature": [
+        273.15,
+        273.15,
+        273.15,
+        273.15
+      ],
+      "water_volume": [
+        0.1,
+        0.2,
+        0.5,
+        0.5
+      ],
+      "porosity": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "saturation_threshold": 0.9,
+      "expected": [
+        2,
+        4
+      ]
+    },
+    {
+      "name": "shallowest_frozen_saturated_perch",
+      "temperature": [
+        280.0,
+        260.0,
+        280.0,
+        260.0
+      ],
+      "water_volume": [
+        0.1,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "porosity": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "saturation_threshold": 0.9,
+      "expected": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "crossing_above_frozen_perch",
+      "temperature": [
+        280.0,
+        280.0,
+        260.0,
+        280.0
+      ],
+      "water_volume": [
+        0.1,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "porosity": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "saturation_threshold": 0.9,
+      "expected": [
+        1,
+        2
+      ]
+    },
+    {
+      "name": "frozen_top_saturated",
+      "temperature": [
+        260.0,
+        280.0,
+        280.0,
+        280.0
+      ],
+      "water_volume": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "porosity": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "saturation_threshold": 0.9,
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "frozen_dry_layer_does_not_perch",
+      "temperature": [
+        280.0,
+        260.0,
+        280.0,
+        280.0
+      ],
+      "water_volume": [
+        0.1,
+        0.2,
+        0.5,
+        0.5
+      ],
+      "porosity": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "saturation_threshold": 0.9,
+      "expected": [
+        2,
+        4
+      ]
+    },
+    {
+      "name": "deepest_of_multiple_crossings",
+      "temperature": [
+        280.0,
+        280.0,
+        280.0,
+        280.0
+      ],
+      "water_volume": [
+        0.1,
+        0.5,
+        0.1,
+        0.5
+      ],
+      "porosity": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "saturation_threshold": 0.9,
+      "expected": [
+        3,
+        4
+      ]
+    },
+    {
+      "name": "threshold_equality_prevents_crossing",
+      "temperature": [
+        280.0,
+        280.0,
+        280.0,
+        280.0
+      ],
+      "water_volume": [
+        0.1,
+        0.45,
+        0.5,
+        0.5
+      ],
+      "porosity": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "saturation_threshold": 0.9,
+      "expected": [
+        4,
+        4
+      ]
+    }
+  ],
+  "tws": [
+    {
+      "name": "ordinary_tws",
+      "total_water_storage": 1000.0,
+      "slope": 0.0001,
+      "intercept": -0.05,
+      "expected": 0.05
+    },
+    {
+      "name": "lower_clamp",
+      "total_water_storage": 100.0,
+      "slope": 0.0001,
+      "intercept": -0.05,
+      "expected": 0.0
+    },
+    {
+      "name": "upper_clamp",
+      "total_water_storage": 20000.0,
+      "slope": 0.0001,
+      "intercept": -0.05,
+      "expected": 1.0
+    },
+    {
+      "name": "zero_slope",
+      "total_water_storage": 1000.0,
+      "slope": 0.0,
+      "intercept": 0.2,
+      "expected": 0.2
+    },
+    {
+      "name": "negative_slope",
+      "total_water_storage": 1000.0,
+      "slope": -0.0001,
+      "intercept": 0.5,
+      "expected": 0.4
+    }
+  ]
+}

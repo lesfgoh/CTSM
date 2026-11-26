@@ -1,0 +1,15 @@
+................F
+=================================== FAILURES ===================================
+_____ test_high_rate_source_cap_mismatch_is_visible_not_silently_corrected _____
+
+    def test_high_rate_source_cap_mismatch_is_visible_not_silently_corrected():
+        case=REFERENCE['cases'][6];out=run(case)
+        assert not out.valid and out.residual[0]>0.
+>       assert out.remaining[0]==2. and out.dead[0]==10.
+E       assert (Array(2., dtype=float64) == 2.0)
+
+tests/test_treefall_counts.py:59: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_treefall_counts.py::test_high_rate_source_cap_mismatch_is_visible_not_silently_corrected
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 16 passed in 1.86s

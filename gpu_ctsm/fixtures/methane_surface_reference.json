@@ -1,0 +1,688 @@
+{
+  "scope": "Native surface_layer_oxid subroutine plus source resize/competition block; source error inequalities recorded as validity",
+  "ctsm_revision": "f302090baae41eb99907df4e223fae2e0cc4ed3a",
+  "source_sha256": {
+    "src/biogeochem/ch4Mod.F90": "453c96040134602d4884d2f706c2339aecd2aed95d5370c73e47fcc130dd0515",
+    "src/main/clm_varcon.F90": "80c988f8e0d8d7d1eadf168d23f09c18b8d74ab498ceac571a26e087991dc43f",
+    "tools/mksurfdata_esmf/src/shr_kind_mod.F90": "66f7f317c05b5cdda168829b840b5427466e2cdd14c62088740fcf48e4e7cb28",
+    "tools/mksurfdata_esmf/src/shr_const_mod.F90": "fce54a60235a4244d00236ef9f8d9be95fe445f0666122225e0032c965af5d97"
+  },
+  "compiler": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0",
+  "cases": [
+    {
+      "name": "ordinary_resizing",
+      "methane": 0.01,
+      "oxygen": 0.1,
+      "thickness": 0.05,
+      "porosity": 0.45,
+      "saturated_suction": 100.0,
+      "exponent": 4.0,
+      "water_volume": 0.3,
+      "potential": -1000.0,
+      "temperature": 290.0,
+      "microtopography_sigma": 0.05,
+      "surface_water": 20.0,
+      "bubbles": 0.0,
+      "jwt": 1,
+      "timestep": 1800.0,
+      "saturated": false,
+      "maximum_saturated": 1.25e-05,
+      "methane_half_saturated": 0.01,
+      "q10": 2.0,
+      "critical_potential": -200000.0,
+      "oxygen_half": 0.02,
+      "methane_half_unsaturated": 0.001,
+      "maximum_unsaturated": 1.25e-06,
+      "expected": {
+        "state": [
+          0.0038461538461538455,
+          0.03846153846153846,
+          0.13000000000000003
+        ],
+        "potential": [
+          7.56926863206668e-08,
+          1.513853726413336e-07
+        ],
+        "oxidation": [
+          7.56926863206668e-08,
+          1.513853726413336e-07
+        ],
+        "stress": [
+          1.0,
+          1.0
+        ],
+        "valid": true
+      }
+    },
+    {
+      "name": "bubble_input_at_soil_surface",
+      "methane": 0.01,
+      "oxygen": 0.1,
+      "thickness": 0.05,
+      "porosity": 0.45,
+      "saturated_suction": 100.0,
+      "exponent": 4.0,
+      "water_volume": 0.3,
+      "potential": -1000.0,
+      "temperature": 290.0,
+      "microtopography_sigma": 0.05,
+      "surface_water": 20.0,
+      "bubbles": 1e-05,
+      "jwt": 0,
+      "timestep": 1800.0,
+      "saturated": false,
+      "maximum_saturated": 1.25e-05,
+      "methane_half_saturated": 0.01,
+      "q10": 2.0,
+      "critical_potential": -200000.0,
+      "oxygen_half": 0.02,
+      "methane_half_unsaturated": 0.001,
+      "maximum_unsaturated": 1.25e-06,
+      "expected": {
+        "state": [
+          0.0038461538461538455,
+          0.03846153846153846,
+          0.13000000000000003
+        ],
+        "potential": [
+          1.2633812779991342e-07,
+          2.5267625559982684e-07
+        ],
+        "oxidation": [
+          1.2633812779991342e-07,
+          2.5267625559982684e-07
+        ],
+        "stress": [
+          1.0,
+          1.0
+        ],
+        "valid": true
+      }
+    },
+    {
+      "name": "shrinking_layer",
+      "methane": 0.01,
+      "oxygen": 0.1,
+      "thickness": 0.3,
+      "porosity": 0.45,
+      "saturated_suction": 100.0,
+      "exponent": 4.0,
+      "water_volume": 0.3,
+      "potential": -1000.0,
+      "temperature": 290.0,
+      "microtopography_sigma": 0.05,
+      "surface_water": 200.0,
+      "bubbles": 0.0,
+      "jwt": 1,
+      "timestep": 1800.0,
+      "saturated": false,
+      "maximum_saturated": 1.25e-05,
+      "methane_half_saturated": 0.01,
+      "q10": 2.0,
+      "critical_potential": -200000.0,
+      "oxygen_half": 0.02,
+      "methane_half_unsaturated": 0.001,
+      "maximum_unsaturated": 1.25e-06,
+      "expected": {
+        "state": [
+          0.05999999999999999,
+          0.6,
+          0.05
+        ],
+        "potential": [
+          7.56926863206668e-08,
+          1.513853726413336e-07
+        ],
+        "oxidation": [
+          7.56926863206668e-08,
+          1.513853726413336e-07
+        ],
+        "stress": [
+          1.0,
+          1.0
+        ],
+        "valid": true
+      }
+    },
+    {
+      "name": "minimum_unsaturated_thickness",
+      "methane": 0.01,
+      "oxygen": 0.1,
+      "thickness": 0.05,
+      "porosity": 0.45,
+      "saturated_suction": 100.0,
+      "exponent": 4.0,
+      "water_volume": 0.3,
+      "potential": -1000.0,
+      "temperature": 290.0,
+      "microtopography_sigma": 0.0,
+      "surface_water": 20.0,
+      "bubbles": 0.0,
+      "jwt": 1,
+      "timestep": 1800.0,
+      "saturated": false,
+      "maximum_saturated": 1.25e-05,
+      "methane_half_saturated": 0.01,
+      "q10": 2.0,
+      "critical_potential": -200000.0,
+      "oxygen_half": 0.02,
+      "methane_half_unsaturated": 0.001,
+      "maximum_unsaturated": 1.25e-06,
+      "expected": {
+        "state": [
+          0.01,
+          0.1,
+          0.05
+        ],
+        "potential": [
+          7.56926863206668e-08,
+          1.513853726413336e-07
+        ],
+        "oxidation": [
+          7.56926863206668e-08,
+          1.513853726413336e-07
+        ],
+        "stress": [
+          1.0,
+          1.0
+        ],
+        "valid": true
+      }
+    },
+    {
+      "name": "saturated_minimum_water_layer",
+      "methane": 0.01,
+      "oxygen": 0.1,
+      "thickness": 0.05,
+      "porosity": 0.45,
+      "saturated_suction": 100.0,
+      "exponent": 4.0,
+      "water_volume": 0.3,
+      "potential": -1000.0,
+      "temperature": 290.0,
+      "microtopography_sigma": 0.05,
+      "surface_water": 0.0,
+      "bubbles": 0.0,
+      "jwt": 0,
+      "timestep": 1800.0,
+      "saturated": true,
+      "maximum_saturated": 1.25e-05,
+      "methane_half_saturated": 0.01,
+      "q10": 2.0,
+      "critical_potential": -200000.0,
+      "oxygen_half": 0.02,
+      "methane_half_unsaturated": 0.001,
+      "maximum_unsaturated": 1.25e-06,
+      "expected": {
+        "state": [
+          0.05,
+          0.5,
+          0.01
+        ],
+        "potential": [
+          0.0,
+          0.0
+        ],
+        "oxidation": [
+          0.0,
+          0.0
+        ],
+        "stress": [
+          1.0,
+          1.0
+        ],
+        "valid": true
+      }
+    },
+    {
+      "name": "saturated_pond_growth",
+      "methane": 0.01,
+      "oxygen": 0.1,
+      "thickness": 0.05,
+      "porosity": 0.45,
+      "saturated_suction": 100.0,
+      "exponent": 4.0,
+      "water_volume": 0.3,
+      "potential": -1000.0,
+      "temperature": 290.0,
+      "microtopography_sigma": 0.05,
+      "surface_water": 200.0,
+      "bubbles": 0.0,
+      "jwt": 0,
+      "timestep": 1800.0,
+      "saturated": true,
+      "maximum_saturated": 1.25e-05,
+      "methane_half_saturated": 0.01,
+      "q10": 2.0,
+      "critical_potential": -200000.0,
+      "oxygen_half": 0.02,
+      "methane_half_unsaturated": 0.001,
+      "maximum_unsaturated": 1.25e-06,
+      "expected": {
+        "state": [
+          0.0025,
+          0.025,
+          0.2
+        ],
+        "potential": [
+          0.0,
+          0.0
+        ],
+        "oxidation": [
+          0.0,
+          0.0
+        ],
+        "stress": [
+          1.0,
+          1.0
+        ],
+        "valid": true
+      }
+    },
+    {
+      "name": "freezing_cutoff",
+      "methane": 0.01,
+      "oxygen": 0.1,
+      "thickness": 0.05,
+      "porosity": 0.45,
+      "saturated_suction": 100.0,
+      "exponent": 4.0,
+      "water_volume": 0.3,
+      "potential": -1000.0,
+      "temperature": 273.15,
+      "microtopography_sigma": 0.05,
+      "surface_water": 20.0,
+      "bubbles": 0.0,
+      "jwt": 1,
+      "timestep": 1800.0,
+      "saturated": false,
+      "maximum_saturated": 1.25e-05,
+      "methane_half_saturated": 0.01,
+      "q10": 2.0,
+      "critical_potential": -200000.0,
+      "oxygen_half": 0.02,
+      "methane_half_unsaturated": 0.001,
+      "maximum_unsaturated": 1.25e-06,
+      "expected": {
+        "state": [
+          0.0038461538461538455,
+          0.03846153846153846,
+          0.13000000000000003
+        ],
+        "potential": [
+          0.0,
+          0.0
+        ],
+        "oxidation": [
+          0.0,
+          0.0
+        ],
+        "stress": [
+          1.0,
+          1.0
+        ],
+        "valid": true
+      }
+    },
+    {
+      "name": "zero_oxygen",
+      "methane": 0.01,
+      "oxygen": 0.0,
+      "thickness": 0.05,
+      "porosity": 0.45,
+      "saturated_suction": 100.0,
+      "exponent": 4.0,
+      "water_volume": 0.3,
+      "potential": -1000.0,
+      "temperature": 290.0,
+      "microtopography_sigma": 0.05,
+      "surface_water": 20.0,
+      "bubbles": 0.0,
+      "jwt": 1,
+      "timestep": 1800.0,
+      "saturated": false,
+      "maximum_saturated": 1.25e-05,
+      "methane_half_saturated": 0.01,
+      "q10": 2.0,
+      "critical_potential": -200000.0,
+      "oxygen_half": 0.02,
+      "methane_half_unsaturated": 0.001,
+      "maximum_unsaturated": 1.25e-06,
+      "expected": {
+        "state": [
+          0.0038461538461538455,
+          0.0,
+          0.13000000000000003
+        ],
+        "potential": [
+          0.0,
+          0.0
+        ],
+        "oxidation": [
+          0.0,
+          0.0
+        ],
+        "stress": [
+          1.0,
+          1.0
+        ],
+        "valid": true
+      }
+    },
+    {
+      "name": "zero_methane",
+      "methane": 0.0,
+      "oxygen": 0.1,
+      "thickness": 0.05,
+      "porosity": 0.45,
+      "saturated_suction": 100.0,
+      "exponent": 4.0,
+      "water_volume": 0.3,
+      "potential": -1000.0,
+      "temperature": 290.0,
+      "microtopography_sigma": 0.05,
+      "surface_water": 20.0,
+      "bubbles": 0.0,
+      "jwt": 1,
+      "timestep": 1800.0,
+      "saturated": false,
+      "maximum_saturated": 1.25e-05,
+      "methane_half_saturated": 0.01,
+      "q10": 2.0,
+      "critical_potential": -200000.0,
+      "oxygen_half": 0.02,
+      "methane_half_unsaturated": 0.001,
+      "maximum_unsaturated": 1.25e-06,
+      "expected": {
+        "state": [
+          0.0,
+          0.03846153846153846,
+          0.13000000000000003
+        ],
+        "potential": [
+          0.0,
+          0.0
+        ],
+        "oxidation": [
+          0.0,
+          0.0
+        ],
+        "stress": [
+          1.0,
+          1.0
+        ],
+        "valid": true
+      }
+    },
+    {
+      "name": "dry_surface",
+      "methane": 0.01,
+      "oxygen": 0.1,
+      "thickness": 0.05,
+      "porosity": 0.45,
+      "saturated_suction": 100.0,
+      "exponent": 4.0,
+      "water_volume": 0.0,
+      "potential": -1000.0,
+      "temperature": 290.0,
+      "microtopography_sigma": 0.05,
+      "surface_water": 20.0,
+      "bubbles": 0.0,
+      "jwt": 1,
+      "timestep": 1800.0,
+      "saturated": false,
+      "maximum_saturated": 1.25e-05,
+      "methane_half_saturated": 0.01,
+      "q10": 2.0,
+      "critical_potential": -200000.0,
+      "oxygen_half": 0.02,
+      "methane_half_unsaturated": 0.001,
+      "maximum_unsaturated": 1.25e-06,
+      "expected": {
+        "state": [
+          0.0038461538461538455,
+          0.03846153846153846,
+          0.13000000000000003
+        ],
+        "potential": [
+          0.0,
+          0.0
+        ],
+        "oxidation": [
+          0.0,
+          0.0
+        ],
+        "stress": [
+          1.0,
+          1.0
+        ],
+        "valid": true
+      }
+    },
+    {
+      "name": "field_capacity_cap",
+      "methane": 0.01,
+      "oxygen": 0.1,
+      "thickness": 0.05,
+      "porosity": 0.45,
+      "saturated_suction": 100.0,
+      "exponent": 4.0,
+      "water_volume": 0.8,
+      "potential": -1000.0,
+      "temperature": 290.0,
+      "microtopography_sigma": 0.05,
+      "surface_water": 20.0,
+      "bubbles": 0.0,
+      "jwt": 1,
+      "timestep": 1800.0,
+      "saturated": false,
+      "maximum_saturated": 1.25e-05,
+      "methane_half_saturated": 0.01,
+      "q10": 2.0,
+      "critical_potential": -200000.0,
+      "oxygen_half": 0.02,
+      "methane_half_unsaturated": 0.001,
+      "maximum_unsaturated": 1.25e-06,
+      "expected": {
+        "state": [
+          0.0038461538461538455,
+          0.03846153846153846,
+          0.13000000000000003
+        ],
+        "potential": [
+          7.56926863206668e-08,
+          1.513853726413336e-07
+        ],
+        "oxidation": [
+          7.56926863206668e-08,
+          1.513853726413336e-07
+        ],
+        "stress": [
+          1.0,
+          1.0
+        ],
+        "valid": true
+      }
+    },
+    {
+      "name": "only_oxygen_limited",
+      "methane": 10.0,
+      "oxygen": 1e-06,
+      "thickness": 0.05,
+      "porosity": 0.45,
+      "saturated_suction": 100.0,
+      "exponent": 4.0,
+      "water_volume": 0.3,
+      "potential": -1000.0,
+      "temperature": 290.0,
+      "microtopography_sigma": 0.05,
+      "surface_water": 20.0,
+      "bubbles": 0.0,
+      "jwt": 1,
+      "timestep": 1800.0,
+      "saturated": false,
+      "maximum_saturated": 1.25e-05,
+      "methane_half_saturated": 0.01,
+      "q10": 2.0,
+      "critical_potential": -200000.0,
+      "oxygen_half": 0.02,
+      "methane_half_unsaturated": 0.001,
+      "maximum_unsaturated": 0.1,
+      "expected": {
+        "state": [
+          3.8461538461538454,
+          3.846153846153845e-07,
+          0.13000000000000003
+        ],
+        "potential": [
+          1.7061736258351042e-07,
+          3.4123472516702085e-07
+        ],
+        "oxidation": [
+          1.0683760683760681e-10,
+          2.1367521367521363e-10
+        ],
+        "stress": [
+          1.0,
+          0.0006261825011233195
+        ],
+        "valid": true
+      }
+    },
+    {
+      "name": "only_methane_limited",
+      "methane": 1e-06,
+      "oxygen": 10.0,
+      "thickness": 0.05,
+      "porosity": 0.45,
+      "saturated_suction": 100.0,
+      "exponent": 4.0,
+      "water_volume": 0.3,
+      "potential": -1000.0,
+      "temperature": 290.0,
+      "microtopography_sigma": 0.05,
+      "surface_water": 20.0,
+      "bubbles": 0.0,
+      "jwt": 1,
+      "timestep": 1800.0,
+      "saturated": false,
+      "maximum_saturated": 1.25e-05,
+      "methane_half_saturated": 0.01,
+      "q10": 2.0,
+      "critical_potential": -200000.0,
+      "oxygen_half": 0.02,
+      "methane_half_unsaturated": 0.001,
+      "maximum_unsaturated": 0.1,
+      "expected": {
+        "state": [
+          3.846153846153845e-07,
+          3.8461538461538454,
+          0.13000000000000003
+        ],
+        "potential": [
+          3.6477405514982765e-06,
+          7.295481102996553e-06
+        ],
+        "oxidation": [
+          2.1367521367521363e-10,
+          4.2735042735042726e-10
+        ],
+        "stress": [
+          5.857741543253356e-05,
+          1.0
+        ],
+        "valid": true
+      }
+    },
+    {
+      "name": "both_limited_source_rejects_leftover",
+      "methane": 0.01,
+      "oxygen": 0.1,
+      "thickness": 0.05,
+      "porosity": 0.45,
+      "saturated_suction": 100.0,
+      "exponent": 4.0,
+      "water_volume": 0.3,
+      "potential": -1000.0,
+      "temperature": 290.0,
+      "microtopography_sigma": 0.05,
+      "surface_water": 20.0,
+      "bubbles": 0.0,
+      "jwt": 1,
+      "timestep": 1800.0,
+      "saturated": false,
+      "maximum_saturated": 1.25e-05,
+      "methane_half_saturated": 0.01,
+      "q10": 2.0,
+      "critical_potential": -200000.0,
+      "oxygen_half": 0.02,
+      "methane_half_unsaturated": 0.001,
+      "maximum_unsaturated": 0.1,
+      "expected": {
+        "state": [
+          0.0038461538461538455,
+          0.03846153846153846,
+          0.13000000000000003
+        ],
+        "potential": [
+          0.006055414905653343,
+          0.012110829811306687
+        ],
+        "oxidation": [
+          2.1367521367521365e-06,
+          4.273504273504273e-06
+        ],
+        "stress": [
+          0.0003528663469050258,
+          0.0017643317345251287
+        ],
+        "valid": false
+      }
+    },
+    {
+      "name": "different_suction_exponent",
+      "methane": 0.01,
+      "oxygen": 0.1,
+      "thickness": 0.05,
+      "porosity": 0.45,
+      "saturated_suction": 300.0,
+      "exponent": 8.0,
+      "water_volume": 0.3,
+      "potential": -1000.0,
+      "temperature": 290.0,
+      "microtopography_sigma": 0.05,
+      "surface_water": 20.0,
+      "bubbles": 0.0,
+      "jwt": 1,
+      "timestep": 1800.0,
+      "saturated": false,
+      "maximum_saturated": 1.25e-05,
+      "methane_half_saturated": 0.01,
+      "q10": 2.0,
+      "critical_potential": -200000.0,
+      "oxygen_half": 0.02,
+      "methane_half_unsaturated": 0.001,
+      "maximum_unsaturated": 1.25e-06,
+      "expected": {
+        "state": [
+          0.0038461538461538455,
+          0.03846153846153846,
+          0.13000000000000003
+        ],
+        "potential": [
+          1.9345993489422265e-07,
+          3.869198697884453e-07
+        ],
+        "oxidation": [
+          1.9345993489422265e-07,
+          3.869198697884453e-07
+        ],
+        "stress": [
+          1.0,
+          1.0
+        ],
+        "valid": true
+      }
+    }
+  ]
+}

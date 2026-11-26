@@ -1,0 +1,1736 @@
+{
+  "scope": "Unmodified main per-layer NH4/NO3 competition for CENTURY non-FUN; supplied potentials/weights, no potential production or later column redistribution",
+  "ctsm_revision": "f302090baae41eb99907df4e223fae2e0cc4ed3a",
+  "source_sha256": {
+    "src/soilbiogeochem/SoilBiogeochemCompetitionMod.F90": "388cdf15b93bd76a617e9a2cf91b87133d0fe0d6126d1ac924b3c3150e661945",
+    "src/main/clm_varcon.F90": "80c988f8e0d8d7d1eadf168d23f09c18b8d74ab498ceac571a26e087991dc43f"
+  },
+  "compiler": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0",
+  "cases": [
+    {
+      "name": "fates_c12_empty_limited_ample",
+      "ammonium": [
+        0.0,
+        0.001,
+        0.1
+      ],
+      "nitrate": [
+        0.0,
+        0.002,
+        0.2
+      ],
+      "potential_immobilization": [
+        1e-06,
+        2e-06,
+        3e-06
+      ],
+      "plant_demand": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "potential_nitrification": [
+        3e-07,
+        6e-07,
+        9e-07
+      ],
+      "potential_denitrification": [
+        2e-07,
+        4e-07,
+        6e-07
+      ],
+      "n2_n2o_ratio": [
+        0.0,
+        1.0,
+        10.0
+      ],
+      "weights": [
+        1.0,
+        2.0,
+        3.0,
+        1.5,
+        2.5,
+        4.0
+      ],
+      "timestep": 1800.0,
+      "carbon_only": false,
+      "expected": {
+        "fraction_nh4": [
+          0.0,
+          0.19157088122605365,
+          1.0
+        ],
+        "fraction_no3": [
+          0.0,
+          0.3980110764030362,
+          0.0
+        ],
+        "immobilization_nh4": [
+          0.0,
+          3.831417624521073e-07,
+          3e-06
+        ],
+        "immobilization_no3": [
+          0.0,
+          7.960221528060723e-07,
+          0.0
+        ],
+        "plant_nh4": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "plant_no3": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "nitrification": [
+          0.0,
+          1.7241379310344828e-07,
+          9e-07
+        ],
+        "denitrification": [
+          0.0,
+          3.150889583050387e-07,
+          6e-07
+        ],
+        "n2o_nitrification": [
+          0.0,
+          1.0344827586206895e-10,
+          5.399999999999999e-10
+        ],
+        "n2o_denitrification": [
+          0.0,
+          1.5754447915251936e-07,
+          5.4545454545454545e-08
+        ],
+        "supplement": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "limited_nh4": [
+          1.0,
+          1.0,
+          0.0
+        ],
+        "limited_no3": [
+          1.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "c12_carbon_only_supplement",
+      "ammonium": [
+        0.0,
+        0.001,
+        0.1
+      ],
+      "nitrate": [
+        0.0,
+        0.002,
+        0.2
+      ],
+      "potential_immobilization": [
+        1e-06,
+        2e-06,
+        3e-06
+      ],
+      "plant_demand": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "potential_nitrification": [
+        3e-07,
+        6e-07,
+        9e-07
+      ],
+      "potential_denitrification": [
+        2e-07,
+        4e-07,
+        6e-07
+      ],
+      "n2_n2o_ratio": [
+        0.0,
+        1.0,
+        10.0
+      ],
+      "weights": [
+        1.0,
+        2.0,
+        3.0,
+        1.5,
+        2.5,
+        4.0
+      ],
+      "timestep": 1800.0,
+      "carbon_only": true,
+      "expected": {
+        "fraction_nh4": [
+          1.0,
+          0.6019889235969638,
+          1.0
+        ],
+        "fraction_no3": [
+          0.0,
+          0.3980110764030362,
+          0.0
+        ],
+        "immobilization_nh4": [
+          1e-06,
+          1.2039778471939276e-06,
+          3e-06
+        ],
+        "immobilization_no3": [
+          0.0,
+          7.960221528060723e-07,
+          0.0
+        ],
+        "plant_nh4": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "plant_no3": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "nitrification": [
+          0.0,
+          1.7241379310344828e-07,
+          9e-07
+        ],
+        "denitrification": [
+          0.0,
+          3.150889583050387e-07,
+          6e-07
+        ],
+        "n2o_nitrification": [
+          0.0,
+          1.0344827586206895e-10,
+          5.399999999999999e-10
+        ],
+        "n2o_denitrification": [
+          0.0,
+          1.5754447915251936e-07,
+          5.4545454545454545e-08
+        ],
+        "supplement": [
+          1e-06,
+          8.208360847418203e-07,
+          0.0
+        ],
+        "limited_nh4": [
+          1.0,
+          1.0,
+          0.0
+        ],
+        "limited_no3": [
+          1.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "ammonium_ample",
+      "ammonium": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "nitrate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "potential_immobilization": [
+        1e-06,
+        2e-06,
+        3e-06
+      ],
+      "plant_demand": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "potential_nitrification": [
+        3e-07,
+        6e-07,
+        9e-07
+      ],
+      "potential_denitrification": [
+        2e-07,
+        4e-07,
+        6e-07
+      ],
+      "n2_n2o_ratio": [
+        0.0,
+        1.0,
+        10.0
+      ],
+      "weights": [
+        1.0,
+        2.0,
+        3.0,
+        1.5,
+        2.5,
+        4.0
+      ],
+      "timestep": 1800.0,
+      "carbon_only": false,
+      "expected": {
+        "fraction_nh4": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "fraction_no3": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "immobilization_nh4": [
+          1e-06,
+          2e-06,
+          3e-06
+        ],
+        "immobilization_no3": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "plant_nh4": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "plant_no3": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "nitrification": [
+          3e-07,
+          6e-07,
+          9e-07
+        ],
+        "denitrification": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "n2o_nitrification": [
+          1.7999999999999997e-10,
+          3.5999999999999995e-10,
+          5.399999999999999e-10
+        ],
+        "n2o_denitrification": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "supplement": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "limited_nh4": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "limited_no3": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "nitrate_only",
+      "ammonium": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "nitrate": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "potential_immobilization": [
+        1e-06,
+        2e-06,
+        3e-06
+      ],
+      "plant_demand": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "potential_nitrification": [
+        3e-07,
+        6e-07,
+        9e-07
+      ],
+      "potential_denitrification": [
+        2e-07,
+        4e-07,
+        6e-07
+      ],
+      "n2_n2o_ratio": [
+        0.0,
+        1.0,
+        10.0
+      ],
+      "weights": [
+        1.0,
+        2.0,
+        3.0,
+        1.5,
+        2.5,
+        4.0
+      ],
+      "timestep": 1800.0,
+      "carbon_only": false,
+      "expected": {
+        "fraction_nh4": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "fraction_no3": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "immobilization_nh4": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "immobilization_no3": [
+          1e-06,
+          2e-06,
+          3e-06
+        ],
+        "plant_nh4": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "plant_no3": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "nitrification": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "denitrification": [
+          2e-07,
+          4e-07,
+          6e-07
+        ],
+        "n2o_nitrification": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "n2o_denitrification": [
+          2e-07,
+          2e-07,
+          5.4545454545454545e-08
+        ],
+        "supplement": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "limited_nh4": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "limited_no3": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "nitrate_both_limited",
+      "ammonium": [
+        0.0001,
+        0.0001,
+        0.0001
+      ],
+      "nitrate": [
+        0.0002,
+        0.0002,
+        0.0002
+      ],
+      "potential_immobilization": [
+        1e-06,
+        2e-06,
+        3e-06
+      ],
+      "plant_demand": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "potential_nitrification": [
+        3e-07,
+        6e-07,
+        9e-07
+      ],
+      "potential_denitrification": [
+        2e-07,
+        4e-07,
+        6e-07
+      ],
+      "n2_n2o_ratio": [
+        0.0,
+        1.0,
+        10.0
+      ],
+      "weights": [
+        1.0,
+        2.0,
+        3.0,
+        1.5,
+        2.5,
+        4.0
+      ],
+      "timestep": 1800.0,
+      "carbon_only": false,
+      "expected": {
+        "fraction_nh4": [
+          0.03831417624521074,
+          0.01915708812260537,
+          0.012771392081736912
+        ],
+        "fraction_no3": [
+          0.08336986992971687,
+          0.04188920305791183,
+          0.027970641320127426
+        ],
+        "immobilization_nh4": [
+          3.8314176245210736e-08,
+          3.8314176245210736e-08,
+          3.8314176245210736e-08
+        ],
+        "immobilization_no3": [
+          8.336986992971688e-08,
+          8.377840611582366e-08,
+          8.391192396038228e-08
+        ],
+        "plant_nh4": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "plant_no3": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "nitrification": [
+          1.724137931034483e-08,
+          1.724137931034483e-08,
+          1.724137931034483e-08
+        ],
+        "denitrification": [
+          2.774124118139424e-08,
+          2.7332704995287472e-08,
+          2.719918715072883e-08
+        ],
+        "n2o_nitrification": [
+          1.0344827586206896e-11,
+          1.0344827586206896e-11,
+          1.0344827586206896e-11
+        ],
+        "n2o_denitrification": [
+          2.774124118139424e-08,
+          1.3666352497643736e-08,
+          2.4726533773389843e-09
+        ],
+        "supplement": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "limited_nh4": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "limited_no3": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "no_nitrification_denitrification",
+      "ammonium": [
+        0.0,
+        0.001,
+        0.1
+      ],
+      "nitrate": [
+        0.0,
+        0.002,
+        0.2
+      ],
+      "potential_immobilization": [
+        1e-06,
+        2e-06,
+        3e-06
+      ],
+      "plant_demand": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "potential_nitrification": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "potential_denitrification": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "n2_n2o_ratio": [
+        0.0,
+        1.0,
+        10.0
+      ],
+      "weights": [
+        1.0,
+        2.0,
+        3.0,
+        1.5,
+        2.5,
+        4.0
+      ],
+      "timestep": 1800.0,
+      "carbon_only": false,
+      "expected": {
+        "fraction_nh4": [
+          0.0,
+          0.2777777777777778,
+          1.0
+        ],
+        "fraction_no3": [
+          0.0,
+          0.5555555555555556,
+          0.0
+        ],
+        "immobilization_nh4": [
+          0.0,
+          5.555555555555555e-07,
+          3e-06
+        ],
+        "immobilization_no3": [
+          0.0,
+          1.111111111111111e-06,
+          0.0
+        ],
+        "plant_nh4": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "plant_no3": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "nitrification": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "denitrification": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "n2o_nitrification": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "n2o_denitrification": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "supplement": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "limited_nh4": [
+          1.0,
+          1.0,
+          0.0
+        ],
+        "limited_no3": [
+          1.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "all_empty",
+      "ammonium": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "nitrate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "potential_immobilization": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "plant_demand": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "potential_nitrification": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "potential_denitrification": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "n2_n2o_ratio": [
+        0.0,
+        1.0,
+        10.0
+      ],
+      "weights": [
+        1.0,
+        2.0,
+        3.0,
+        1.5,
+        2.5,
+        4.0
+      ],
+      "timestep": 1800.0,
+      "carbon_only": false,
+      "expected": {
+        "fraction_nh4": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "fraction_no3": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "immobilization_nh4": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "immobilization_no3": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "plant_nh4": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "plant_no3": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "nitrification": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "denitrification": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "n2o_nitrification": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "n2o_denitrification": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "supplement": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "limited_nh4": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "limited_no3": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "empty_carbon_only",
+      "ammonium": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "nitrate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "potential_immobilization": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "plant_demand": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "potential_nitrification": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "potential_denitrification": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "n2_n2o_ratio": [
+        0.0,
+        1.0,
+        10.0
+      ],
+      "weights": [
+        1.0,
+        2.0,
+        3.0,
+        1.5,
+        2.5,
+        4.0
+      ],
+      "timestep": 1800.0,
+      "carbon_only": true,
+      "expected": {
+        "fraction_nh4": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "fraction_no3": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "immobilization_nh4": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "immobilization_no3": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "plant_nh4": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "plant_no3": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "nitrification": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "denitrification": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "n2o_nitrification": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "n2o_denitrification": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "supplement": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "limited_nh4": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "limited_no3": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "plant_competition",
+      "ammonium": [
+        0.0,
+        0.001,
+        0.1
+      ],
+      "nitrate": [
+        0.0,
+        0.002,
+        0.2
+      ],
+      "potential_immobilization": [
+        1e-06,
+        2e-06,
+        3e-06
+      ],
+      "plant_demand": [
+        5e-07,
+        1e-06,
+        2e-06
+      ],
+      "potential_nitrification": [
+        3e-07,
+        6e-07,
+        9e-07
+      ],
+      "potential_denitrification": [
+        2e-07,
+        4e-07,
+        6e-07
+      ],
+      "n2_n2o_ratio": [
+        0.0,
+        1.0,
+        10.0
+      ],
+      "weights": [
+        1.0,
+        2.0,
+        3.0,
+        1.5,
+        2.5,
+        4.0
+      ],
+      "timestep": 1800.0,
+      "carbon_only": false,
+      "expected": {
+        "fraction_nh4": [
+          0.0,
+          0.16339869281045752,
+          1.0
+        ],
+        "fraction_no3": [
+          0.0,
+          0.32454525631468717,
+          0.0
+        ],
+        "immobilization_nh4": [
+          0.0,
+          3.2679738562091505e-07,
+          3e-06
+        ],
+        "immobilization_no3": [
+          0.0,
+          6.490905126293743e-07,
+          0.0
+        ],
+        "plant_nh4": [
+          0.0,
+          8.169934640522876e-08,
+          2e-06
+        ],
+        "plant_no3": [
+          0.0,
+          2.1374347740100098e-07,
+          0.0
+        ],
+        "nitrification": [
+          0.0,
+          1.4705882352941175e-07,
+          9e-07
+        ],
+        "denitrification": [
+          0.0,
+          2.4827712108073567e-07,
+          6e-07
+        ],
+        "n2o_nitrification": [
+          0.0,
+          8.823529411764704e-11,
+          5.399999999999999e-10
+        ],
+        "n2o_denitrification": [
+          0.0,
+          1.2413856054036783e-07,
+          5.4545454545454545e-08
+        ],
+        "supplement": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "limited_nh4": [
+          1.0,
+          1.0,
+          0.0
+        ],
+        "limited_no3": [
+          1.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "plant_supplement",
+      "ammonium": [
+        0.0,
+        0.001,
+        0.1
+      ],
+      "nitrate": [
+        0.0,
+        0.002,
+        0.2
+      ],
+      "potential_immobilization": [
+        1e-06,
+        2e-06,
+        3e-06
+      ],
+      "plant_demand": [
+        5e-07,
+        1e-06,
+        2e-06
+      ],
+      "potential_nitrification": [
+        3e-07,
+        6e-07,
+        9e-07
+      ],
+      "potential_denitrification": [
+        2e-07,
+        4e-07,
+        6e-07
+      ],
+      "n2_n2o_ratio": [
+        0.0,
+        1.0,
+        10.0
+      ],
+      "weights": [
+        1.0,
+        2.0,
+        3.0,
+        1.5,
+        2.5,
+        4.0
+      ],
+      "timestep": 1800.0,
+      "carbon_only": true,
+      "expected": {
+        "fraction_nh4": [
+          1.0,
+          0.6754547436853129,
+          1.0
+        ],
+        "fraction_no3": [
+          0.0,
+          0.32454525631468717,
+          0.0
+        ],
+        "immobilization_nh4": [
+          1e-06,
+          1.3509094873706255e-06,
+          3e-06
+        ],
+        "immobilization_no3": [
+          0.0,
+          6.490905126293743e-07,
+          0.0
+        ],
+        "plant_nh4": [
+          5e-07,
+          7.86256522598999e-07,
+          2e-06
+        ],
+        "plant_no3": [
+          0.0,
+          2.1374347740100098e-07,
+          0.0
+        ],
+        "nitrification": [
+          0.0,
+          1.4705882352941175e-07,
+          9e-07
+        ],
+        "denitrification": [
+          0.0,
+          2.4827712108073567e-07,
+          6e-07
+        ],
+        "n2o_nitrification": [
+          0.0,
+          8.823529411764704e-11,
+          5.399999999999999e-10
+        ],
+        "n2o_denitrification": [
+          0.0,
+          1.2413856054036783e-07,
+          5.4545454545454545e-08
+        ],
+        "supplement": [
+          1.5e-06,
+          1.7286692779434805e-06,
+          0.0
+        ],
+        "limited_nh4": [
+          1.0,
+          1.0,
+          0.0
+        ],
+        "limited_no3": [
+          1.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "weighted_caps",
+      "ammonium": [
+        0.0,
+        0.001,
+        0.1
+      ],
+      "nitrate": [
+        0.0,
+        0.002,
+        0.2
+      ],
+      "potential_immobilization": [
+        1e-06,
+        2e-06,
+        3e-06
+      ],
+      "plant_demand": [
+        5e-07,
+        1e-06,
+        2e-06
+      ],
+      "potential_nitrification": [
+        3e-07,
+        6e-07,
+        9e-07
+      ],
+      "potential_denitrification": [
+        2e-07,
+        4e-07,
+        6e-07
+      ],
+      "n2_n2o_ratio": [
+        0.0,
+        1.0,
+        10.0
+      ],
+      "weights": [
+        1000.0,
+        1.0,
+        0.1,
+        1000.0,
+        1.0,
+        0.1
+      ],
+      "timestep": 1800.0,
+      "carbon_only": false,
+      "expected": {
+        "fraction_nh4": [
+          0.0,
+          0.0005544134638200861,
+          1.0
+        ],
+        "fraction_no3": [
+          0.0,
+          0.002480857941243811,
+          0.0
+        ],
+        "immobilization_nh4": [
+          0.0,
+          1.1088269276401722e-09,
+          3e-06
+        ],
+        "immobilization_no3": [
+          0.0,
+          4.961715882487622e-09,
+          0.0
+        ],
+        "plant_nh4": [
+          0.0,
+          5.54413463820086e-07,
+          2e-06
+        ],
+        "plant_no3": [
+          0.0,
+          4.455865361799139e-07,
+          0.0
+        ],
+        "nitrification": [
+          0.0,
+          3.326480782920516e-11,
+          9e-07
+        ],
+        "denitrification": [
+          0.0,
+          9.928936501052845e-11,
+          6e-07
+        ],
+        "n2o_nitrification": [
+          0.0,
+          1.9958884697523096e-14,
+          5.399999999999999e-10
+        ],
+        "n2o_denitrification": [
+          0.0,
+          4.9644682505264224e-11,
+          5.4545454545454545e-08
+        ],
+        "supplement": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "limited_nh4": [
+          1.0,
+          1.0,
+          0.0
+        ],
+        "limited_no3": [
+          1.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "nitrifier_preference",
+      "ammonium": [
+        0.0,
+        0.001,
+        0.1
+      ],
+      "nitrate": [
+        0.0,
+        0.002,
+        0.2
+      ],
+      "potential_immobilization": [
+        1e-06,
+        2e-06,
+        3e-06
+      ],
+      "plant_demand": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "potential_nitrification": [
+        3e-07,
+        6e-07,
+        9e-07
+      ],
+      "potential_denitrification": [
+        2e-07,
+        4e-07,
+        6e-07
+      ],
+      "n2_n2o_ratio": [
+        0.0,
+        1.0,
+        10.0
+      ],
+      "weights": [
+        1.0,
+        0.01,
+        100.0,
+        1.0,
+        0.01,
+        100.0
+      ],
+      "timestep": 1800.0,
+      "carbon_only": false,
+      "expected": {
+        "fraction_nh4": [
+          0.0,
+          9.256173867969937e-05,
+          1.0
+        ],
+        "fraction_no3": [
+          0.0,
+          0.00027761327239568583,
+          0.0
+        ],
+        "immobilization_nh4": [
+          0.0,
+          1.8512347735939872e-10,
+          3e-06
+        ],
+        "immobilization_no3": [
+          0.0,
+          5.552265447913717e-10,
+          0.0
+        ],
+        "plant_nh4": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "plant_no3": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "nitrification": [
+          0.0,
+          5.553704320781961e-07,
+          9e-07
+        ],
+        "denitrification": [
+          0.0,
+          4e-07,
+          6e-07
+        ],
+        "n2o_nitrification": [
+          0.0,
+          3.332222592469176e-10,
+          5.399999999999999e-10
+        ],
+        "n2o_denitrification": [
+          0.0,
+          2e-07,
+          5.4545454545454545e-08
+        ],
+        "supplement": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "limited_nh4": [
+          1.0,
+          1.0,
+          0.0
+        ],
+        "limited_no3": [
+          1.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "equal_weights",
+      "ammonium": [
+        0.0,
+        0.001,
+        0.1
+      ],
+      "nitrate": [
+        0.0,
+        0.002,
+        0.2
+      ],
+      "potential_immobilization": [
+        1e-06,
+        2e-06,
+        3e-06
+      ],
+      "plant_demand": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "potential_nitrification": [
+        3e-07,
+        6e-07,
+        9e-07
+      ],
+      "potential_denitrification": [
+        2e-07,
+        4e-07,
+        6e-07
+      ],
+      "n2_n2o_ratio": [
+        0.0,
+        1.0,
+        10.0
+      ],
+      "weights": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "timestep": 1800.0,
+      "carbon_only": false,
+      "expected": {
+        "fraction_nh4": [
+          0.0,
+          0.2136752136752137,
+          1.0
+        ],
+        "fraction_no3": [
+          0.0,
+          0.44290390910841515,
+          0.0
+        ],
+        "immobilization_nh4": [
+          0.0,
+          4.2735042735042736e-07,
+          3e-06
+        ],
+        "immobilization_no3": [
+          0.0,
+          8.858078182168302e-07,
+          0.0
+        ],
+        "plant_nh4": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "plant_no3": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "nitrification": [
+          0.0,
+          1.282051282051282e-07,
+          9e-07
+        ],
+        "denitrification": [
+          0.0,
+          2.2530329289428075e-07,
+          6e-07
+        ],
+        "n2o_nitrification": [
+          0.0,
+          7.692307692307692e-11,
+          5.399999999999999e-10
+        ],
+        "n2o_denitrification": [
+          0.0,
+          1.1265164644714038e-07,
+          5.4545454545454545e-08
+        ],
+        "supplement": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "limited_nh4": [
+          1.0,
+          1.0,
+          0.0
+        ],
+        "limited_no3": [
+          1.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "no_microbe_demand",
+      "ammonium": [
+        0.0,
+        0.001,
+        0.1
+      ],
+      "nitrate": [
+        0.0,
+        0.002,
+        0.2
+      ],
+      "potential_immobilization": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "plant_demand": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "potential_nitrification": [
+        3e-07,
+        6e-07,
+        9e-07
+      ],
+      "potential_denitrification": [
+        2e-07,
+        4e-07,
+        6e-07
+      ],
+      "n2_n2o_ratio": [
+        0.0,
+        1.0,
+        10.0
+      ],
+      "weights": [
+        1.0,
+        2.0,
+        3.0,
+        1.5,
+        2.5,
+        4.0
+      ],
+      "timestep": 1800.0,
+      "carbon_only": false,
+      "expected": {
+        "fraction_nh4": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "fraction_no3": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "immobilization_nh4": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "immobilization_no3": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "plant_nh4": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "plant_no3": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "nitrification": [
+          0.0,
+          5.555555555555555e-07,
+          9e-07
+        ],
+        "denitrification": [
+          0.0,
+          4e-07,
+          6e-07
+        ],
+        "n2o_nitrification": [
+          0.0,
+          3.3333333333333327e-10,
+          5.399999999999999e-10
+        ],
+        "n2o_denitrification": [
+          0.0,
+          2e-07,
+          5.4545454545454545e-08
+        ],
+        "supplement": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "limited_nh4": [
+          1.0,
+          1.0,
+          0.0
+        ],
+        "limited_no3": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "nh4_exact_equality",
+      "ammonium": [
+        0.0023399999999999996,
+        0.004679999999999999,
+        0.00702
+      ],
+      "nitrate": [
+        0.0,
+        0.002,
+        0.2
+      ],
+      "potential_immobilization": [
+        1e-06,
+        2e-06,
+        3e-06
+      ],
+      "plant_demand": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "potential_nitrification": [
+        3e-07,
+        6e-07,
+        9e-07
+      ],
+      "potential_denitrification": [
+        2e-07,
+        4e-07,
+        6e-07
+      ],
+      "n2_n2o_ratio": [
+        0.0,
+        1.0,
+        10.0
+      ],
+      "weights": [
+        1.0,
+        2.0,
+        3.0,
+        1.5,
+        2.5,
+        4.0
+      ],
+      "timestep": 1800.0,
+      "carbon_only": false,
+      "expected": {
+        "fraction_nh4": [
+          0.896551724137931,
+          0.896551724137931,
+          0.896551724137931
+        ],
+        "fraction_no3": [
+          0.0,
+          0.10344827586206895,
+          0.10344827586206895
+        ],
+        "immobilization_nh4": [
+          8.96551724137931e-07,
+          1.793103448275862e-06,
+          2.6896551724137932e-06
+        ],
+        "immobilization_no3": [
+          0.0,
+          2.0689655172413796e-07,
+          3.1034482758620683e-07
+        ],
+        "plant_nh4": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "plant_no3": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "nitrification": [
+          3e-07,
+          6e-07,
+          9e-07
+        ],
+        "denitrification": [
+          0.0,
+          4e-07,
+          6e-07
+        ],
+        "n2o_nitrification": [
+          1.7999999999999997e-10,
+          3.5999999999999995e-10,
+          5.399999999999999e-10
+        ],
+        "n2o_denitrification": [
+          0.0,
+          2e-07,
+          5.4545454545454545e-08
+        ],
+        "supplement": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "limited_nh4": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "limited_no3": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,212 @@
+{
+  "metadata": {
+    "source": "src/biogeophys/SnowSnicarMod.F90",
+    "source_sha256": "240caa13367cd3e18c3158536de4a0c07ff6160e23f3a6850d758200dff656ee",
+    "aging_asset_sha256": "75aa2dbb5e770cca38915ed2ed4f9c31e076857fd56c701ced2fef6bdb78e5e6",
+    "compiler": "GNU Fortran (Homebrew GCC 16.2.0) 16.2.0",
+    "boundary": "Unchanged resolved snow aging loop and fresh-radius branches; harness supplies one column, tables and explicit test parameters, not claimed source defaults."
+  },
+  "parameters": {
+    "minimum": 54.0,
+    "fresh_maximum": 100.0,
+    "refrozen": 1000.0,
+    "growth_scale": 1.0,
+    "wet_coefficient": 4.22e-13
+  },
+  "cases": [
+    {
+      "radius": [
+        54.0
+      ],
+      "temperature": [
+        260.0
+      ],
+      "thickness": [
+        0.1
+      ],
+      "liquid": [
+        0.0
+      ],
+      "ice": [
+        20.0
+      ],
+      "refreeze_rate": [
+        0.0
+      ],
+      "snowfall_rate": 0.0,
+      "air_temperature": 260.0,
+      "snow_fraction": 1.0,
+      "dt": 1800.0,
+      "soil_temperature": 272.0,
+      "soil_thickness": 0.02,
+      "expected": {
+        "radius": [
+          55.98865384919518
+        ],
+        "temperature_gradient": [
+          100.0
+        ]
+      }
+    },
+    {
+      "radius": [
+        100.0,
+        250.0
+      ],
+      "temperature": [
+        255.0,
+        265.0
+      ],
+      "thickness": [
+        0.05,
+        0.1
+      ],
+      "liquid": [
+        1.0,
+        3.0
+      ],
+      "ice": [
+        9.0,
+        27.0
+      ],
+      "refreeze_rate": [
+        0.001,
+        0.002
+      ],
+      "snowfall_rate": 0.001,
+      "air_temperature": 268.0,
+      "snow_fraction": 0.5,
+      "dt": 1800.0,
+      "soil_temperature": 272.0,
+      "soil_thickness": 0.02,
+      "expected": {
+        "radius": [
+          264.49846662072025,
+          340.97428236527577
+        ],
+        "temperature_gradient": [
+          133.33333333333258,
+          250.0
+        ]
+      }
+    },
+    {
+      "radius": [
+        20.0
+      ],
+      "temperature": [
+        225.5
+      ],
+      "thickness": [
+        0.2
+      ],
+      "liquid": [
+        2.0
+      ],
+      "ice": [
+        18.0
+      ],
+      "refreeze_rate": [
+        0.02
+      ],
+      "snowfall_rate": 0.03,
+      "air_temperature": 280.0,
+      "snow_fraction": 1.0,
+      "dt": 3600.0,
+      "soil_temperature": 272.0,
+      "soil_thickness": 0.02,
+      "expected": {
+        "radius": [
+          460.0
+        ],
+        "temperature_gradient": [
+          211.36363636363654
+        ]
+      }
+    },
+    {
+      "radius": [
+        1499.0
+      ],
+      "temperature": [
+        273.0
+      ],
+      "thickness": [
+        0.01
+      ],
+      "liquid": [
+        0.5
+      ],
+      "ice": [
+        0.5
+      ],
+      "refreeze_rate": [
+        0.0
+      ],
+      "snowfall_rate": 0.0,
+      "air_temperature": 240.0,
+      "snow_fraction": 0.2,
+      "dt": 86400.0,
+      "soil_temperature": 272.0,
+      "soil_thickness": 0.02,
+      "expected": {
+        "radius": [
+          1500.0
+        ],
+        "temperature_gradient": [
+          166.6666666666572
+        ]
+      }
+    },
+    {
+      "radius": [
+        80.0,
+        90.0,
+        100.0
+      ],
+      "temperature": [
+        220.0,
+        250.0,
+        270.0
+      ],
+      "thickness": [
+        0.05,
+        0.1,
+        0.15
+      ],
+      "liquid": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ice": [
+        2.0,
+        10.0,
+        30.0
+      ],
+      "refreeze_rate": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "snowfall_rate": -0.001,
+      "air_temperature": 250.0,
+      "snow_fraction": 1.0,
+      "dt": 1800.0,
+      "soil_temperature": 272.0,
+      "soil_thickness": 0.02,
+      "expected": {
+        "radius": [
+          80.08291845291329,
+          90.94973438266686,
+          100.59969370786436
+        ],
+        "temperature_gradient": [
+          199.99999999999943,
+          280.0000000000003,
+          91.76470588235286
+        ]
+      }
+    }
+  ]
+}

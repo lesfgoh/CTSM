@@ -1,0 +1,5 @@
+.................
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! KeyboardInterrupt !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+/Users/hongdetho/Documents/Personal Projects/CTSM/gpu_ctsm/.venv/lib/python3.12/site-packages/jax/_src/compiler.py:402: KeyboardInterrupt
+(to show a full traceback on KeyboardInterrupt use --full-trace)
+17 passed in 356.87s (0:05:56)

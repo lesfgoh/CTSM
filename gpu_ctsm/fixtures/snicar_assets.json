@@ -1,0 +1,19 @@
+{
+  "boundary": "Five-band SNICAR and aging files named in pinned CTSM namelist defaults; reconstructed reference assets, not the unavailable original Cheng configuration.",
+  "ctsm_revision": "f302090baae41eb99907df4e223fae2e0cc4ed3a",
+  "source_defaults": "bld/namelist_files/namelist_defaults_ctsm.xml",
+  "assets": [
+    {
+      "path": "data/model_reference/snicardata/snicar_optics_5bnd_c013122.nc",
+      "url": "https://svn-ccsm-inputdata.cgd.ucar.edu/trunk/inputdata/lnd/clm2/snicardata/snicar_optics_5bnd_c013122.nc",
+      "bytes": 6466336,
+      "sha256": "b0accc9e97b17309dd37740f165bfc02b11ec302254267b38fc80750527f2332"
+    },
+    {
+      "path": "data/model_reference/snicardata/snicar_drdt_bst_fit_60_c070416.nc",
+      "url": "https://svn-ccsm-inputdata.cgd.ucar.edu/trunk/inputdata/lnd/clm2/snicardata/snicar_drdt_bst_fit_60_c070416.nc",
+      "bytes": 66576,
+      "sha256": "75aa2dbb5e770cca38915ed2ed4f9c31e076857fd56c701ced2fef6bdb78e5e6"
+    }
+  ]
+}
