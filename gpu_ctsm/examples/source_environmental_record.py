@@ -17,7 +17,8 @@ from gpu_ctsm.biogeophys.vegetation_geometry import cohort_geometry
 
 def make_cheng_replay_step(*, column, drainage, perched, roots, aboveground, woody,
                            site_area, canopy_config, daily, soil_methane, next_ground,
-                           history, max_attempts=32, return_interval_trace=False):
+                           history, max_attempts=32, return_interval_trace=False,
+                           canopy_temperature_bounds=None, topmodel_parameters=None, groundwater_parameters=None):
     """Bind configured Panama inputs to separately compiled record stages."""
     from gpu_ctsm.driver.replay import advance_replay_record
 
@@ -31,7 +32,9 @@ def make_cheng_replay_step(*, column, drainage, perched, roots, aboveground, woo
                 canopy_config=canopy_config, column=column, max_attempts=max_attempts,
                 record_seconds=record_seconds,
                 non_aquifer_parameters=drainage, perched_parameters=perched,
-                differentiate=False)
+                canopy_temperature_bounds=canopy_temperature_bounds,
+                differentiate=False, topmodel_parameters=topmodel_parameters,
+                groundwater_parameters=groundwater_parameters)
         patch = jax.tree.map(lambda x: x[0], site.demography)
         return host.integrate(site.land, patch.cohorts.plants, payload.forcing,
             pft_profiles=roots, radiation_clock=site.clock, max_attempts=max_attempts,
@@ -39,7 +42,8 @@ def make_cheng_replay_step(*, column, drainage, perched, roots, aboveground, woo
             perched_parameters=perched, record_journals=True, patch=patch,
             strata=strata, spread=spread, column=column, canopy=canopy_config(patch),
             record_seconds=record_seconds,
-            differentiate=False)
+            differentiate=False, topmodel_parameters=topmodel_parameters,
+            groundwater_parameters=groundwater_parameters)
 
     @jax.jit
     def accept(state, record, interval):

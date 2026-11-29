@@ -91,7 +91,11 @@ not guess application order or map rows to history member IDs.
 - solar geometry (`circular_365` approximation or provided declination);
 - explicit visible-band and diffuse fractions;
 - provided longwave or an explicitly chosen constant;
-- atmospheric CO2 in ppm and a night-shortwave policy.
+- atmospheric CO2 in ppm and a night-shortwave policy. Use `preserve` to
+  pass incident flux to the held land optics. Initialized dark optics
+  reflect it, while the cold-start coefficients apply until the first
+  albedo update. The `zero` policy journals discarded flux and `error`
+  flags nonzero flux below the forcing horizon.
 
 The circular orbit assumes 23.44-degree obliquity, a day-80 equinox and no
 solar equation of time. It does not reproduce the host's orbit-year and
@@ -101,9 +105,10 @@ lack a clock-basis attribute. The observed daytime shortwave pattern is
 consistent with UTC, but that is not author-confirmed configuration metadata.
 
 The current radiation partition is an explicit chosen fraction, not a
-recovered DATM decomposition scheme. Constant longwave is only a demonstrator;
-it is not inferred from missing meteorology. To reproduce historical fluxes,
-replace these choices with documented inputs/host recipes when available.
+recovered DATM decomposition scheme. Constant longwave is a demonstrator
+setting. The monthly history archive includes atmospheric longwave (`FLDS`),
+which can constrain checks of a candidate hourly driver. Reproducing
+historical fluxes requires documented inputs or the host recipe.
 Nighttime nonzero FSDS is either rejected through the valid flag or set to
 zero with discarded energy reported. Raw FSDS remains in the reader result.
 
@@ -112,6 +117,81 @@ moist-air density, atmospheric partial pressures and dry potential temperature
 using explicit Rd/cp and a 100000 Pa reference. Height-dependent host `thm`
 correction belongs after surface geometry is known. `prepare_forcing` retains
 a JSON-serializable manifest of source files, units/calendar and policies.
+
+## Provided-longwave file contract
+
+For the Panama diagnostic, regenerate the archive-constrained RH and air
+temperature reconstruction from the full forcing cycle and archived monthly
+history. Use the generated file with a replay configuration that selects
+provided longwave.
+
+```sh
+PYTHONPATH=src JAX_ENABLE_X64=1 python tools/reconstruct_cheng_longwave.py \
+  --config panama.json --history Cheng_etal_ELMFATES_1000ensm_clm2h0.nc \
+  --output longwave.nc
+```
+
+The reconstruction uses hourly hold, checks the evaluation months against the
+forcing cycle, and reads back the result through the replay's longwave loader.
+Selecting `resampling.state_method = "archive_lag"` requires the complete
+archive and 1,800-second records. It applies one cyclic record of lag and
+derives specific humidity from RH, air temperature, and pressure. Regenerate
+the longwave file with the same configuration to align its fluxes.
+
+The bounded archive-informed Panama tests use 367 ppm CO₂,
+`shortwave_partition = "clm4_offline"`, and the reconstructed longwave.
+Run from the `gpu_ctsm` directory with the local archive paths in
+`panama.json`:
+
+```sh
+PYTHONPATH=src JAX_ENABLE_X64=1 python examples/panama_replay.py \
+  --config panama.json --longwave-file longwave.nc \
+  --soil-groups 1 1 1 2 3 3 4 4 5 5 --fmax-column 21 \
+  --archive-topmodel --archive-groundwater \
+  --checkpoint runs/panama-archive.npz --stop-record 144
+```
+
+Use the same configuration and options with a larger absolute
+`--stop-record` to continue an accepted checkpoint.
+New checkpoints hash the selected ensemble row's parameter names and
+values. Restarts reject a changed row even at the same CSV path. Older
+checkpoints can still load with an explicit warning that their original
+parameter values cannot be verified.
+
+The forcing archive supplies no longwave. A configuration that selects
+`atmosphere.longwave.policy = "provided"` must pass an external file through
+the replay CLI; the reader never derives, interpolates or recycles a value:
+
+```sh
+python examples/panama_replay.py --config panama.json \
+  --longwave-file longwave.nc --longwave-variable FLDS \
+  --checkpoint runs/panama.npz
+```
+
+`io.longwave.load_longwave` requires all of the following:
+
+- NetCDF variable `FLDS` (or `--longwave-variable NAME`) with dimension `time`
+  and exactly one value per record; extra singleton dimensions are accepted.
+- Units of W/m2 (`W/m2`, `W m-2` or `Wm-2`); missing units are rejected.
+- A `noleap`/`365_day` calendar on a `since` time reference. Decoded times are
+  rebased to seconds since 2003-01-01 and must agree with the expected
+  (resampled) forcing timestamps within one second; the forcing timestamps are
+  then used as canonical. Without expected times the records must form a
+  regular interval grid that divides one hour (so monthly or daily spacing is
+  rejected).
+- Records for **all resampled forcing timestamps** requested by the run
+  (`resampling.step_seconds`), in the same order, with no gaps or duplicates.
+  Monthly history means and monthly `FLDS` from the archived reference run do
+  not satisfy this contract and are never used as hourly forcing.
+- Finite, nonnegative values. If `LATIXY`/`LONGXY` are present they must match
+  the forcing site within the configured tolerance.
+
+The replay calls the existing strict `ChengReplayInputs.prepare` handshake:
+shape and exact timestamp equality, then finite/nonnegative data. It records
+`sha256` of the consumed float64 values in the checkpoint configuration. A
+changed or reordered external file therefore produces a checkpoint
+configuration mismatch instead of silently resuming. Constant-policy runs add
+no key and keep their previous checkpoint identity.
 
 ## Actual-data demonstration
 

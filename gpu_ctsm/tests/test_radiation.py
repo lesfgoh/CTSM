@@ -103,7 +103,16 @@ def test_batched_night_and_bare_ground():
     night_flux=apply_shortwave(batch,out,jnp.array([[250.,200.],[0.,0.],[0.,0.]]),jnp.zeros((3,2)))
     assert np.all(night_flux.valid)
     np.testing.assert_array_equal(night_flux.absorbed_par[1:],0.)
-    assert not apply_shortwave(x._replace(coszen=0.),SOLVE(x._replace(coszen=0.)),jnp.ones(2),jnp.zeros(2)).valid
+    dark = x._replace(coszen=0.)
+    direct = jnp.array([12., 8.])
+    diffuse = jnp.array([3., 7.])
+    dark_flux = apply_shortwave(dark, SOLVE(dark), direct, diffuse)
+    # CTSM SurfaceRadiation reflects incident forcing if land optics are dark.
+    np.testing.assert_array_equal(dark_flux.reflected, direct + diffuse)
+    np.testing.assert_array_equal(dark_flux.canopy_absorbed, 0.)
+    np.testing.assert_array_equal(dark_flux.ground_absorbed, 0.)
+    np.testing.assert_array_equal(dark_flux.budget_error, 0.)
+    assert dark_flux.valid
     bare=x._replace(nrad=jnp.zeros_like(x.nrad),exposed_lai=jnp.full_like(x.exposed_lai,jnp.nan),
                     canopy_area=jnp.full_like(x.canopy_area,jnp.nan))
     b=SOLVE(bare)

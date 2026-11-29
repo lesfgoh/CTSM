@@ -4,11 +4,11 @@ Reproduced native branches
 --------------------------
 * ``WaterStateType.F90:413-479``: istsoil volumetric water, effective
   ``nbedrock``, saturation cap, and the per-layer phase split.
-* ``WaterStateType.F90:546-547``: non-aquifer ``aquifer_water_baseline*ratio``.
+* ``WaterStateType.F90:546-573``: initial natural-column aquifer water.
+* ``SoilHydrologyType.F90:276``: water-table depth with an aquifer layer.
 * ``TemperatureType.F90:785``: natural-vegetation ``t_soisno = 272 K``.
 
-Snow (resolved or deferred ``h2osno_no_layers``), surface water, FATES state
-and the ``use_aquifer_layer`` branch are outside this soil-only module.
+Snow, surface water and FATES state are outside this soil-only module.
 """
 from typing import NamedTuple
 
@@ -88,7 +88,7 @@ def cold_start_soil(
     use_aquifer_layer: bool = False,
     aquifer_water_baseline,
     aquifer_temperature,
-    water_table_depth,
+    water_table_depth=None,
 ) -> ColdStartSoil:
     """Return the cold-start natural soil state used by ``SoilState``.
 
@@ -98,22 +98,15 @@ def cold_start_soil(
     mixed profiles are valid.  ``watsat`` (porosity) may have leading batch
     axes; ``nlevsoi`` counts hydrologic layers in the full thermal grid.
 
-    Aquifer inputs are explicit site/namelist data, not native cold-start
-    values.  This module selects the non-aquifer source branch, so
-    ``aquifer_water_baseline`` is used as ``wa_col = baseline*ratio`` and
-    ``water_table_depth`` is expected to lie below the soil column.
+    The native aquifer branch initializes natural-column storage and
+    diagnoses depth. The non-aquifer branch uses the supplied baseline
+    and water-table depth.
     """
     if landunit != NATURAL_VEGETATION:
         raise ValueError(
             "only the natural-vegetation (istsoil) branch is supported; "
             f"got landunit={landunit!r} (WaterStateType.F90:413-470)"
         )
-    if use_aquifer_layer:
-        raise ValueError(
-            "only the non-aquifer (use_aquifer_layer == .false.) branch is "
-            "supported (WaterStateType.F90:546-573)"
-        )
-
     n = int(grid.centers.shape[0])
     if not isinstance(nlevsoi, int) or isinstance(nlevsoi, bool) or not 1 <= nlevsoi <= n:
         raise ValueError(f"nlevsoi must be an integer in [1, {n}]")
@@ -133,6 +126,13 @@ def cold_start_soil(
     aquifer_temperature = _scalar(
         aquifer_temperature, "aquifer_temperature", minimum=SHR_CONST_TKFRZ
     )
+    if use_aquifer_layer:
+        if water_table_depth is not None:
+            raise ValueError("aquifer-layer cold start diagnoses water_table_depth")
+        aquifer_water = 4000.0 * ratio
+        water_table_depth = 25.0 + grid.interfaces[nlevsoi] - aquifer_water / 0.2 / 1000.0
+    else:
+        aquifer_water = baseline
     water_table_depth = _scalar(water_table_depth, "water_table_depth", minimum=0.0)
 
     watsat = _layer_field(watsat, n, "watsat")
@@ -159,7 +159,7 @@ def cold_start_soil(
     soil = SoilState(temperature=temperature, liquid=liquid, ice=ice)
     shape = jnp.shape(total_water)
     aquifer = AquiferState(
-        water=jnp.broadcast_to(baseline, shape),
+        water=jnp.broadcast_to(aquifer_water, shape),
         water_table_depth=jnp.broadcast_to(water_table_depth, shape),
         temperature=jnp.broadcast_to(aquifer_temperature, shape),
     )

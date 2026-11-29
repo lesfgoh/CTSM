@@ -77,3 +77,22 @@ def test_compiled_deep_aquifer_and_supply_limits():
     assert bounded.valid
     np.testing.assert_allclose(bounded.state.water,0.,atol=1e-15)
     assert bounded.limited_baseflow>0.
+
+
+def test_saturated_runoff_bypasses_cool_pond_with_incoming_enthalpy():
+    state = SurfaceWater(1., 4188. * 5.)
+    out = route_surface_water(state, .01, 293.15, .003, 100., 0.,
+                              saturated_runoff_fraction=.4)
+    assert out.valid
+    np.testing.assert_allclose(out.infiltration, .003)
+    bypass = .004
+    pond_runoff = (1. + 100. * .006) / 100. - .003
+    np.testing.assert_allclose(out.runoff, bypass + pond_runoff)
+    np.testing.assert_allclose(out.runoff_enthalpy,
+        4188. * (bypass * 20. + pond_runoff * (out.water_temperature - 273.15)))
+    assert abs(out.water_residual) < 1e-10
+    assert abs(out.energy_residual) < 1e-6
+    legacy = route_surface_water(state, .01, 293.15, .003, 100., 0.)
+    zero = route_surface_water(state, .01, 293.15, .003, 100., 0.,
+                               saturated_runoff_fraction=0.)
+    jax.tree.map(np.testing.assert_array_equal, legacy, zero)

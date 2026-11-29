@@ -32,7 +32,8 @@ def nitrate_leaching(nitrate,liquid,interfaces,thickness,drainage,surface_runoff
     the enclosing source precision transaction; the source max update records
     its numerical import. It never authorizes larger negative inputs.
     Entirely dry columns reproduce undefined source denominators as invalid
-    proposals, rather than silently inventing a dry-column rule.
+    proposals. With a dry surface mixing layer and zero surface runoff,
+    surface nitrate export is zero and subsurface leaching can still proceed.
     """
     nitrate=jnp.asarray(nitrate);liquid=jnp.asarray(liquid)
     edges=jnp.asarray(interfaces);dz=jnp.asarray(thickness)
@@ -54,7 +55,9 @@ def nitrate_leaching(nitrate,liquid,interfaces,thickness,drainage,surface_runoff
         if initial.shape!=nitrate.shape:raise ValueError('movement leaching must match nitrate layers')
     # In the partial layer the source fraction cancels with the shallow
     # depth denominator; do not multiply by fraction a second time.
-    runoff=jnp.where(fraction[:n]>0.,concentration*surface_runoff*liquid[:n]/(surface*dz[:n]),0.)
+    no_surface_export = (surface == 0.) & (surface_runoff == 0.)
+    mixing_water = jnp.where(no_surface_export, 1., surface)
+    runoff=jnp.where(fraction[:n]>0.,concentration*surface_runoff*liquid[:n]/(mixing_water*dz[:n]),0.)
     runoff=jnp.maximum(jnp.minimum(runoff,nitrate/dt-initial),0.)
     loss=initial if movement_leaching is not None else jnp.maximum(jnp.minimum(initial,sf*nitrate/dt),0.)
     raw=nitrate-(loss+runoff)*dt;new=jnp.maximum(raw,0.)
@@ -64,7 +67,7 @@ def nitrate_leaching(nitrate,liquid,interfaces,thickness,drainage,surface_runoff
     input_positive=(nitrate>-1e-12) if allow_mineral_roundoff else (nitrate>=0.)
     valid=(jnp.all(jnp.isfinite(nitrate)&input_positive)&jnp.all(jnp.isfinite(liquid)&(liquid>=0.))
         &jnp.all(jnp.isfinite(dz)&(dz>0.))&jnp.all(jnp.isfinite(edges))&(edges[0]==0.)
-        &jnp.all(jnp.abs(jnp.diff(edges)-dz)<1e-12)&(total>0.)&(surface>0.)
+        &jnp.all(jnp.abs(jnp.diff(edges)-dz)<1e-12)&(total>0.)&((surface>0.)|no_surface_export)
         &jnp.isfinite(dt)&(dt>0.)&jnp.isfinite(sf)&(sf>=0.)&(sf<=1.)
         &jnp.isfinite(drainage)&jnp.isfinite(surface_runoff)&jnp.all(jnp.isfinite(loss)&(loss>=0.))
         &jnp.all(jnp.isfinite(runoff))&jnp.all(jnp.isfinite(new))&jnp.isfinite(residual)&(jnp.abs(residual)<1e-10))

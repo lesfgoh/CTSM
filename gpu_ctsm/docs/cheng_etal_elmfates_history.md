@@ -202,13 +202,28 @@ There are two residual ordering ambiguities:
   documents their CSV serialization order. The order `fmax` at 21 and `slope`
   at 24 is consistent with the surrounding runoff parameters and is likely,
   but remains provisional.
+  Across all 1,000 rows, column 21 spans 0.0104485–0.9065515
+  and column 24 spans 0.010445–0.899555. The small overshoot of
+  the common published upper bound in column 21 cannot identify either
+  field. Confirm the mapping against the input assignment or a labeled
+  parameter manifest before using it for a scientific comparison.
 - The bounds and early/late relationships identify columns 35--38 collectively
   as the two `roota`/`rootb` PFT pairs, but cannot prove which pair is `roota`
   and which is `rootb`: the papers give both parameters the same bounds. The
   ordering shown above follows the papers' presentation order, not independent
   file metadata.
 
-The second ambiguity has no effect on forward model results. CTSM and FATES use
+The archived hydrologic diagnostics strongly support positional member
+order. Across 168 months, ranking all 1,000 candidate rows by the joint mean
+absolute log error in `FSAT` and `QDRAI` put the positional row first for
+792 members and in the top five for 891. The predictions used monthly
+`ZWT` and columns 21–24 as `fmax`, `fover`, `fdrain`, and slope in degrees.
+Among positional rows, the maximum positive log residual was 0.000020.
+This one-sided result is consistent with averaging an exponential of
+subdaily depth before writing monthly history. Within-month depth variability
+affects the ranking. Direct confirmation still requires original member IDs.
+
+The root-pair ambiguity has no effect on forward model results. CTSM and FATES use
 the Zeng cumulative root profile
 `1 - 0.5 * (exp(-roota*z) + exp(-rootb*z))`, which is symmetric under exchange
 of `roota` and `rootb`. It matters only for reproducing the authors' parameter

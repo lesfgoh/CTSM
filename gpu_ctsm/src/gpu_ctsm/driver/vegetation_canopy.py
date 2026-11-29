@@ -142,11 +142,12 @@ def prepare_vegetation_radiation(state,plant_density,allometry,crown_parameters,
         if validity_policy=='strict':
             radiation=radiation._replace(valid=radiation.valid&radiation.physical_valid)
         initial_defaults=radiation_clock.initial_defaults
-    sw=apply_shortwave(geometry,radiation,environment.direct_shortwave,environment.diffuse_shortwave,
-        initial_defaults=initial_defaults)
+    sw=apply_shortwave(geometry,radiation,environment.direct_shortwave,environment.diffuse_shortwave)
     env=environment
+    dark = (geometry.coszen <= 0.) & ~jnp.asarray(initial_defaults)
     patch_sw=mix_patch_shortwave(sw,cover,env.direct_shortwave,env.diffuse_shortwave,
-        geometry.ground_albedo_direct,geometry.ground_albedo_diffuse)
+        jnp.where(dark, 1., geometry.ground_albedo_direct),
+        jnp.where(dark, 1., geometry.ground_albedo_diffuse))
     valid=geometry_valid & patch_sw.valid & sw.valid
     return VegetationRadiation(geo,layers,crown,cover,geometry,radiation,sw,patch_sw,density,counted&m[...,None],valid,
         aggregation,ids,state.carbon.leaf.shape[-1]==1,ci)

@@ -56,8 +56,18 @@ jax.config.update("jax_enable_x64", True)
 from gpu_ctsm.biogeophys import leaf
 ```
 
-Run `PYTHONPATH=gpu_ctsm/src pytest gpu_ctsm/tests` from the CTSM root when
-testing source changes. The kernels support broadcasted
+Run the CPU FP64 tests from the CTSM root:
+
+```sh
+JAX_PLATFORMS=cpu JAX_ENABLE_X64=true gpu_ctsm/.venv/bin/python -m pytest gpu_ctsm/tests
+```
+
+Pytest uses the checkout's `src` directory. Set
+`CTSM_PANAMA_MULTIPATCH_DAY=1` and select
+`gpu_ctsm/tests/test_panama_multipatch_day.py` to run the longer, archive-backed
+Panama check.
+
+The kernels support broadcasted
 site or ensemble dimensions. They expect physically valid positive pressures
 and conductances; the reference tool fails on nonfinite outputs.
 

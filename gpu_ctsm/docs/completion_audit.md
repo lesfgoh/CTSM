@@ -1,8 +1,8 @@
-> Superseded by the user's MacBook-only validation requirement on 2026-11-06.
-> NVIDIA/CUDA execution is no longer a requirement or a blocker. The following
-> records the previous stop, not the current task status. Work has resumed;
-> all unfinished scientific implementation and validation requirements remain.
-> See [the current plan](implementation_plan.md).
+> Historical audit. The [current plan](implementation_plan.md#laptop-milestones-and-cluster-launch-gates)
+> assigns bounded validation to the MacBook and accelerator scaling and
+> long runs to the cluster after laptop acceptance. The hardware check
+> below describes the earlier stop. Current results and open scientific
+> requirements are tracked in the implementation plan.
 
 # Previous completion audit (superseded)
 

@@ -19,3 +19,6 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]
+# Finder copies were audited against their canonical test files.
+addopts = ["--ignore-glob", "* 2.py"]

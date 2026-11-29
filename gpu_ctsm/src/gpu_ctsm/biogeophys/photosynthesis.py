@@ -157,8 +157,8 @@ def solve_leaf(
 ) -> LeafOutput:
     """Solve intracellular CO2 and return implicitly differentiated fluxes.
 
-    Bounds are zero and max(2000 Pa, twice canopy CO2). ``converged`` signals
-    whether this bracket and the requested residual tolerance were satisfied. Discard
+    The upper bracket also covers respiration at minimum stomatal conductance.
+    ``converged`` signals whether the bracket and residual tolerance were satisfied. Discard
     unconverged results. Dark leaves take the same trivial gross/net/gs branch
     as FATES; their ci is reported as canopy CO2 for a defined output.
     """
@@ -166,6 +166,11 @@ def solve_leaf(
     shape = jnp.broadcast_shapes(*(jnp.shape(x) for x in inputs if x is not None))
     inputs = LeafInputs(*(None if x is None else jnp.broadcast_to(x, shape) for x in inputs))
     upper = jnp.maximum(2000.0, 2.0 * inputs.co2)
+    # FATES CiMinMax uses this maximum resistance. At zero gross uptake
+    # the full maintenance respiration must diffuse through that resistance.
+    maximum_resistance = 1.25 * (1.4 / inputs.gb + 1.6 / inputs.gs0)
+    respiration_bound = inputs.co2 + inputs.lmr * inputs.pressure * maximum_resistance
+    upper = jnp.maximum(upper, respiration_bound)
     lower = jnp.zeros_like(upper)
 
     def residual(ci):

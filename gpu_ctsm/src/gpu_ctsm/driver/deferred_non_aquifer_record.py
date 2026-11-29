@@ -1,5 +1,6 @@
 """Adaptive physical prefix followed by one source-length drainage stage."""
 from typing import NamedTuple
+import jax
 import jax.numpy as jnp
 from .evolving_interval import IntervalProposal
 from .soil_gas_boundary import physical_surface_runoff
@@ -108,6 +109,9 @@ def finish_deferred_non_aquifer_record(initial,interval,duration,grid,hydraulics
     physical=physical._replace(water=water._replace(source_record=receipt,water_residual=residual,valid=valid),
         energy_residual=heat,valid=valid)
     integrated=add_deferred_record_runoff(interval.integrated_rates,water,dt)
+    # Only a valid drainage receipt may add runoff to the physical prefix.
+    integrated=jax.tree.map(lambda corrected,prefix:jnp.where(valid,corrected,prefix),
+        integrated,interval.integrated_rates)
     completed=interval._replace(state=interval.state._replace(land=physical.state),water_loss=loss,
         energy_input=ei,energy_output=eo,water_residual=residual,energy_residual=heat,valid=valid,
         integrated_rates=integrated,endpoint=physical)

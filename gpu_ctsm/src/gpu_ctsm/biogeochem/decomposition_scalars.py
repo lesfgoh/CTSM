@@ -27,6 +27,38 @@ class DecompositionScalars(NamedTuple):
     valid: jax.Array
 
 
+class SurfaceProfile(NamedTuple):
+    value: jax.Array  # normalized mass fractions, trailing decomposition-layer axis
+    valid: jax.Array
+
+
+# FatesSoilBGCFluxMod:FluxIntoLitterPools parameter ``surfprof_exp`` (1/m).
+SURFACE_PROFILE_EXPONENT = 10.
+
+
+def surface_decomposition_profile(decomp_thickness, *, exponent=SURFACE_PROFILE_EXPONENT):
+    """Source surface-litter distribution over decomposition layers.
+
+    ``FatesSoilBGCFluxMod:FluxIntoLitterPools`` walks each effective layer from
+    its top edge, accumulating half the layer thickness to reach the midpoint
+    and the other half to reach the bottom. It assigns
+    ``exp(-surfprof_exp*z_midpoint)*dz`` and normalizes the sum. The result is
+    the authoritative profile used both for aboveground/seed surface additions
+    and for the returned boundary diagnostic. ``decomp_thickness`` is the
+    effective decomposition-layer thickness in metres.
+    """
+    dz=jnp.asarray(decomp_thickness)
+    if dz.ndim<1 or dz.shape[-1]<1:raise ValueError('nonempty decomposition-layer thickness required')
+    midpoint=jnp.cumsum(dz,axis=-1)-.5*dz
+    profile=jnp.exp(-exponent*midpoint)*dz
+    total=jnp.sum(profile,axis=-1)
+    value=profile/jnp.where(total>0.,total,1.)[...,None]
+    valid=(jnp.all(jnp.isfinite(dz)&(dz>0.),axis=-1)
+        &jnp.isfinite(total)&(total>0.)
+        &jnp.all(jnp.isfinite(value)&(value>=0.),axis=-1))
+    return SurfaceProfile(value,valid)
+
+
 def decomposition_soil_potential(liquid,thickness,porosity,saturated_suction,exponent):
     """HydrologyNoDrainageMod soilpsi producer; liquid kg/m2, suction input mm.
 

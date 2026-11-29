@@ -13,7 +13,7 @@ archived restart and original run configuration are unavailable. A configuration
 must pin its cold-start source and assumptions; parameter-row selection is
 reported separately from the still-unproven history/CTSM mapping.
 """
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from hashlib import sha256
 import json
 import math
@@ -112,7 +112,7 @@ class SiteCoordinates:
 
 @dataclass(frozen=True)
 class LongwaveConfiguration:
-    """Explicit longwave policy; the archive contains no longwave field."""
+    """Explicit longwave policy; hourly forcing lacks a supplied longwave field."""
 
     policy: str
     constant_wm2: float | None = None
@@ -177,7 +177,7 @@ class ChengReplayConfig:
     utc_offset_hours: float
     solar_geometry: str
     visible_fraction: float
-    diffuse_fraction: float
+    diffuse_fraction: float | None
     longwave: LongwaveConfiguration
     co2_ppm: float
     night_shortwave: str
@@ -185,6 +185,7 @@ class ChengReplayConfig:
     resample_state_method: str
     cold_start: ColdStartConfiguration
     provisional: dict[str, str]
+    shortwave_partition: str = "fixed"
 
     def __post_init__(self):
         if isinstance(self.version, bool) or not isinstance(self.version, int):
@@ -221,8 +222,11 @@ class ChengReplayConfig:
         if step > 3600 or 3600 % step:
             raise ChengConfigError(
                 "resampling.step_seconds must be a positive integer divisor of 3600")
-        if self.resample_state_method not in ("hold", "linear"):
-            raise ChengConfigError("resampling.state_method must be hold or linear")
+        if self.resample_state_method not in ("hold", "linear", "archive_lag"):
+            raise ChengConfigError("resampling.state_method must be hold, linear or archive_lag")
+        if self.resample_state_method == "archive_lag" and (
+                self.forcing_files is not None or step != 1800):
+            raise ChengConfigError("archive_lag requires the full archive and 1800 s records")
         # Validate the complete atmospheric policy through the accepted adapter.
         try:
             self.policy()
@@ -237,6 +241,7 @@ class ChengReplayConfig:
             solar_geometry=self.solar_geometry,
             visible_fraction=self.visible_fraction,
             diffuse_fraction=self.diffuse_fraction,
+            shortwave_partition=self.shortwave_partition,
             longwave=self.longwave.policy,
             longwave_constant=self.longwave.constant_wm2,
             co2_ppm=self.co2_ppm,
@@ -263,7 +268,9 @@ class ChengReplayConfig:
                 "utc_offset_hours": self.utc_offset_hours,
                 "solar_geometry": self.solar_geometry,
                 "visible_fraction": self.visible_fraction,
-                "diffuse_fraction": self.diffuse_fraction,
+                **({"diffuse_fraction": self.diffuse_fraction}
+                   if self.shortwave_partition == "fixed"
+                   else {"shortwave_partition": self.shortwave_partition}),
                 "longwave": asdict(self.longwave),
                 "co2_ppm": self.co2_ppm,
                 "night_shortwave": self.night_shortwave,
@@ -316,8 +323,8 @@ def config_from_mapping(data, *, base_dir=None) -> ChengReplayConfig:
     atmosphere = _object(data["atmosphere"], "atmosphere")
     _check_keys(atmosphere, {
         "clock_basis", "utc_offset_hours", "solar_geometry", "visible_fraction",
-        "diffuse_fraction", "longwave", "co2_ppm", "night_shortwave",
-    }, set(), "atmosphere")
+        "longwave", "co2_ppm", "night_shortwave",
+    }, {"diffuse_fraction", "shortwave_partition"}, "atmosphere")
     longwave = _object(atmosphere["longwave"], "atmosphere.longwave")
     _check_keys(longwave, {"policy"}, {"constant_wm2"}, "atmosphere.longwave")
     longwave_selection = LongwaveConfiguration(
@@ -357,8 +364,12 @@ def config_from_mapping(data, *, base_dir=None) -> ChengReplayConfig:
         solar_geometry=_text(atmosphere["solar_geometry"], "atmosphere.solar_geometry"),
         visible_fraction=_number(atmosphere["visible_fraction"], "atmosphere.visible_fraction",
                                  minimum=0.0, maximum=1.0),
-        diffuse_fraction=_number(atmosphere["diffuse_fraction"], "atmosphere.diffuse_fraction",
-                                 minimum=0.0, maximum=1.0),
+        diffuse_fraction=(
+            _number(atmosphere["diffuse_fraction"], "atmosphere.diffuse_fraction",
+                    minimum=0.0, maximum=1.0)
+            if "diffuse_fraction" in atmosphere else None),
+        shortwave_partition=_text(atmosphere.get("shortwave_partition", "fixed"),
+                                  "atmosphere.shortwave_partition"),
         longwave=longwave_selection,
         co2_ppm=_number(atmosphere["co2_ppm"], "atmosphere.co2_ppm", positive=True),
         night_shortwave=_text(atmosphere["night_shortwave"], "atmosphere.night_shortwave"),
@@ -556,7 +567,8 @@ def build_replay_inputs(config: ChengReplayConfig) -> ChengReplayInputs:
         raise ChengConfigError("build_replay_inputs requires a ChengReplayConfig")
 
     paths = resolve_forcing_paths(config)
-    source_forcing = load_forcing(paths)
+    lagged = config.resample_state_method == "archive_lag"
+    source_forcing = load_forcing(paths, humidity_from_rh=True) if lagged else load_forcing(paths)
     static = load_site_static(config.surface_path, config.domain_path)
 
     _verify_coordinates("static surface/domain", static.latitude, static.longitude, config.site)
@@ -581,8 +593,13 @@ def build_replay_inputs(config: ChengReplayConfig) -> ChengReplayInputs:
 
     forcing = resample_forcing(
         source_forcing, config.resample_step_seconds,
-        state_method=config.resample_state_method,
+        state_method="hold" if lagged else config.resample_state_method,
     )
+    if lagged:
+        forcing = replace(forcing,
+            fields={name: np.roll(value, 1) for name, value in forcing.fields.items()},
+            metadata={**forcing.metadata, "state_interpolation": "archive_lag",
+                      "forcing_lag_seconds": 1800, "humidity_source": "RH/TBOT/PSRF"})
 
     manifest = {
         "version": config.version,

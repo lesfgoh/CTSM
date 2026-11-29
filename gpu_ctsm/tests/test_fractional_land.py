@@ -139,3 +139,14 @@ def test_fractional_frozen_soil_snow_and_pond_phase_budgets():
     assert out.valid
     assert out.water.surface.frozen_water>0.
     assert abs(out.energy_residual)<1e-4 and abs(out.water.water_residual)<1e-8
+
+
+def test_canopy_temperature_bounds_reach_builtin_solver():
+    # The production keyword is threaded through the fractional step to the
+    # built-in canopy energy solver: an out-of-range window is rejected and a
+    # valid explicit window leaves this cool nominal solve bit-identical.
+    with pytest.raises(ValueError,match='bounds'):
+        jax.jit(lambda:advance(canopy_temperature_bounds=(230.,351.)))()
+    nominal=jax.jit(advance)()
+    bounded=jax.jit(lambda:advance(canopy_temperature_bounds=(230.,350.)))()
+    np.testing.assert_array_equal(bounded.surface_temperature,nominal.surface_temperature)

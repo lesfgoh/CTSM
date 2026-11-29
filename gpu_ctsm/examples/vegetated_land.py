@@ -35,12 +35,15 @@ from gpu_ctsm.state.hydrology import SnowLayers
 from gpu_ctsm.driver.ground_radiation import CachedRadiationInputs
 from gpu_ctsm.driver.snow_record import prepare_record_snow_optics,commit_evolving_snow_interval
 from gpu_ctsm.driver.vegetation_snow_record import (vegetation_snow_rates,vegetation_snow_rate_template,
-    vegetation_record_rates,vegetation_record_rate_template)
+    vegetation_record_rates,vegetation_record_rate_template,surface_shortwave_record_rates)
 from gpu_ctsm.driver.clocked_carbon_day import initialize_clocked_carbon_day,accumulate_clocked_record
 from gpu_ctsm.state.vegetation import VegetationMemory
 from gpu_ctsm.biogeochem.running_summary import update_fixed_window
 from gpu_ctsm.driver.deferred_non_aquifer_record import (DeferredRecordRates,
     deferred_non_aquifer_proposal,finish_deferred_non_aquifer_record)
+
+from gpu_ctsm.driver.deferred_groundwater_record import (DeferredGroundwaterRates,
+    deferred_groundwater_proposal, finish_deferred_groundwater_record)
 
 EXCHANGE=VegetationExchangeParameters(.04,.1,.67,.01,AerodynamicParameters(.01,13.,.45,.004))
 COVER=EvolvingCoverParameters(.05,SnowCoverParameters(.1,2.,100.))
@@ -90,14 +93,17 @@ def integrate(land,plants,record,vcmax=50.,pft_profiles=PFT_ROOTS,cohort_pft=PFT
         cohort_stratum=None,strata=1,radiation_clock=None,snow_depth=0.,max_attempts=32,validity_policy='strict',
         phase_change_model=None,source_snow=None,record_seconds=1800.,non_aquifer_parameters=None,perched_parameters=None,
         record_journals=False,patch=None,spread=.5,column=EXAMPLE_COLUMN,canopy=None,
-        differentiate=True):
+        differentiate=True,topmodel_parameters=None, groundwater_parameters=None):
     grid, hydraulics, thermal, hydrologic_layers, bedrock = column
     source_mode=source_snow is not None
     if source_mode and (radiation_clock is None or radiation_clock.snow is None):
         raise ValueError('source snow requires a SNICAR radiation clock')
     if source_mode and phase_change_model!='clapp_hornberger':
         raise ValueError('source snow requires clapp_hornberger phase')
+    aquifer = groundwater_parameters is not None
     deferred=non_aquifer_parameters is not None
+    if aquifer and (deferred or source_mode):
+        raise ValueError('deferred aquifer host requires the snow-free aquifer branch')
     if deferred and perched_parameters is None:raise ValueError('non-aquifer host needs explicit perched parameters')
     if canopy is None:
         traits=CanopyTraits(vcmax,83.5,1e6,1.5,.00963,2.43,2.525e-6,RATES)
@@ -145,9 +151,19 @@ def integrate(land,plants,record,vcmax=50.,pft_profiles=PFT_ROOTS,cohort_pft=PFT
             return vegetated_land_physiology(problem,traits,t,q,rb,stress,reduction.factor,tolerance_pa=1e-6)
         forcing=LandForcing(record.precipitation,0.,record.temperature,record.wind,
             jnp.sum(problem.radiation.patch_shortwave.ground_absorbed))
+        # Physical-substep broadband history receipt: atmospheric incident from
+        # the record, reflected/absorbed read from the actual patch response.
+        shortwave_fluxes=surface_shortwave_record_rates(
+            record.direct_shortwave,record.diffuse_shortwave,
+            problem.radiation.patch_shortwave, geometry=problem.radiation.radiation_geometry)
         source_options={} if not source_mode else dict(source_topology_parameters=source_snow.topology,
             cached_radiation=CachedRadiationInputs(radiation_clock,record.direct_shortwave,record.diffuse_shortwave),
             ground_budget_policy='source',radiation_validity_policy=validity_policy)
+        if topmodel_parameters is not None:
+            source_options['topmodel_parameters'] = topmodel_parameters
+        if aquifer:
+            source_options.update(groundwater_parameters=groundwater_parameters,
+                                  defer_groundwater_drainage=True, redistribute_soil_deficit=True)
         if deferred:
             source_options.update(non_aquifer_parameters=non_aquifer_parameters,perched_parameters=perched_parameters)
             source_options.update({'defer_record_drainage':True} if source_mode else {'defer_non_aquifer_drainage':True})
@@ -155,7 +171,8 @@ def integrate(land,plants,record,vcmax=50.,pft_profiles=PFT_ROOTS,cohort_pft=PFT
             physiology,None,None,None,dt,INTERCEPTION,AQUIFER,COVER,None if source_mode else problem.ground_shortwave,
             jnp.array([.96,.99,.97]),phase_change_model=phase_change_model,hydrologic_layers=hydrologic_layers,bedrock=bedrock,mosaic=problem.mosaic,root_boundary=boundary if root_receipt is None else root_receipt,
             expected_ground_shortwave=(forcing.ground_shortwave if not source_mode and radiation_clock is not None
-                and radiation_clock.ground is not None else None),**source_options)
+                and radiation_clock.ground is not None else None),
+            **source_options)
         canopy=out.land.canopy.canopy
         memory=canopy.cohorts.conductance_leaf_area
         if radiation_clock is not None:
@@ -169,10 +186,15 @@ def integrate(land,plants,record,vcmax=50.,pft_profiles=PFT_ROOTS,cohort_pft=PFT
             canopy.cohorts.dark_respiration,out.land.canopy.energy.temperature,
             old.land.soil.temperature[:hydrologic_layers],map_pft(pft_profiles[..., :hydrologic_layers],cohort_pft,trailing_axes=1,active=active).values,reduction.factor,MAINTENANCE,active=active)
         rates=CohortCarbonRates(canopy.cohorts.gpp,mr.total,mr.nitrogen_fixation)
-        if source_mode:rates=vegetation_snow_rates(out,rates)
-        elif record_journals:rates=vegetation_record_rates(out,rates)
+        if source_mode:rates=vegetation_snow_rates(out,rates,shortwave_fluxes=shortwave_fluxes)
+        elif record_journals:rates=vegetation_record_rates(out,rates,shortwave_fluxes=shortwave_fluxes)
         proposal=interval_proposal(out,forcing,rates=rates)
-        if deferred:
+        if aquifer:
+            adapted = deferred_groundwater_proposal(out.state, out.land,
+                proposal.water_input, proposal.water_loss, land.land.aquifer, dt,
+                rates=proposal.rates)
+            proposal = adapted._replace(valid=adapted.valid & proposal.valid)
+        elif deferred:
             adapted=deferred_non_aquifer_proposal(out.state,out.land,proposal.water_input,
                 proposal.water_loss,land.land.aquifer.water_table_depth,rates=rates)
             proposal=adapted._replace(valid=adapted.valid&proposal.valid)
@@ -183,14 +205,22 @@ def integrate(land,plants,record,vcmax=50.,pft_profiles=PFT_ROOTS,cohort_pft=PFT
         hydrologic_layers=hydrologic_layers) if source_mode else carbon_template
     if record_journals and not source_mode:
         rates=vegetation_record_rate_template(land,carbon_template,hydrologic_layers=hydrologic_layers)
-    endpoint=None
-    if deferred:
+    endpoint = None
+    if aquifer:
+        rates = DeferredGroundwaterRates(0., 0., 0., 0., 0., rates)
+        endpoint = advance(land, 0., jnp.minimum(900., record_seconds)).endpoint
+    elif deferred:
         rates=DeferredRecordRates(0.,0.,rates)
         endpoint=advance(land,0.,jnp.minimum(900.,record_seconds)).endpoint
     out=evolving_interval_step(advance,land,record_seconds,energy,maximum_timestep=900.,minimum_timestep=30.,
         max_attempts=max_attempts,rate_template=rates,endpoint_template=endpoint,
         differentiate=differentiate)
-    if deferred:
+    if aquifer:
+        completed = finish_deferred_groundwater_record(land, out, record_seconds,
+            grid, hydraulics, thermal, groundwater_parameters, phase_change_model=phase_change_model,
+            hydrologic_layers=hydrologic_layers, bedrock=bedrock)
+        out = completed.interval._replace(integrated_rates=completed.interval.integrated_rates.vegetation)
+    elif deferred:
         completed=finish_deferred_non_aquifer_record(land,out,record_seconds,grid,hydraulics,thermal,
             non_aquifer_parameters,perched_parameters,hydrologic_layers=hydrologic_layers,bedrock=bedrock)
         out=completed.interval._replace(integrated_rates=completed.interval.integrated_rates.vegetation)
@@ -200,8 +230,13 @@ def integrate(land,plants,record,vcmax=50.,pft_profiles=PFT_ROOTS,cohort_pft=PFT
 def integrate_patches(land, patches, record, clock, *, site_area, spread=.5,
         vcmax=50., pft_profiles=PFT_ROOTS, canopy_config=None, column=EXAMPLE_COLUMN,
         record_seconds=1800., max_attempts=32, validity_policy='strict',
-        non_aquifer_parameters=None, perched_parameters=None, differentiate=True):
-    """Advance patch-resolved FATES physiology over one snow-free column."""
+        non_aquifer_parameters=None, perched_parameters=None, differentiate=True,
+        canopy_temperature_bounds=None, topmodel_parameters=None, groundwater_parameters=None):
+    """Advance patch-resolved FATES physiology over one snow-free column.
+
+    canopy_temperature_bounds is an explicit numerical window for the
+    built-in canopy energy solve; None keeps the solver default.
+    """
     from gpu_ctsm.driver.fractional_land import FractionalCanopyPatches
 
     grid, hydraulics, thermal, hydrologic_layers, bedrock = column
@@ -210,7 +245,10 @@ def integrate_patches(land, patches, record, clock, *, site_area, spread=.5,
         raise ValueError('radiation clock must match the patch capacity')
     if getattr(land.auxiliary, 'canopy_water', None) is None:
         raise ValueError('initialize patch vegetation memory before integration')
+    aquifer = groundwater_parameters is not None
     deferred = non_aquifer_parameters is not None
+    if aquifer and deferred:
+        raise ValueError('select one drainage branch')
     if deferred and perched_parameters is None:
         raise ValueError('non-aquifer host needs explicit perched parameters')
     weights = jnp.where(patches.active, patches.area / site_area, 0.)
@@ -276,8 +314,21 @@ def integrate_patches(land, patches, record, clock, *, site_area, spread=.5,
             return jnp.sum(weights * jnp.where(patches.active, value, 0.))
 
         shortwave = reduce(jnp.sum(problems.radiation.patch_shortwave.ground_absorbed, axis=-1))
+        # Incident is atmospheric; reflected and absorbed are area-weighted from
+        # the accepted physical patch response over active patches.
+        shortwave_fluxes = surface_shortwave_record_rates(
+            record.direct_shortwave, record.diffuse_shortwave,
+            problems.radiation.patch_shortwave,
+            geometry=problems.radiation.radiation_geometry, weight=weights)
         forcing = LandForcing(record.precipitation, 0., record.temperature, record.wind, shortwave)
         options = {}
+        if topmodel_parameters is not None:
+            options['topmodel_parameters'] = topmodel_parameters
+        if canopy_temperature_bounds is not None:
+            options['canopy_temperature_bounds'] = canopy_temperature_bounds
+        if aquifer:
+            options.update(groundwater_parameters=groundwater_parameters,
+                           defer_groundwater_drainage=True, redistribute_soil_deficit=True)
         if deferred:
             options.update(non_aquifer_parameters=non_aquifer_parameters,
                 perched_parameters=perched_parameters, defer_non_aquifer_drainage=True)
@@ -306,8 +357,14 @@ def integrate_patches(land, patches, record, clock, *, site_area, spread=.5,
             pft_water_stress=None if memory.pft_water_stress is None else jnp.where(
                 patches.active[:, None], roots.pft_stress, 0.))
         out = out._replace(state=out.state._replace(auxiliary=memory))
-        proposal = interval_proposal(out, forcing, rates=vegetation_record_rates(out, rates))
-        if deferred:
+        proposal = interval_proposal(out, forcing, rates=vegetation_record_rates(
+            out, rates, shortwave_fluxes=shortwave_fluxes))
+        if aquifer:
+            adapted = deferred_groundwater_proposal(out.state, out.land,
+                proposal.water_input, proposal.water_loss, land.land.aquifer, dt,
+                rates=proposal.rates)
+            proposal = adapted._replace(valid=adapted.valid & proposal.valid)
+        elif deferred:
             adapted = deferred_non_aquifer_proposal(out.state, out.land, proposal.water_input,
                 proposal.water_loss, land.land.aquifer.water_table_depth, rates=proposal.rates)
             proposal = adapted._replace(valid=adapted.valid & proposal.valid)
@@ -319,7 +376,10 @@ def integrate_patches(land, patches, record, clock, *, site_area, spread=.5,
     rates = vegetation_record_rate_template(land, CohortCarbonRates(zeros, zeros, zeros),
                                             hydrologic_layers=hydrologic_layers)
     endpoint = None
-    if deferred:
+    if aquifer:
+        rates = DeferredGroundwaterRates(0., 0., 0., 0., 0., rates)
+        endpoint = advance(land, 0., jnp.minimum(900., record_seconds)).endpoint
+    elif deferred:
         rates = DeferredRecordRates(0., 0., rates)
         endpoint = advance(land, 0., jnp.minimum(900., record_seconds)).endpoint
     energy = lambda state: land_enthalpy(grid, state.land, hydraulics.porosity, thermal,
@@ -327,7 +387,12 @@ def integrate_patches(land, patches, record, clock, *, site_area, spread=.5,
     out = evolving_interval_step(advance, land, record_seconds, energy, maximum_timestep=900.,
         minimum_timestep=30., max_attempts=max_attempts, rate_template=rates, endpoint_template=endpoint,
         differentiate=differentiate)
-    if deferred:
+    if aquifer:
+        completed = finish_deferred_groundwater_record(land, out, record_seconds,
+            grid, hydraulics, thermal, groundwater_parameters, phase_change_model='clapp_hornberger',
+            hydrologic_layers=hydrologic_layers, bedrock=bedrock)
+        out = completed.interval._replace(integrated_rates=completed.interval.integrated_rates.vegetation)
+    elif deferred:
         completed = finish_deferred_non_aquifer_record(land, out, record_seconds, grid, hydraulics,
             thermal, non_aquifer_parameters, perched_parameters, hydrologic_layers=hydrologic_layers, bedrock=bedrock)
         out = completed.interval._replace(integrated_rates=completed.interval.integrated_rates.vegetation)

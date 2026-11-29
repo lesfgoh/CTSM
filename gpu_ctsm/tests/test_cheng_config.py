@@ -100,6 +100,7 @@ def test_actual_panama_configuration_and_inputs(tmp_path):
     # One actual monthly file (January 2003) is subdivided explicitly.
     assert len(inputs.forcing.time) == 744 * 2
     assert np.all(np.diff(inputs.forcing.time) == 1800.0)
+
     assert inputs.forcing.metadata["record_seconds"] == 1800
     assert inputs.forcing.metadata["state_interpolation"] == "hold"
 
@@ -164,6 +165,19 @@ def test_full_archive_resolution_uses_schedule_bounds(tmp_path):
     assert inputs.forcing.longitude == pytest.approx(-79.8461)
     assert len(inputs.forcing.time) == 2 * 14 * 365 * 24
     assert np.all(np.diff(inputs.forcing.time) == 1800.0)
+
+    mapping = config.to_mapping()
+    mapping["resampling"]["state_method"] = "archive_lag"
+    lagged_config = config_from_mapping(mapping)
+    assert config_from_mapping(lagged_config.to_mapping()) == lagged_config
+    lagged = build_replay_inputs(lagged_config)
+    np.testing.assert_array_equal(lagged.forcing.time, inputs.forcing.time)
+    for field in ("temperature", "shortwave", "precipitation"):
+        np.testing.assert_array_equal(lagged.forcing.fields[field],
+                                      np.roll(inputs.forcing.fields[field], 1))
+    assert not np.array_equal(lagged.forcing.fields["specific_humidity"],
+                              np.roll(inputs.forcing.fields["specific_humidity"], 1))
+    assert np.all(lagged.prepare().fields.valid)
 
 
 def test_east_positive_longitude_is_resolved(tmp_path):
@@ -458,6 +472,15 @@ def test_pinned_ctsm_defaults_supply_panama_soil_initializers(tmp_path):
     np.testing.assert_allclose(state.land.land.soil.ice[:10], expected_ice)
     np.testing.assert_array_equal(state.land.land.soil.ice[10:], 0.)
     assert state.biogeochemistry.gas.gas.oxygen.unsaturated_stress.shape == (10,)
+    aquifer_state = build_cheng_cold_column(inputs.static, member, traits,
+        bedrock_layer=10, decomposition_layers=10, cohort_capacity=6,
+        aquifer_temperature=274., organic_fraction_squared=False,
+        use_aquifer_layer=True)
+    np.testing.assert_allclose(aquifer_state.land.land.aquifer.water, 4000.)
+    np.testing.assert_allclose(aquifer_state.land.land.aquifer.water_table_depth,
+                               column.grid.interfaces[10] + 5.)
+    np.testing.assert_array_equal(aquifer_state.land.land.soil.ice,
+                                  state.land.land.soil.ice)
     lateral, perched = traits.drainage.bind(bedrock_layer=10,
         slope_degrees=inputs.static.topography["SLOPE"])
     assert lateral.slope_degrees == perched.slope_degrees
@@ -544,3 +567,19 @@ def test_panama_methane_site_uses_surface_area_and_verified_esmf_weights(tmp_pat
     assert boundary.water_stores.soil_liquid.shape == (1, 15)
     assert boundary.gas_parameters.production.reference_temperature == 295.
     assert boundary.gas_forcing.atmosphere[0] > 0.
+
+
+def test_clm4_shortwave_partition_round_trips_without_fixed_diffuse():
+    mapping = _mapping()
+    baseline = config_from_mapping(mapping).to_mapping()
+    assert "shortwave_partition" not in baseline["atmosphere"]
+
+    atmosphere = mapping["atmosphere"]
+    atmosphere["shortwave_partition"] = "clm4_offline"
+    with pytest.raises(ChengConfigError, match="no diffuse_fraction"):
+        config_from_mapping(mapping)
+    del atmosphere["diffuse_fraction"]
+    selected = config_from_mapping(mapping)
+    assert selected.policy().shortwave_partition == "clm4_offline"
+    assert config_from_mapping(selected.to_mapping()) == selected
+    assert "diffuse_fraction" not in selected.to_mapping()["atmosphere"]

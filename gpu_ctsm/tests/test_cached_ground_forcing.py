@@ -53,3 +53,14 @@ def test_initialized_cache_mosaic_photons_topology_and_independent_budget(tables
         budget_policy='source').budget.thermal_absorbed
     grad=jax.grad(response)(.6);eps=1e-5
     np.testing.assert_allclose(grad,(response(.6+eps)-response(.6-eps))/(2*eps),rtol=1e-9)
+    dark = update_radiation_clock(clock, geometry._replace(coszen=jnp.asarray(-.01)), True,
+                                  ground=proposal.ground, snow=proposal.radiation)
+    assert dark.valid
+    no_snow = jnp.zeros_like(ACTIVE)
+    out = cached_ground_forcing(dark.state, DIRECT, DIFFUSE, .6, jnp.array([1., 0., 0.]),
+                                no_snow, 0., budget_policy='source')
+    assert out.valid
+    np.testing.assert_array_equal(out.column_absorbed, 0.)
+    np.testing.assert_array_equal(out.bare_absorbed, 0.)
+    np.testing.assert_array_equal(out.transmitted_direct, 0.)
+    np.testing.assert_array_equal(out.transmitted_diffuse, 0.)

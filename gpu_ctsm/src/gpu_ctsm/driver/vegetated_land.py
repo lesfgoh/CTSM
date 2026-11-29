@@ -123,6 +123,9 @@ def prepare_vegetated_land(plants,density,allometry,crown_parameters,leaf_area_p
         vapor_below=1./(bare_profiles.vapor_coefficient*bare_profiles.friction_velocity),valid=bare_profiles.valid)
     bare_sw=jnp.sum(record.direct_shortwave*(1.-radiation.radiation_geometry.ground_albedo_direct)+
         record.diffuse_shortwave*(1.-radiation.radiation_geometry.ground_albedo_diffuse))
+    initial_defaults = False if radiation_clock is None else radiation_clock.initial_defaults
+    dark = (radiation.radiation_geometry.coszen <= 0.) & ~jnp.asarray(initial_defaults)
+    bare_sw = jnp.where(dark, 0., bare_sw)
     mosaic=CanopyMosaic(radiation.vegetated_fraction,bare,jnp.full(3,bare_sw),bare_t)
     x=CanopyEnergyInputs(air_t,record.specific_humidity,ground_temperature,ground_humidity,
         record.pressure,record.density,jnp.sum(radiation.vegetated_shortwave.canopy_absorbed),record.longwave,
@@ -140,7 +143,7 @@ def prepare_vegetated_land(plants,density,allometry,crown_parameters,leaf_area_p
         local=ground_shortwave(ground,record.direct_shortwave,record.diffuse_shortwave,radiation=radiation.radiation)
         bare_local=ground_shortwave(ground,record.direct_shortwave,record.diffuse_shortwave)
         ground_sw=local.absorbed
-        mosaic=mosaic._replace(bare_absorbed_shortwave=bare_local.absorbed)
+        mosaic=mosaic._replace(bare_absorbed_shortwave=jnp.where(dark, 0., bare_local.absorbed))
         valid &= local.valid&bare_local.valid
         valid &= (jnp.all(jnp.abs(ground.direct-radiation.radiation_geometry.ground_albedo_direct)<1e-12)
             &jnp.all(jnp.abs(ground.diffuse-radiation.radiation_geometry.ground_albedo_diffuse)<1e-12))

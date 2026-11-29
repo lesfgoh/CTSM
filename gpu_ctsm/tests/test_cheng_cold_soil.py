@@ -244,7 +244,7 @@ def test_aquifer_values_are_explicit_inputs_scaled_by_ratio():
     "override,message",
     [
         ({"landunit": "crop"}, "natural-vegetation"),
-        ({"use_aquifer_layer": True}, "non-aquifer"),
+        ({"use_aquifer_layer": True}, "diagnoses water_table_depth"),
         ({"ratio": 0.0}, "positive"),
         ({"aquifer_temperature": 270.0}, "must be >= 273.15"),
         ({"nlevsoi": 0}, "nlevsoi"),
@@ -261,3 +261,14 @@ def test_unsupported_scope_or_bad_configuration_raises(override, message):
             280.0,
             **kwargs,
         )
+
+
+
+def test_native_aquifer_layer_initial_storage_and_depth():
+    grid = _grid(jnp.asarray([0., .1, .4, 1.2], dtype=jnp.float64))
+    settings = _kwargs(nlevsoi=2, aquifer_water_baseline=5000.)
+    settings.update(use_aquifer_layer=True, water_table_depth=None)
+    result = cold_start_soil(grid, jnp.full(3, .4), **settings)
+    assert result.valid
+    np.testing.assert_allclose(result.aquifer.water, 4000.)
+    np.testing.assert_allclose(result.aquifer.water_table_depth, 5.4)

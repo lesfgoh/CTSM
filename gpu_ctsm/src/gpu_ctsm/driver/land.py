@@ -58,7 +58,7 @@ def land_step(grid,state,hydraulics,thermal,forcing,energy_inputs,transfer,physi
               initial_canopy_temperature=None,phase_change_model='clapp_hornberger',
               groundwater=True,snow_compaction=None,snow_layer_depth=.05,maximum_ponding=2.,
               saturated_fraction=0.,ice_exponent=6.,max_iterations=18,canopy_solver=None,
-              hydrologic_layers=None,bedrock=None,hydrologic_bottom=None,equilibrium_flow=False,perched_parameters=None,saturation_excess=False,groundwater_parameters=None,pond_freezing=False,non_aquifer_parameters=None,defer_non_aquifer_drainage=False):
+              hydrologic_layers=None,bedrock=None,hydrologic_bottom=None,equilibrium_flow=False,perched_parameters=None,saturation_excess=False,groundwater_parameters=None,pond_freezing=False,non_aquifer_parameters=None,defer_non_aquifer_drainage=False,defer_groundwater_drainage=False):
     """Solve exchange temperature against advanced soil/pond/snow temperature.
 
     physiology(T,q,rb,btran) returns PrescribedCanopyOutput. Optional
@@ -139,7 +139,7 @@ def land_step(grid,state,hydraulics,thermal,forcing,energy_inputs,transfer,physi
             x.exposed_lai,x.exposed_sai,timestep,interception_parameters,aquifer_parameters,
             phase_change_model=phase_change_model,groundwater=groundwater,snow_compaction=snow_compaction,
             snow_layer_depth=snow_layer_depth,maximum_ponding=maximum_ponding,saturated_fraction=saturated_fraction,
-            ice_exponent=ice_exponent,hydrologic_bottom=hydrologic_bottom,equilibrium_flow=equilibrium_flow,perched_parameters=perched_parameters,saturation_excess=saturation_excess,groundwater_parameters=groundwater_parameters,pond_freezing=pond_freezing,non_aquifer_parameters=non_aquifer_parameters,defer_non_aquifer_drainage=defer_non_aquifer_drainage,**opts)
+            ice_exponent=ice_exponent,hydrologic_bottom=hydrologic_bottom,equilibrium_flow=equilibrium_flow,perched_parameters=perched_parameters,saturation_excess=saturation_excess,groundwater_parameters=groundwater_parameters,pond_freezing=pond_freezing,non_aquifer_parameters=non_aquifer_parameters,defer_non_aquifer_drainage=defer_non_aquifer_drainage,defer_groundwater_drainage=defer_groundwater_drainage,**opts)
         snow_t=jnp.where(water.snow.ice>0.,water.snow.temperature,water.snow.drainage_temperature)
         if pond_freezing:
             combined=decode_enthalpy(water.state.snow.water,water.state.snow.enthalpy)
@@ -177,12 +177,12 @@ def land_step(grid,state,hydraulics,thermal,forcing,energy_inputs,transfer,physi
         CP_WATER*ground.evaporation*(jnp.where(pond_on,temperature,state.soil.temperature[...,0])-FREEZING))
     baseflow_heat=(CP_WATER*water.aquifer.baseflow*(water.state.aquifer.temperature-FREEZING)
         if groundwater_parameters is None and non_aquifer_parameters is None else water.aquifer.enthalpy_flux)
-    outflow_h=CP_WATER*water.surface.runoff*(water.surface.water_temperature-FREEZING)+baseflow_heat
+    outflow_h=water.surface.runoff_enthalpy+baseflow_heat
     if water.perched is not None:outflow_h=outflow_h+water.perched.enthalpy_flux
     if water.saturation_surface is not None:
-        outflow_h=outflow_h+CP_WATER*water.saturation_surface.runoff*(water.saturation_surface.water_temperature-FREEZING)
+        outflow_h=outflow_h+water.saturation_surface.runoff_enthalpy
     if water.drainage_surface is not None:
-        outflow_h=outflow_h+CP_WATER*water.drainage_surface.runoff*(water.drainage_surface.water_temperature-FREEZING)
+        outflow_h=outflow_h+water.drainage_surface.runoff_enthalpy
     energy_output=(canopy.energy.exchange.sensible_heat+ground.sensible_heat+canopy.energy.exchange.latent_heat
         +latent*ground.evaporation+vapor_h+outflow_h+forcing.bottom_heat)
     budget=(land_enthalpy(grid,water.state,hp.porosity,thermal,**opts)-land_enthalpy(grid,state,hp.porosity,thermal,**opts))/timestep-energy_input+energy_output

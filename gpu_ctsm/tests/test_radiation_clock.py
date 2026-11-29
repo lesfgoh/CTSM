@@ -109,6 +109,24 @@ def test_cold_defaults_first_forced_update_and_next_record_flux():
     assert jnp.sum(next_step.vegetated_shortwave.reflected)>jnp.sum(initial.vegetated_shortwave.reflected)
 
 
+def test_held_dark_optics_reflect_for_canopy_and_bare_patch():
+    initial = prepare()
+    geometry = initial.radiation_geometry
+    clock = cold_radiation_clock(geometry)
+    dark = update_radiation_clock(clock, geometry._replace(coszen=jnp.asarray(-.01)), True)
+    assert dark.valid
+    # The current atmospheric record has a positive zenith cosine.
+    assert ENV.coszen > 0.
+    prepared = prepare(dark.state)
+    assert 0. < prepared.vegetated_fraction < 1.
+    flux = prepared.patch_shortwave
+    assert flux.valid
+    np.testing.assert_allclose(flux.reflected, ENV.direct_shortwave + ENV.diffuse_shortwave)
+    np.testing.assert_array_equal(flux.canopy_absorbed, 0.)
+    np.testing.assert_array_equal(flux.ground_absorbed, 0.)
+    np.testing.assert_allclose(flux.budget_error, 0., atol=1e-12)
+
+
 def test_clock_hold_refresh_and_failed_record_are_atomic():
     p=prepare();initial=cold_radiation_clock(p.radiation_geometry)
     candidate=p.radiation_geometry._replace(canopy_snow=jnp.asarray(.6))

@@ -154,8 +154,9 @@ def richards_step(grid,liquid,params: SoilHydraulics,infiltration,evaporation,ro
     q=flux(new);layer_residual=residual(new)
     deficit_supplied=True
     if redistribute_deficit:
-        # Transfer unmet extraction upward across each face. An unpaid
-        # deficit at the bottom rejects the proposal.
+        # Transfer unmet extraction upward across each face. Check a
+        # residual bottom debit against the same water tolerance as the
+        # layer equations below, since the Newton root is approximate.
         def transfer_deficit(debit,amount):
             remainder=amount-debit
             outgoing=jnp.maximum(-remainder,0.)
@@ -164,7 +165,7 @@ def richards_step(grid,liquid,params: SoilHydraulics,infiltration,evaporation,ro
             transfer_deficit,jnp.zeros_like(new[...,0]),jnp.moveaxis(new,-1,0))
         new=jnp.moveaxis(liquid,0,-1)
         q=q.at[...,1:-1].add(-jnp.moveaxis(transfers[:-1],0,-1)/dt)
-        deficit_supplied=unpaid==0.
+        deficit_supplied=unpaid<=tolerance
         layer_residual=new-old-dt*(q[...,:-1]-q[...,1:]-sink)
     budget=jnp.sum(new-old,axis=-1)-timestep*(surface-q[...,-1]-jnp.sum(sink,axis=-1))
     valid=(grid.valid&hydraulics_valid(params)&jnp.all(jnp.isfinite(ice)&(ice>=0.)&(capacity>0.),axis=-1)

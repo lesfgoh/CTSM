@@ -21,15 +21,15 @@ class ShortwaveFluxes(NamedTuple):
 
 
 def apply_shortwave(inputs: NormanInputs, radiation: NormanOutput,
-                    direct_shortwave, diffuse_shortwave, *, initial_defaults=False) -> ShortwaveFluxes:
+                    direct_shortwave, diffuse_shortwave) -> ShortwaveFluxes:
     """Apply W/m2 inputs with explicit (..., band=VIS,NIR) axes.
 
     These components must already be partitioned by band and direct/diffuse
     stream. Broadband FSDS alone is insufficient. All patch fluxes are per
     vegetated ground area, matching the normalized canopy-area convention.
     Bare and vegetated patch fractions must be combined by a later host driver.
-    The night branch requires zero incoming shortwave. Geometry/counts must
-    be the same inputs used to compute radiation.
+    Held optical coefficients determine absorption and reflection, including
+    full reflection at night. Geometry/counts must match the optical response.
     """
     direct,diffuse = jnp.asarray(direct_shortwave),jnp.asarray(diffuse_shortwave)
     if direct.ndim<1 or diffuse.ndim<1 or direct.shape[-1]!=2 or diffuse.shape[-1]!=2:
@@ -48,8 +48,7 @@ def apply_shortwave(inputs: NormanInputs, radiation: NormanOutput,
                 +radiation.leaf_absorption[...,1,:]*diffuse[...,0,None,None,None,None])
     leaf_par = absorbed_par_to_leaf(leaf_area,absorbed)
     valid = (radiation.valid & jnp.all(jnp.isfinite(direct)&(direct>=0.),axis=-1)
-             & jnp.all(jnp.isfinite(diffuse)&(diffuse>=0.),axis=-1)
-             & (jnp.asarray(initial_defaults,bool)|(inputs.coszen>0.) | jnp.all((direct==0.)&(diffuse==0.),axis=-1)))
+             & jnp.all(jnp.isfinite(diffuse)&(diffuse>=0.),axis=-1))
     return ShortwaveFluxes(reflected,canopy_absorbed,ground_absorbed,
         direct+diffuse-reflected-canopy_absorbed-ground_absorbed,
         flux(radiation.raw_budget_error),leaf_area,absorbed,leaf_par,valid)

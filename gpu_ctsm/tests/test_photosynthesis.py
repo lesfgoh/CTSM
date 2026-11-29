@@ -32,6 +32,28 @@ def leaf_inputs(par=900.0, vcmax=90.0):
     )
 
 
+def test_respiration_at_minimum_conductance_brackets_the_ci_root():
+    inputs = leaf_inputs(par=174.62519406, vcmax=0.)._replace(
+        lmr=.3806603, gs0=.20785606, gb=818708.9601302,
+        pressure=100633.7578125, co2=36.93258912, gs1=8.,
+        jmax=107.55736694, oxygen=21032.45538281, vapor=3285.28702314,
+        leaf_temperature=298.82475281, co2_cpoint=4.45292028,
+        kc=43.80392804, ko=28960.39150403, kp=-9999., gs2=1.,
+        veg_esat=3298.95762282)
+    out = jax.jit(solve_leaf)(inputs)
+    expected = inputs.co2 + inputs.lmr * inputs.pressure * (
+        1.4 / inputs.gb + 1.6 / inputs.gs0)
+    assert expected > 2000.
+    assert out.converged
+    np.testing.assert_allclose(out.ci, expected, atol=1e-8, rtol=0.)
+    # Pinned FATES LeafLayerPhotosynthesis for these same leaf inputs.
+    np.testing.assert_allclose(out.ci, 294912.41477728263, atol=1e-8, rtol=0.)
+    np.testing.assert_array_equal(out.gross, 0.)
+    np.testing.assert_array_equal(out.net, -inputs.lmr)
+    np.testing.assert_array_equal(out.stomatal_conductance, inputs.gs0)
+    assert abs(out.residual_pa) < 1e-6
+
+
 def test_ci_solution_and_implicit_gradient():
     inputs = leaf_inputs()
     out = jax.jit(solve_c3_ball_berry)(inputs)

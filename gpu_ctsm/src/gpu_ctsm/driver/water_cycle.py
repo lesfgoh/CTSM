@@ -18,7 +18,7 @@ from ..biogeophys.snow_representation import snow_layer_decision,equilibrate_sno
 from ..biogeophys.perched_drainage import perched_drainage,PerchedDrainage
 from ..biogeophys.canopy_hydrology import intercept_precipitation, InterceptionResult
 from ..biogeophys.canopy_energy import update_canopy_water
-from ..biogeophys.surface_water import infiltration_capacity,route_surface_water,SurfaceRouting
+from ..biogeophys.surface_water import infiltration_capacity,route_surface_water,SurfaceRouting,topmodel_saturated_fraction
 from ..biogeophys.snow import snow_step,SnowStep
 from ..biogeophys.snow_area import covered_snow_step
 from ..biogeophys.snow_layers import layered_snow_step,LayeredSnowStep
@@ -127,7 +127,7 @@ def water_cycle_step(grid,state,hydraulics,thermal,boundary: WaterCycleBoundary,
                       phase_change_model=None,interception_model='clm5',groundwater=False,
                       snow_compaction=None,snow_layer_depth=.05,snow_remap_layers=True,hydrologic_layers=None,bedrock=None,
                       hydrologic_bottom=None,equilibrium_flow=False,perched_parameters=None,saturation_excess=False,groundwater_parameters=None,pond_freezing=False,snow_fraction=None,unresolved_snow_mask=None,snow_minimum_layer_depth=None,canopy_fraction=None,root_distribution=None,defer_groundwater_drainage=False,non_aquifer_parameters=None,defer_non_aquifer_drainage=False,
-                      canopy_water=None):
+                      canopy_water=None,topmodel_parameters=None,redistribute_soil_deficit=False):
     """Interception -> bulk snow -> pond/runoff -> soil -> deep aquifer.
 
     Proposed stores are a transaction: accept none unless the final valid flag
@@ -269,20 +269,34 @@ def water_cycle_step(grid,state,hydraulics,thermal,boundary: WaterCycleBoundary,
         snow=covered_snow_step(snow_input,resolved_fraction,interception.rain_throughfall,resolved_snowfall,
             boundary.air_temperature,state.soil.temperature[...,0],resolved_heat,timestep,
             target_layer_depth=snow_layer_depth,**snow_options)
+    topmodel_valid = True
+    if topmodel_parameters is not None:
+        fmax, fover = topmodel_parameters
+        depth = state.aquifer.water_table_depth
+        hydro_soil = SoilState(*(x[..., :h] for x in state.soil))
+        table = perched_water_table(hg, hydro_soil, hp.porosity, depth)
+        saturated_fraction = topmodel_saturated_fraction(
+            fmax, fover, depth, table.perched_depth, table.frost_depth)
+        topmodel_valid = (table.valid & jnp.isfinite(fmax) & (fmax >= 0.) & (fmax <= 1.)
+                          & jnp.isfinite(fover) & (fover >= 0.))
     ice_fraction=state.soil.ice[...,:h]/(917.*hg.thickness*hp.porosity)
     capacity,capacity_valid=infiltration_capacity(hp.saturated_conductivity,ice_fraction,
                                                  saturated_fraction,ice_exponent)
+    capacity_valid &= topmodel_valid
     surface=route_surface_water(state.surface,snow.drainage,snow.drainage_temperature,capacity,
                                  timestep,maximum_ponding,evaporation=boundary.surface_evaporation,
                                  heat_flux=boundary.surface_heat,
-                                 evaporation_temperature=boundary.vapor_temperature,freeze=pond_freezing)
+                                 evaporation_temperature=boundary.vapor_temperature,freeze=pond_freezing,
+                                 saturated_runoff_fraction=(
+                                     saturated_fraction if topmodel_parameters is not None else None))
     soil_boundary=SoilBoundary(surface.infiltration,boundary.soil_evaporation,boundary.transpiration,
         boundary.soil_heat+snow.ground_heat+unresolved_heat,boundary.bottom_heat,jnp.where(surface.infiltration>0.,surface.water_temperature,273.15) if pond_freezing else surface.water_temperature,state.aquifer.temperature)
     soil=soil_column_step(grid,state.soil,hydraulics,thermal,soil_boundary,root_fractions,
         closing_suction,opening_suction,timestep,phase_change_model=phase_change_model,ice_exponent=ice_exponent,
         bottom=bottom,water_table_depth=state.aquifer.water_table_depth,hydrologic_layers=h,bedrock=bedrock,
         equilibrium_water_table=state.aquifer.water_table_depth if equilibrium_flow else None,
-        saturation_excess=saturation_excess,redistribute_deficit=non_aquifer_parameters is not None,
+        saturation_excess=saturation_excess,
+        redistribute_deficit=redistribute_soil_deficit or non_aquifer_parameters is not None,
         unresolved_snow=unresolved,root_distribution=root_distribution)
     if non_aquifer_parameters is not None:
         from .non_aquifer_drainage import prepare_non_aquifer_drainage

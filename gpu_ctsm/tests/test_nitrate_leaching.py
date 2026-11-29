@@ -64,3 +64,17 @@ def test_explicit_mineral_roundoff_boundary_and_source_clip_receipt(nitrate,acce
     assert not strict.valid and bool(deferred.valid)==accepted
     np.testing.assert_allclose(deferred.numerical_import,-nitrate*dz[0],rtol=1e-14)
     assert abs(deferred.residual)<1e-14
+
+
+def test_dry_mixing_layer_with_no_runoff_can_still_leach_at_depth():
+    nitrate = jnp.array([.3, .6, .9])
+    water = jnp.array([0., 0., 40., 100.])
+    edges = jnp.array([0., .02, .08, .3, 1.])
+    dz = jnp.diff(edges)
+    result = nitrate_leaching(nitrate, water, edges, dz, .002, 0., .4, 1800.)
+    assert result.valid
+    assert result.surface_water == 0.
+    assert result.runoff_export == 0.
+    assert result.drainage_export > 0.
+    assert abs(result.residual) < 1e-10
+    assert not nitrate_leaching(nitrate, water, edges, dz, .002, .001, .4, 1800.).valid

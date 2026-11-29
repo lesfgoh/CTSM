@@ -9,10 +9,13 @@ results and changes to this workflow. Use one brief per work package.
    existing entry point and helpers to reuse, source defaults that affect the
    fixture, the expected edit area, a fast iteration check, and the coupled
    acceptance test. Include the exact test commands and expected invariants.
-   Establish ownership of shared files before running packages concurrently.
+   Make the required local fixture files available in the isolated checkout
+   before launch. Establish ownership of shared files before running
+   packages concurrently.
 2. **DeepSeek Flash implements in an isolated checkout.** Use the fast check to
    resolve fixture shapes, source ordering, and invariant failures before the
-   coupled JAX run. Run each long check once per relevant diff and reuse the
+   coupled JAX run. Keep one live handle per test and poll that handle
+   through completion. Run each long check once per relevant diff and reuse the
    established compilation cache where applicable. Keep the full output and
    exit status of each acceptance run. Report the final diff, exact test
    commands, results, and any unresolved
@@ -54,6 +57,31 @@ Let long jobs publish checkpoints and logs independently. Review the replay
 at a rejection, process exit or meaningful boundary such as a completed year.
 Use local tools for routine checks. Bring the last accepted checkpoint and
 the specific failure or result into the next Codex work package.
+
+For a new numerical rejection, land the last accepted record before the
+failure as a reusable diagnostic checkpoint. Panama replay writes this
+automatically beside the chunk checkpoint as `*.before-record-N.npz`
+when record N is rejected. Capture the failing leaf gate,
+its inputs, and the record and substep coordinates in one diagnostic pass.
+The replay log names the failed top-level gates and budget residuals.
+Compile that instrumented replay only when the emitted diagnostics are
+insufficient. Keep the production-path rerun to the pinned failure and the
+agreed window. Run independent focused checks once for a byte-identical
+candidate with matching inputs and environment, and broaden coverage when
+the change crosses a subsystem boundary.
+
+Use the CPU FP64 JUnit durations to choose small checks for patch iteration.
+The November 26 baseline spent 424 s on the two-record trait gradient,
+371 s on the pinned Panama cold checkpoint and 302 s on the treefall
+restart. Rerun the relevant case when a patch affects it and keep the
+full suite for the laptop acceptance gate.
+
+For repeated replay compilation, capture `JAX_LOG_COMPILES=1` and
+`JAX_EXPLAIN_CACHE_MISSES=1` on a bounded restart. Compare the
+`jit_accept` and physics input signatures before changing the call
+boundary. Weak versus explicit array dtypes are one candidate cause.
+Require matching accepted checkpoint leaves and receipts before adopting
+any dtype normalization.
 
 Test tropical replay on JAX CPU FP64. Take subsequent packages from the
 implementation plan. Keep reusable

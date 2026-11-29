@@ -33,6 +33,7 @@ class ChengColdSettings:
     aquifer_temperature: float
     organic_fraction_squared: bool
     patch_capacity: int = 1
+    use_aquifer_layer: bool = False
 
 
 class ChengColdStart(NamedTuple):
@@ -78,7 +79,8 @@ def build_cheng_cold_start(inputs, prepared, settings, history_definitions, *,
         decomposition_layers=settings.decomposition_layers,
         cohort_capacity=settings.cohort_capacity,
         aquifer_temperature=settings.aquifer_temperature,
-        organic_fraction_squared=settings.organic_fraction_squared)
+        organic_fraction_squared=settings.organic_fraction_squared,
+        use_aquifer_layer=settings.use_aquifer_layer)
     pfts = len(fates.pft_names)
     enabled = jnp.ones(pfts, dtype=bool)
     cohorts = cold_start_cohorts(settings.site_area, enabled, fates.density,

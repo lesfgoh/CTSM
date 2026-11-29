@@ -222,8 +222,14 @@ def solve_canopy_energy(inputs: CanopyEnergyInputs, transfer: CanopyTransfer,
     if energy_tolerance<=0. or humidity_tolerance<=0.:
         raise ValueError('solver tolerances must be positive')
     lo,hi = temperature_bounds
-    if not (150.<lo<hi<350.):
-        raise ValueError('temperature bounds must lie strictly between 150 and 350 K')
+    # This window is a numerical guard, not source physics: CanopyFluxesMod
+    # has no temperature bound, only a 1 K Newton step limit. It limits the
+    # trial state; the returned root must still satisfy the energy and
+    # humidity tolerances and lie strictly inside the window. The default
+    # is unchanged; callers may explicitly request a wider dry-canopy
+    # recovery, up to the 350 K cap used by driver/fractional_land.py.
+    if not (150.<lo<hi<=350.):
+        raise ValueError('temperature bounds must lie between 150 and 350 K')
     initial_ground_q=inputs.ground_humidity
     if inputs.ground_tiles is not None:
         tiles=inputs.ground_tiles

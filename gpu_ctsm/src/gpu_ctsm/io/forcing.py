@@ -40,7 +40,14 @@ def _unit(variable,allowed,name):
         raise ValueError(f'{name}: unsupported units {getattr(variable,"units",None)!r}')
 
 
-def load_forcing(paths) -> ForcingSeries:
+def vapor_pressure_from_rh(temperature, relative_humidity):
+    """Tetens saturation pressure (Pa), scaled by archived percent RH."""
+    celsius = np.asarray(temperature) - 273.15
+    return (np.asarray(relative_humidity) / 100 * 610.78
+            * np.exp(17.2694 * celsius / (celsius + 237.3)))
+
+
+def load_forcing(paths, *, humidity_from_rh=False) -> ForcingSeries:
     """Read consecutive complete hourly records with half-hour center times.
 
     Files may have different time origins; dates are decoded and rebased.
@@ -78,6 +85,17 @@ def load_forcing(paths) -> ForcingSeries:
                 if variable.dimensions[0]!='time' or variable.shape[0]!=len(seconds) or int(np.prod(variable.shape[1:]))!=1:
                     raise ValueError(f'{name}: expected time by one site')
                 fields[target]=_values(variable,name).reshape(len(seconds))
+            if humidity_from_rh:
+                rh = ds['RH']
+                _unit(rh, {'%'}, 'RH')
+                if rh.dimensions != ds['TBOT'].dimensions or rh.shape != ds['TBOT'].shape:
+                    raise ValueError('RH must match the temperature grid')
+                relative = _values(rh, 'RH').reshape(len(seconds))
+                vapor = vapor_pressure_from_rh(fields['temperature'], relative)
+                pressure = fields['pressure']
+                if np.any((relative < 0.) | ~np.isfinite(vapor) | (vapor >= pressure)):
+                    raise ValueError('invalid RH-derived vapor pressure')
+                fields['specific_humidity'] = .622 * vapor / (pressure - .378 * vapor)
             _unit(ds['ZBOT'],{'m'},'ZBOT')
             height=float(_values(ds['ZBOT'],'ZBOT').reshape(-1)[0])
             fields['height']=np.full(len(seconds),height)

@@ -116,3 +116,19 @@ def test_short_trajectory_rainfall_gradient_matches_finite_difference():
     fd=(value(.0003+eps)[0]-value(.0003-eps)[0])/(2*eps)
     assert jnp.isfinite(gradient) and abs(gradient)>0.
     np.testing.assert_allclose(gradient,fd,rtol=2e-5,atol=1e-5)
+
+
+def test_topmodel_surface_runoff_uses_accepted_water_table():
+    rain = BOUNDARY._replace(rain=.0005)
+    def step(state):
+        return water_cycle_step(GRID, state, HYDRAULICS, THERMAL, rain, ROOTS,
+            -150000., -500., 1.5, .3, 1800., INTERCEPTION, AQUIFER,
+            topmodel_parameters=(.4, .2))
+
+    out = jax.jit(step)(INITIAL)
+    expected = .4 * np.exp(-.5 * .2 * 5.) * out.snow.drainage
+    assert out.valid and expected > 0.
+    np.testing.assert_allclose(out.surface.runoff, expected)
+    np.testing.assert_allclose(out.surface.runoff_enthalpy,
+        4188. * expected * (out.snow.drainage_temperature - 273.15))
+    np.testing.assert_allclose(out.water_residual, 0., atol=1e-9)

@@ -12,6 +12,47 @@ from gpu_ctsm.state.snow_cover import SnowCoverState
 from test_non_aquifer_drainage import P,PP
 
 
+def full_column_methane(old,held,layers):
+    """Align the shared synthetic methane template with this physical column.
+
+    The biogeochemical fixture carries a three-layer, two-patch gas template
+    from a different soil column. ch4Mod consumes FATES rootfr per patch and
+    physical layer, and the source-snow producer writes one patch over every
+    hydrologic layer, so extend the held template and gas checkpoint to the
+    same physical column instead of remapping the accepted journal. Per-physical
+    layer production inputs are extended with zero; the decomposition-layer
+    oxygen scalar is not touched. The added deepest layer carries no held
+    synthetic root/BGC source (zero); all physical water, temperature and the
+    accepted journal come from the record.
+    """
+    from gpu_ctsm.driver.methane_checkpoint import cold_methane_checkpoint
+
+    def grow(x):
+        missing=layers-x.shape[-1]
+        if missing<0:
+            raise ValueError('methane template exceeds the physical column')
+        if missing==0:
+            return x
+        return jnp.concatenate((x,jnp.zeros(x.shape[:-1]+(missing,),x.dtype)),axis=-1)
+
+    gf=held.gas_forcing
+    patch=jax.tree.map(lambda x:x[:1],gf.patches)
+    patches=patch._replace(effective_roots=grow(patch.effective_roots),
+        root_fraction=grow(patch.root_fraction),weight=jnp.ones(1))
+    soil=gf.soil._replace(temperature=grow(gf.soil.temperature),
+        organic_matter=grow(gf.soil.organic_matter))
+    production=gf.production._replace(
+        temperature=grow(gf.production.temperature),thickness=grow(gf.production.thickness),
+        respiration=grow(gf.production.respiration),
+        root_respiration=grow(gf.production.root_respiration),
+        potential_nitrification=grow(gf.production.potential_nitrification),
+        lagged_layer_saturation=grow(gf.production.lagged_layer_saturation))
+    gas=gf._replace(soil=soil,production=production,patches=patches)
+    checkpoint=old.biogeochemistry.gas._replace(gas=cold_methane_checkpoint(layers))
+    old=old._replace(biogeochemistry=old.biogeochemistry._replace(gas=checkpoint))
+    return old,held._replace(gas_forcing=gas)
+
+
 @pytest.fixture(scope='module')
 def completed(tables):
     rad,fits,grain=tables
@@ -64,9 +105,35 @@ def test_actual_clock_carbon_optics_and_soil_gas_share_one_acceptance(completed)
     from gpu_ctsm.state.carbon import CohortCarbonRates
     state,clock,record,advance,packet=completed
     old,_,held=setup()
+    physical=packet.interval.endpoint
+    journal=packet.interval.integrated_rates.plant_water
+    layers=journal.root_extraction.shape[-1]
+    original=held.gas_forcing
+    old,held=full_column_methane(old,held,layers)
+    # The accepted journal, held gas template and gas checkpoint now describe
+    # the same physical column; the producer writes one patch (column journal).
+    assert held.gas_forcing.soil.temperature.shape==(layers,)
+    assert held.gas_forcing.patches.weight.shape==(1,)
+    assert held.gas_forcing.patches.weight.sum()==1.
+    assert old.biogeochemistry.gas.gas.column.unsaturated.methane.shape==(layers,)
+    assert original.patches.weight.shape==(2,)
+    # Alignment preserves the held source in every original layer and adds a
+    # zero deepest layer: uptake is not lumped into the last gas layer.
+    patches=held.gas_forcing.patches
+    np.testing.assert_array_equal(patches.effective_roots[0,:layers-1],
+        original.patches.effective_roots[0])
+    np.testing.assert_array_equal(patches.root_fraction[0,:layers-1],
+        original.patches.root_fraction[0])
+    assert patches.effective_roots[0,-1]==0. and patches.root_fraction[0,-1]==0.
+    # Vertical budget: the producer journal closes over its own layers, so the
+    # per-layer root fractions ch4Mod receives sum to one for the single patch.
+    assert journal.patches is None and float(journal.transpiration)>0.
+    np.testing.assert_allclose(journal.root_extraction.sum(),journal.transpiration,
+        rtol=0,atol=1e-8)
+    np.testing.assert_allclose(journal.root_extraction.sum()/journal.transpiration,1.,
+        rtol=0,atol=1e-8)
     day=initialize_clocked_carbon_day(state,clock,CohortCarbonRates(*(jnp.zeros(2) for _ in range(3))))
     checkpoint=BiogeochemicalRecordCheckpoint(day,old.biogeochemistry)
-    physical=packet.interval.endpoint
     held=held._replace(water_stores=held.water_stores._replace(aquifer_baseline=jnp.atleast_1d(state.land.aquifer.water)))
     accept=jax.jit(lambda held:accept_physical_biogeochemical_record(checkpoint,packet,held,
         physical.water,coupled.GRID,coupled.HYDRAULICS,physical_timestep=1800.,

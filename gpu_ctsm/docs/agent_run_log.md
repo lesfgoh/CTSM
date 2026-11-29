@@ -200,3 +200,104 @@ checks. The main checkout's focused implicit canopy gradient and independent
 batch test also passed. The inner-only comparison preserved all 305 leaves and
 had a 1.437 s median. The production replay continues with its loaded code
 until a controlled restart can exercise the integrated callbacks.
+
+### Panama decomposition producer wiring
+
+Flash's first isolated patch recomputed the FATES scalars after drainage.
+Source review found that CTSM passes the stored pre-drainage column scalars
+to FATES. The revised patch uses the accepted pre-drainage snapshot and
+adds a regression with distinct pre- and post-drainage states. Flash
+reported four focused tests passing and 34 adjacent tests passing with
+one isolated-copy asset test deselected. Review and integration remain
+pending. In particular, verify the producer's cadence, compare against
+the soil reaction path and run an actual midnight record. Preserve the
+provisional-input 20195 replay fixture before updating checkpoint
+provenance. Evidence is in `/tmp/ctsm-source-scalars.yOUGnr`.
+
+The current CTSM driver runs the pre-drainage ecosystem call on each land
+step with FATES BGC enabled. The same driver calls FATES dynamics on its
+daily gate after drainage, with the stored carbon flux object. This ordering
+supports using the current accepted pre-drainage pair at the daily gate.
+Exact ELM archive cadence still needs comparison with the source version
+used for that experiment.
+
+### Laptop baseline regression triage
+
+Flash traced the first three setup errors and environmental-day failure to
+`vegetation_snow_rate_template` rejecting the existing
+`hydrologic_layers` keyword from the source-record driver. Codex reviewed
+and applied the matching optional argument and forwarded it to the plant
+water template. Flash traced both paths successfully with JAX. Runtime
+rechecks remain queued. The already running baseline imported the prior
+version and its results describe that baseline.
+
+The bounded record 20195 replay uses an immutable start archive in
+`/tmp/ctsm-record20195.1kjTDE/start.npz`. Its replay and carbon phase
+counters both read 20161, with 305 checkpoint leaves. SHA-256 is
+`62c3f10db2293e7176486e656c464227e667999d883161b23afaf147358ac442`.
+The queued command resumes from a separate working copy.
+
+The bounded replay with integrated early exits resumed at 20161 and
+published chunks at 20173 and 20185 before reproducing the original
+record 20195 rejection. The final 60 s and 30 s attempts both failed at
+1267.5 s elapsed. Flash is tracing that physical attempt from a copy of
+the 20185 checkpoint in `/tmp/ctsm-record20195-flash.CbviNn`.
+
+The isolated cold-start scalar replay logged 12m23s for one CPU
+`jit_accept` compilation and entered another acceptance compilation
+before its first 24-record checkpoint. Treat this as startup cost when
+comparing laptop replay timings. The existing persistent cache was
+enabled and the new scalar wiring still required compilation.
+
+Candidate review confirmed that the checkpoint manifest pins the daily
+decomposition algorithms, exponent, input snapshot, producer ordering and
+layer count. The loader's strict configuration comparison will reject a
+provisional unit-scalar checkpoint on the candidate path, so the cold
+midnight replay tests the new configuration from its own initial state.
+
+The isolated Panama cold replay passed records 24, 48 and 49 and exited
+successfully. Both checkpoint counters are 49 and the daily input state is
+`accepted_pre_drainage_soil`. Codex integrated the four reviewed candidate
+files and reran the 12 checkout replay/scalar tests, all passing. Three
+patch slots were allocated. This run did not establish reference parity
+across multiple active patches or resolve provisional forcing choices.
+
+The record 20195 trace showed that the soil root closed near 343.95 K
+while the canopy root was pinned at 340 K after 40 iterations. The final
+30 s attempt had canopy energy and humidity residuals of 0.8901177 and
+0.000127238, above the existing 1e-5 and 1e-9 tolerances. The interval
+heat residual was -0.0493701 W/m². The exploratory canopy-bound expansion
+accepted 20195 from 20194 under the existing gates. The exploratory diff
+remains isolated because it widened explicit bounds. The follow-up
+requests opt-in recovery and a regression for caller-bound compatibility.
+
+Verified the bounded first-week restart checkpoint at record 49 against
+the exact 400 ppm forcing configuration. For historical failure windows,
+the local legacy checkpoints have counters 2497 (`spinup.npz`), 2545
+(`spinup-dry-layer.npz`), 4770 (`spinup-humidity.npz`), 11952
+(`spinup-warm.npz`), and 20161 (`spinup-stress.npz`). Those trajectories
+predate source scalar wiring and require a matching legacy replay for
+diagnostics. New scientific trajectories start cold with identified inputs.
+
+Current CTSM calls methane before SurfaceAlbedo. Panama computes next-step
+optics before the soil/gas proposal, from accepted physical soil and the
+post-dynamics canopy. The soil/gas proposal checks physical stores and
+returns a biogeochemical checkpoint. It does not update the snow-free
+soil state read by the optics producer. No direct methane-to-optics
+dependency was found on this path. This observation is limited to the
+current Panama implementation and does not certify the archived ELM order.
+## 2026-11-29 monthly shortwave receipts
+
+DeepSeek Flash implemented the single- and multi-patch receipts in an
+isolated worktree. It reported 14 history, nine vegetated-land and two
+production multi-patch fixture tests passed. Two CLI tests required site
+data absent from the worktree. Codex reviewed and integrated the four-file
+candidate, retained the normal checkpoint errors and verified 31 focused
+tests in the main checkout, including all replay CLI tests. Archive FSR and
+FSA agreement remains to be assessed. The harness estimated $9.72.
+The transcript is `/tmp/ctsm-sw-history.mfiXHb/run.jsonl`.
+
+For future packages, list the exact fast test selection and make the
+required fixture paths available in the isolated worktree up front. The
+agent repeated the multi-patch test while waiting on its first handle.
+Keep one live handle per test and reuse the result.

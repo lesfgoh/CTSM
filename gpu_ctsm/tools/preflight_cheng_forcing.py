@@ -5,6 +5,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from netCDF4 import Dataset
+
 from gpu_ctsm.io.forcing import load_forcing
 
 
@@ -27,7 +29,10 @@ def preflight(directory: Path) -> dict:
         raise ValueError(f"unexpected forcing coverage: {len(series.time)} records, {first} to {last}")
 
     files = []
+    longwave_files = 0
     for path in paths:
+        with Dataset(path) as dataset:
+            longwave_files += "FLDS" in dataset.variables
         with path.open("rb") as stream:
             digest = hashlib.file_digest(stream, "sha256").hexdigest()
         files.append({"name": path.name, "sha256": digest})
@@ -42,7 +47,8 @@ def preflight(directory: Path) -> dict:
         "calendar": series.metadata["calendar"],
         "clock_basis": series.metadata["clock_basis"],
         "coordinates": {"latitude": series.latitude, "longitude": series.longitude},
-        "longwave_present": "longwave" in series.fields,
+        "longwave_present": longwave_files == len(paths),
+        "longwave_files": longwave_files,
         "member_mapping": "unresolved",
         "cold_start": {
             "state_archived": False,

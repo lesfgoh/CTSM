@@ -44,13 +44,16 @@ def cached_ground_forcing(clock,direct,diffuse,vegetated_fraction,fraction,snow_
     resolved=jnp.any(active,axis=-1)
     ground=clock.ground._replace(resolved_snow=resolved)
     vegetated=ground_shortwave(ground,direct,diffuse,radiation=clock.response)
-    bare=ground_shortwave(ground,direct,diffuse)
+    dark = (clock.geometry.coszen <= 0.) & ~jnp.asarray(clock.initial_defaults)
+    bare_direct = jnp.where(dark[..., None], 0., direct)
+    bare_diffuse = jnp.where(dark[..., None], 0., diffuse)
+    bare=ground_shortwave(ground,bare_direct,bare_diffuse)
     fv=jnp.asarray(vegetated_fraction)
     column=fv[...,None]*vegetated.absorbed+(1.-fv[...,None])*bare.absorbed
     beam=clock.response.ground_direct[...,0,:]*direct+clock.response.ground_direct[...,1,:]*diffuse
     scattered=clock.response.ground_diffuse[...,0,:]*direct+clock.response.ground_diffuse[...,1,:]*diffuse
-    td=fv[...,None]*beam+(1.-fv[...,None])*direct
-    ti=fv[...,None]*scattered+(1.-fv[...,None])*diffuse
+    td=fv[...,None]*beam+(1.-fv[...,None])*bare_direct
+    ti=fv[...,None]*scattered+(1.-fv[...,None])*bare_diffuse
     # This optical expectation comes from the held NORMALIZED response,
     # independently of the current tile reconstruction checked below.
     optical_veg=jnp.sum(clock.response.ground_absorption[...,0,:]*direct+
@@ -63,7 +66,6 @@ def cached_ground_forcing(clock,direct,diffuse,vegetated_fraction,fraction,snow_
     quality=True
     if validity_policy=='strict':
         quality=clock.response.physical_valid&(~jnp.asarray(clock.snow_initialized)|clock.snow.physical_valid)
-    sun_ok=jnp.asarray(clock.initial_defaults)|(clock.geometry.coszen>0)|jnp.all((direct==0)&(diffuse==0),axis=-1)
-    valid=vegetated.valid&bare.valid&clock.snow.valid&budget.valid&layers.valid&quality&sun_ok&\
+    valid=vegetated.valid&bare.valid&clock.snow.valid&budget.valid&layers.valid&quality&\
         jnp.isfinite(fv)&(fv>=0)&(fv<=1)
     return CachedGroundForcing(vegetated.absorbed,bare.absorbed,column,td,ti,budget,layers,valid)

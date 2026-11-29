@@ -70,10 +70,43 @@ class FractionalCanopyPatches(NamedTuple):
     physiology: object  # (slot, temperature, humidity, resistance, cohort stress) -> fluxes
 
 
+def bare_soil_suction(liquid,ice,grid,params):
+    """SurfaceHumidityMod.F90:132-137 bare-soil suction from liquid and ice.
+
+    The top hydrologic layer's liquid and ice are separate mass stores; CTSM
+    divides them by denh2o and denice before forming the saturated fraction.
+    """
+    equivalent_liquid = liquid + (1000. / 917.) * ice
+    return matric_suction(equivalent_liquid,grid,params)[...,0]
+
+
+def bare_soil_relative_humidity(psi, temperature, *,vapor_gas_constant=(6.02214e26*1.38065e-23)/18.016,
+        gravity=9.80616):
+    """SurfaceHumidityMod.F90:138 bare-soil hr from stored suction and temperature.
+
+    ``temperature`` is the stored top-soil temperature; it is an input to this
+    factor, not a trial energy-solve unknown.
+    """
+    return jnp.exp(psi/(vapor_gas_constant/gravity*1000.)/temperature)
+
+
+def bare_soil_specific_humidity(relative_humidity,saturation,air_humidity,hold_atmospheric_humidity):
+    """SurfaceHumidityMod.F90:187-191 bare-soil qg with a stored hr factor.
+
+    ``saturation`` is QSat at the trial top-soil temperature and
+    ``relative_humidity`` is the stored hr. Only ``saturation`` carries a
+    trial-temperature derivative, matching the source's dqgdT (F90:189,197-203);
+    the alternative branch substitutes atmospheric humidity for qsat and so
+    has a zero trial derivative.
+    """
+    return relative_humidity*jnp.where(hold_atmospheric_humidity,air_humidity,saturation)
+
+
 def fractional_land_step(grid,state,hydraulics,thermal,forcing,energy_inputs,transfer,physiology,
         root_fractions,closing_suction,opening_suction,timestep,interception_parameters,aquifer_parameters,
         surfaces: FractionalSurfaceInputs,*,initial_canopy_temperature=None,
-        phase_change_model='clapp_hornberger',canopy_solver=None,max_iterations=24,
+        phase_change_model='clapp_hornberger',canopy_solver=None,
+        canopy_temperature_bounds=None,max_iterations=24,
         hydrologic_layers=None,bedrock=None,mosaic=None,root_boundary=None,
         snow_layer_absorption=None,patches=None,**water_options):
     """Advance prescribed fractional soil/snow/pond surfaces with one canopy.
@@ -92,6 +125,9 @@ def fractional_land_step(grid,state,hydraulics,thermal,forcing,energy_inputs,tra
     averaged over canopy/bare mosaic. Its sum must equal that snow tile's SW.
     The profile must match the prepared thermal snow geometry; layer activation
     and cache redistribution must be resolved by the caller before supplying it.
+    Optional canopy_temperature_bounds replace the built-in canopy energy
+    solver's default (230, 340) K numerical window; they are ignored when
+    canopy_solver replaces the built-in solver.
     """
     if max_iterations<1:raise ValueError('max_iterations must be positive')
     if jnp.shape(surfaces.fraction)[-1:]!=(3,):raise ValueError('three fractions required: soil, snow, pond')
@@ -185,8 +221,10 @@ def fractional_land_step(grid,state,hydraulics,thermal,forcing,energy_inputs,tra
             snow_water=interception.state.snow/safe_fraction,timestep=timestep,energy_source=(x.energy_source+canopy_heat)/safe_fraction,
             account_snow_storage=True,transpiration_enthalpy=root_h,ground_evaporation_limit=None)
         leaf=lambda t,q,rb:physiology(t,q,rb,cohort_stress)
-        canopy=(solve_energy_canopy(inputs,transfer,leaf,init_t) if canopy_solver is None
-            else canopy_solver(inputs,leaf,init_t))
+        canopy_kwargs={} if canopy_temperature_bounds is None else dict(
+            temperature_bounds=canopy_temperature_bounds)
+        canopy=(solve_energy_canopy(inputs,transfer,leaf,init_t,**canopy_kwargs)
+            if canopy_solver is None else canopy_solver(inputs,leaf,init_t))
         active_transfer=transfer if canopy_solver is None else canopy.transfer
         air_t=canopy.energy.exchange.mixed_air_temperature if canopy_solver is None else canopy.canopy_air_temperature
         ground=fractional_ground_exchange(tiles,shortwave,canopy.energy.temperature,air_t,
@@ -196,20 +234,22 @@ def fractional_land_step(grid,state,hydraulics,thermal,forcing,energy_inputs,tra
             ground=mosaic_ground_exchange(ground,tiles,mosaic,x.air_temperature,x.air_temperature,
                 x.air_humidity,x.incoming_longwave,x.air_density,latent)
         return canopy, ground
-    # CTSM selects this branch from the stored soil temperature. Holding
-    # it fixed avoids crossing a humidity discontinuity inside Newton.
-    psi=matric_suction(state.soil.liquid[...,:h],hg,hp)[...,0]
-    def relative_humidity(temperature):
-        return jnp.exp(psi/((6.02214e26*1.38065e-23/18.016)/9.80616*1000.)/temperature)
-    soil_temperature=state.soil.temperature[...,0]
-    initial_qs,_=saturation_specific_humidity(soil_temperature,x.pressure)
+    # CTSM calls CalculateSurfaceHumidity once from the stored state, before
+    # the surface-flux and soil-temperature solves (clm_driver.F90 bgp1 vs
+    # SoilTemperature). The bare-soil hr and the qsat replacement are therefore
+    # held fixed here, while qsat inside evaluate keeps its trial-temperature
+    # derivative. This avoids crossing a humidity discontinuity inside Newton.
+    psi=bare_soil_suction(state.soil.liquid[...,:h],state.soil.ice[...,:h],hg,hp)
+    stored_soil_temperature=state.soil.temperature[...,0]
+    stored_relative_humidity=bare_soil_relative_humidity(psi,stored_soil_temperature)
+    initial_qs,_=saturation_specific_humidity(stored_soil_temperature,x.pressure)
     hold_atmospheric_humidity=(initial_qs>x.air_humidity)&(
-        x.air_humidity>relative_humidity(soil_temperature)*initial_qs)
+        x.air_humidity>stored_relative_humidity*initial_qs)
     def evaluate(temperatures):
         t_soil,t_snow,t_pond=temperatures[...,0],temperatures[...,1],temperatures[...,2]
         qs,_=saturation_specific_humidity(temperatures,jnp.asarray(x.pressure)[...,None])
-        hr=relative_humidity(t_soil)
-        soil_q=hr*jnp.where(hold_atmospheric_humidity,x.air_humidity,qs[...,0])
+        soil_q=bare_soil_specific_humidity(stored_relative_humidity,qs[...,0],
+            x.air_humidity,hold_atmospheric_humidity)
         q=qs.at[...,0].set(soil_q)
         tiles=GroundTiles(f,temperatures,q,surfaces.emissivity,stack(x.litter_resistance,0.,0.),
             stack(x.soil_evaporation_beta,1.,1.),stack(x.soil_vapor_resistance,0.,0.),supply)
@@ -332,7 +372,8 @@ def fractional_land_step(grid,state,hydraulics,thermal,forcing,energy_inputs,tra
             t,done,count=carry
             value,linear=jax.linearize(fn,t)
             delta=_linear_solve(linear,-value)
-            # Dry tropical soil can exceed 330 K while the budget closes.
+            # Dry tropical soil can exceed 340 K while the budget closes; this
+            # 350 K edge is a numerical cap, not a source-physics limit.
             proposal=jnp.clip(t+jnp.clip(delta,-5.,5.),200.,350.)
             done=jnp.max(jnp.abs(value),axis=-1,keepdims=True)<1e-7
             return jnp.where(done,t,proposal),done,count+1
@@ -359,16 +400,16 @@ def fractional_land_step(grid,state,hydraulics,thermal,forcing,energy_inputs,tra
         +CP_WATER*evaporation[...,2]*(temperatures[...,2]-FREEZING)+water.snow.vapor_enthalpy)
     baseflow_h=(CP_WATER*water.aquifer.baseflow*(water.state.aquifer.temperature-FREEZING)
         if water_options.get('groundwater_parameters') is None and water_options.get('non_aquifer_parameters') is None else water.aquifer.enthalpy_flux)
-    runoff_h=CP_WATER*water.surface.runoff*(water.surface.water_temperature-FREEZING)+baseflow_h
+    runoff_h=water.surface.runoff_enthalpy+baseflow_h
     if water.perched is not None:runoff_h=runoff_h+water.perched.enthalpy_flux
     if water.saturation_surface is not None:
-        runoff_h=runoff_h+CP_WATER*water.saturation_surface.runoff*(water.saturation_surface.water_temperature-FREEZING)
+        runoff_h=runoff_h+water.saturation_surface.runoff_enthalpy
     if water.collapse_surface is not None:
-        runoff_h=runoff_h+CP_WATER*water.collapse_surface.runoff*(water.collapse_surface.water_temperature-FREEZING)
+        runoff_h=runoff_h+water.collapse_surface.runoff_enthalpy
     if water.unresolved_surface is not None:
-        runoff_h=runoff_h+CP_WATER*water.unresolved_surface.runoff*(water.unresolved_surface.water_temperature-FREEZING)
+        runoff_h=runoff_h+water.unresolved_surface.runoff_enthalpy
     if water.drainage_surface is not None:
-        runoff_h=runoff_h+CP_WATER*water.drainage_surface.runoff*(water.drainage_surface.water_temperature-FREEZING)
+        runoff_h=runoff_h+water.drainage_surface.runoff_enthalpy
     energy_out=(canopy_out+ground.total.sensible_heat
         +jnp.sum(latent*evaporation,axis=-1)+vapor_h+runoff_h+forcing.bottom_heat)
     budget=(land_enthalpy(grid,water.state,hp.porosity,thermal,**options)
