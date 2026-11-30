@@ -7,7 +7,9 @@ import pytest
 from test_groundwater_driver import advance,STATE
 from test_water_cycle import GRID,HYDRAULICS
 from test_soil_methane import setup,run
-from gpu_ctsm.driver.soil_gas_boundary import soil_gas_physical_boundary
+from gpu_ctsm.driver.soil_gas_boundary import (
+    pre_drainage_reaction_boundary, soil_gas_physical_boundary,
+)
 from gpu_ctsm.driver.water_storage_boundary import physical_water_storage
 
 
@@ -20,6 +22,14 @@ def boundary(water):
 def test_actual_pre_and_post_drainage_replaces_caller_diagnostics():
     water=jax.jit(advance)();out=jax.jit(boundary)(water)
     assert out.valid and water.aquifer.baseflow>0.
+    _, template, _, _, _, gas, _, _ = setup()
+    forcing, grid, suction, valid = pre_drainage_reaction_boundary(
+        water.pre_drainage, GRID, HYDRAULICS, template, gas.soil.temperature.size)
+    assert valid
+    jax.tree.map(lambda a, b: np.testing.assert_allclose(a, b, rtol=2e-15, atol=0.),
+                 forcing, out.reaction_forcing)
+    jax.tree.map(np.testing.assert_array_equal, grid, out.organic_grid)
+    np.testing.assert_array_equal(suction, out.gas_forcing.soil.suction[:suction.size])
     np.testing.assert_array_equal(out.reaction_forcing.soil.liquid,water.pre_drainage.soil.liquid[:3])
     np.testing.assert_array_equal(out.gas_forcing.soil.liquid,water.state.soil.liquid[:3])
     assert jnp.any(out.reaction_forcing.soil.liquid!=out.gas_forcing.soil.liquid)

@@ -32,6 +32,38 @@ def physical_surface_runoff(water):
     return surface
 
 
+def soil_drainage_boundary(water, grid):
+    """Map post-drainage water and the source runoff used for leaching."""
+    return SoilDrainageForcing(
+        water.state.soil.liquid, grid.interfaces, grid.thickness,
+        water.aquifer.baseflow, physical_surface_runoff(water))
+
+
+def _pre_drainage_fields(pre, grid, hg, hp, reaction_template, nd):
+    dz = hg.thickness
+    potential=decomposition_soil_potential(pre.soil.liquid[:nd],dz[:nd],hp.porosity[:nd],
+        hp.saturated_suction[:nd],hp.exponent[:nd])
+    static=reaction_template.soil
+    rs=static._replace(temperature=pre.soil.temperature[:nd],porosity=hp.porosity[:nd],
+        exponent=hp.exponent[:nd],potential=potential.value,
+        total_water_volume=(pre.soil.liquid[:nd]/1000.+pre.soil.ice[:nd]/917.)/dz[:nd],
+        liquid=pre.soil.liquid[:nd],thickness=dz[:nd])
+    rf=reaction_template._replace(soil=rs,depth=hg.centers[:nd])
+    organic_grid = OrganicTransportGrid(
+        grid.centers[:nd+1], grid.interfaces[:nd+2], grid.thickness[:nd])
+    return rf, organic_grid, hp.saturated_suction[:nd], potential.valid
+
+
+def pre_drainage_reaction_boundary(pre, grid, hydraulics, reaction_template, gas_layers):
+    """Map CENTURY inputs independently of the post-drainage state."""
+    nd = jnp.size(reaction_template.soil.temperature)
+    if pre is None or not (0 < nd <= gas_layers <= grid.centers.size and nd < grid.centers.size):
+        raise ValueError('pre-drainage snapshot and leading decomposition layers required')
+    hg = hydrologic_grid(grid, gas_layers)
+    hp = hydrologic_parameters(hydraulics, grid, gas_layers)
+    return _pre_drainage_fields(pre, grid, hg, hp, reaction_template, nd)
+
+
 def soil_gas_physical_boundary(water,grid,hydraulics,reaction_template,gas_template,*,ground_temperature):
     """Pointwise completed source-groundwater proposal, not an adaptive trial.
 
@@ -50,14 +82,8 @@ def soil_gas_physical_boundary(water,grid,hydraulics,reaction_template,gas_templ
         raise ValueError('leading decomposition/gas/all-ground mapping required')
     hg=hydrologic_grid(grid,ng);hp=hydrologic_parameters(hydraulics,grid,ng)
     dz=hg.thickness
-    potential=decomposition_soil_potential(pre.soil.liquid[:nd],dz[:nd],hp.porosity[:nd],
-        hp.saturated_suction[:nd],hp.exponent[:nd])
-    static=reaction_template.soil
-    rs=static._replace(temperature=pre.soil.temperature[:nd],porosity=hp.porosity[:nd],
-        exponent=hp.exponent[:nd],potential=potential.value,
-        total_water_volume=(pre.soil.liquid[:nd]/1000.+pre.soil.ice[:nd]/917.)/dz[:nd],
-        liquid=pre.soil.liquid[:nd],thickness=dz[:nd])
-    rf=reaction_template._replace(soil=rs,depth=hg.centers[:nd])
+    rf, organic_grid, _, potential_valid = _pre_drainage_fields(
+        pre, grid, hg, hp, reaction_template, nd)
     gs=gas_template.soil._replace(temperature=post.soil.temperature[:ng],ground_temperature=ground_temperature,
         porosity=hp.porosity,suction=hp.saturated_suction,exponent=hp.exponent,
         water_volume=(post.soil.liquid[:ng]/1000.+post.soil.ice[:ng]/917.)/dz,
@@ -83,10 +109,9 @@ def soil_gas_physical_boundary(water,grid,hydraulics,reaction_template,gas_templ
         production=gas_template.production._replace(temperature=gs.temperature,thickness=dz))
     # Keep source qflx_drain separate from qflx_drain_perched. Do not feed
     # combined runoff (which also includes topology discard) into N leaching.
-    surface=physical_surface_runoff(water)
-    drainage=SoilDrainageForcing(post.soil.liquid,grid.interfaces,grid.thickness,water.aquifer.baseflow,surface)
-    valid=(water.valid&potential.valid&jnp.all(phase.valid)&topology_valid&jnp.isfinite(ground_temperature)
-        &jnp.all(jnp.abs(static.organic_matter-gs.organic_matter[:nd])<1e-12)
+    drainage=soil_drainage_boundary(water,grid)
+    surface=drainage.surface_runoff
+    valid=(water.valid&potential_valid&jnp.all(phase.valid)&topology_valid&jnp.isfinite(ground_temperature)
+        &jnp.all(jnp.abs(reaction_template.soil.organic_matter-gs.organic_matter[:nd])<1e-12)
         &jnp.isfinite(surface)&(surface>=0.))
-    organic_grid=OrganicTransportGrid(grid.centers[:nd+1],grid.interfaces[:nd+2],grid.thickness[:nd])
     return SoilGasPhysicalBoundary(rf,gf,drainage,organic_grid,surface,jnp.sum(depth),valid)

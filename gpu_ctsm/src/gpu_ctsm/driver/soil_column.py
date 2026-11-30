@@ -13,7 +13,9 @@ from ..biogeophys.saturation import redistribute_saturation,SaturationRedistribu
 from ..biogeophys.soil_hydraulics import root_uptake,RootUptake,hydraulics_valid
 from ..biogeophys.root_profiles import consume_root_distribution
 from ..biogeophys.soil_water import matric_suction,richards_step,SoilWaterStep
-from ..biogeophys.soil_thermal import thermal_properties,heat_diffusion_step,SoilHeatStep
+from ..biogeophys.soil_thermal import (
+    thermal_properties, heat_diffusion_step, source_soil_heat_step, SoilHeatStep,
+)
 from ..biogeophys.leaf import saturation_specific_humidity
 
 
@@ -131,6 +133,27 @@ def soil_column_step(grid,state,hydraulics,thermal,boundary: SoilBoundary,
             timestep,implicit_fraction=implicit_fraction)
         final_state=SoilState(heat.temperature,new_liquid,state.ice)
         heat_valid=heat.valid&new_properties.valid&jnp.all(state.ice==0.,axis=-1)&jnp.all(state.temperature>=reference,axis=-1)
+    elif phase_change_model == 'source_ordered':
+        from ..biogeophys.phase_change import LATENT_FUSION
+
+        # Water advection changes sensible energy without converting ice.
+        mixed = reference + (advected + LATENT_FUSION * state.ice) / new_properties.heat_capacity
+        result = source_soil_heat_step(
+            grid, mixed, new_liquid, state.ice, new_properties,
+            boundary.surface_heat, boundary.bottom_heat, timestep,
+            porosity=extend_layers(params.porosity, grid, h, fill=.45),
+            saturated_suction=extend_layers(params.saturated_suction, grid, h, fill=1.),
+            exponent=extend_layers(params.exponent, grid, h, fill=2.),
+            implicit_fraction=implicit_fraction)
+        phase = result.phase
+        temperature = result.conservative_temperature
+        final_state = SoilState(temperature, phase.liquid, phase.ice)
+        heat_valid = (result.sensible.valid & jnp.all(phase.valid, axis=-1)
+                      & jnp.all((temperature >= 180.) & (temperature <= 350.), axis=-1)
+                      & (jnp.abs(result.conservative_energy_residual) < 1e-6))
+        heat = SoilHeatStep(temperature, result.sensible.interface_flux,
+                            result.sensible.energy_residual,
+                            result.conservative_energy_residual, heat_valid)
     else:
         from ..biogeophys.soil_phase import phase_heat_step
         phase=phase_heat_step(grid,new_liquid+state.ice,advected,params.porosity,thermal,

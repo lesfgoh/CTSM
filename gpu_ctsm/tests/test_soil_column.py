@@ -89,3 +89,16 @@ def test_single_layer_and_batched_columns():
     result=jax.jit(advance)(batch)
     assert np.all(result.valid)
     assert result.state.temperature.shape==(2,4)
+
+
+def test_source_ordered_column_closes_water_and_enthalpy_without_cold_melt():
+    cold = INITIAL._replace(temperature=jnp.full(4, 272.),
+                            ice=INITIAL.liquid, liquid=jnp.zeros(4))
+    boundary = SoilBoundary(0., 0., 0., 0., 0., 298., 298.)
+    out = jax.jit(lambda state: soil_column_step(
+        GRID, state, PARAMS, THERMAL, boundary, ROOTS, -150000., -500., 1800.,
+        phase_change_model="source_ordered"))(cold)
+    assert out.valid
+    np.testing.assert_array_equal(out.state.ice, cold.ice)
+    np.testing.assert_array_equal(out.state.liquid, cold.liquid)
+    np.testing.assert_allclose(out.state.temperature, cold.temperature, atol=1e-12)

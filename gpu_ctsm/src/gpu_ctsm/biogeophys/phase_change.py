@@ -39,6 +39,36 @@ def supercooled_liquid(temperature,total,porosity,thickness,saturated_suction,ex
     return jnp.where(cold,jnp.minimum(total,retained),total)
 
 
+def source_soil_phase(temperature, liquid, ice, fact, timestep, *, porosity,
+                      thickness, saturated_suction, exponent, surface_slope=0.):
+    """CTSM normal soil ice adjustment after the sensible-temperature solve.
+
+    ``fact`` is the native timestep divided by layer heat capacity. The
+    effective surface flux derivative is zero for interior layers and already
+    includes the exposed ground fraction at the top. This covers soil without
+    snow or excess ice. The energy residual uses the native frozen coefficient.
+    """
+    unfrozen = supercooled_liquid(temperature, liquid + ice, porosity, thickness,
+                                 saturated_suction, exponent)
+    melt = (ice > 0.) & (temperature > FREEZING)
+    freeze = (liquid > unfrozen) & (temperature < FREEZING)
+    safe_fact = jnp.where(fact > 0., fact, 1.)
+    stiffness = 1. / safe_fact - surface_slope
+    safe_stiffness = jnp.where(stiffness > 0., stiffness, 1.)
+    heat = stiffness * (temperature - FREEZING)
+    mass = heat * timestep / LATENT_FUSION
+    transfer = jnp.where(melt, jnp.minimum(ice, jnp.maximum(mass, 0.)),
+                         jnp.where(freeze, jnp.maximum(unfrozen - liquid,
+                                                       jnp.minimum(mass, 0.)), 0.))
+    final_temperature = temperature - LATENT_FUSION * transfer / (
+        safe_stiffness * jnp.where(timestep > 0., timestep, 1.))
+    residual = (stiffness * (final_temperature - temperature) * timestep
+                + LATENT_FUSION * transfer)
+    valid = ((fact > 0.) & (timestep > 0.) & (stiffness > 0.) & (liquid >= 0.)
+             & (ice >= 0.) & jnp.isfinite(final_temperature) & jnp.isfinite(residual))
+    return PhaseState(final_temperature, liquid + transfer, ice - transfer, residual, valid)
+
+
 def decode_enthalpy(total,energy,dry_capacity=0.,*,model='isothermal',
                      porosity=None,thickness=None,saturated_suction=None,exponent=None):
     """Invert equilibrium enthalpy, keeping all water and latent/sensible heat.

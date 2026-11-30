@@ -39,15 +39,22 @@ def soil_biogeochemistry_step(checkpoint,forcing,parameters,grid,mixing_paramete
     advances here. The optional fast aqueous movement configuration is not
     implemented in this assembled stage.
     """
-    old=checkpoint.pools;n=old.carbon.shape[-2];dz=jnp.asarray(grid.thickness)
-    if jnp.shape(checkpoint.carbon_truncation)!=(n,) or jnp.shape(checkpoint.nitrogen_truncation)!=(n,):
-        raise ValueError('explicit cumulative truncation sinks must match decomposition layers')
-    if jnp.size(water.thickness)<n:raise ValueError('physical soil must cover decomposition layers')
-    reaction=soil_reaction_transport_step(old,forcing,parameters,grid,mixing_parameters,active_layer,
+    reaction=soil_reaction_transport_step(checkpoint.pools,forcing,parameters,grid,mixing_parameters,active_layer,
         previous_active_layer,bedrock_index,timestep,supplemental_nitrogen=supplemental_nitrogen,
         transport_spinup_multiplier=transport_spinup_multiplier,use_methane=use_methane,
         decomposition_anoxia=decomposition_anoxia,temperature_mode=temperature_mode,
         normalize_q10=normalize_q10,no_frozen_nitrification=no_frozen_nitrification,defer_mineral_precision=True)
+    return finish_soil_biogeochemistry(checkpoint, forcing, grid, timestep,
+                                       water, soluble_nitrate_fraction, reaction)
+
+
+def finish_soil_biogeochemistry(checkpoint, forcing, grid, timestep, water,
+                               soluble_nitrate_fraction, reaction):
+    """Apply post-drainage leaching and precision to the reaction receipt."""
+    old=checkpoint.pools;n=old.carbon.shape[-2];dz=jnp.asarray(grid.thickness)
+    if jnp.shape(checkpoint.carbon_truncation)!=(n,) or jnp.shape(checkpoint.nitrogen_truncation)!=(n,):
+        raise ValueError('explicit cumulative truncation sinks must match decomposition layers')
+    if jnp.size(water.thickness)<n:raise ValueError('physical soil must cover decomposition layers')
     leach=nitrate_leaching(reaction.state.nitrogen.nitrate,water.liquid,water.interfaces,
         water.thickness,water.drainage,water.surface_runoff,soluble_nitrate_fraction,timestep,allow_mineral_roundoff=True)
     drained=reaction.state._replace(nitrogen=reaction.state.nitrogen._replace(nitrate=leach.nitrate))

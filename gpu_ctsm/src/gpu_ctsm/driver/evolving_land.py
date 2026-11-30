@@ -100,7 +100,7 @@ def evolving_land_step(grid,state,hydraulics,thermal,forcing,energy_inputs,trans
     tiny=transfer_tiny_pond(old.surface,old.soil,tiny_flux,timestep,dry)
     soil=tiny.soil
     phase_valid=True
-    if phase_change_model is not None:
+    if phase_change_model not in (None, 'source_ordered'):
         decoded=decode_enthalpy(soil.liquid[...,0]+soil.ice[...,0],
             enthalpy(soil.temperature[...,0],soil.liquid[...,0],soil.ice[...,0],dry),dry,
             model=phase_change_model,porosity=hp.porosity[...,0],thickness=grid.thickness[0],
@@ -126,6 +126,8 @@ def evolving_land_step(grid,state,hydraulics,thermal,forcing,energy_inputs,trans
     else:
         geometry_valid = geometry_valid & (swe == 0.) & (forcing.snow == 0.)
         snowfall = jnp.zeros_like(swe)
+    if phase_change_model == 'source_ordered':
+        geometry_valid = geometry_valid & (swe == 0.) & (snowfall == 0.)
     updated=update_snow_cover(base,swe,state.previous_snow_drainage*timestep,snowfall,
         new_snow_density(forcing.air_temperature,forcing.wind),p.snow,allow_unresolved=state.unresolved_snow)
     fractions=surface_fractions(prepared.surface.water,p.micro_sigma,swe+snowfall,

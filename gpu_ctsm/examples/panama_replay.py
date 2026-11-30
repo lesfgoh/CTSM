@@ -113,6 +113,7 @@ from gpu_ctsm.driver.cheng_soil_methane import cheng_soil_methane_inputs
 from gpu_ctsm.driver.cheng_soil_reactions import cheng_soil_reactions
 from gpu_ctsm.driver.monthly import initialize_monthly
 from gpu_ctsm.driver.replay import ReplayCheckpoint, demographic_gpp_integral
+from gpu_ctsm.biogeochem.turnover import active_pools, carbon_total
 from gpu_ctsm.driver.source_canopy_dynamics import organize_patch_canopy
 from gpu_ctsm.driver.source_disturbance import (
     donate_cheng_treefall_patch,
@@ -161,8 +162,11 @@ HISTORY_UNITS = {
     "ELAI": "m^2/m^2",
     "ESAI": "m^2/m^2",
     "GPP": "gC/m^2/s",
+    "BIOMASS_BY_PFT": "kg C / m2",
     "EFLX_LH_TOT": "W/m^2",
     "FSH": "W/m^2",
+    "FSH_V": "W/m^2",
+    "FSH_G": "W/m^2",
     "QRUNOFF": "mm/s",
     "QDRAI": "mm/s",
     "ZWT": "m",
@@ -175,8 +179,6 @@ UNMATCHED_HISTORY_FIELDS = {
     "FCEV": "the model ledger stores total latent heat only",
     "FCTR": "the model ledger stores total latent heat only",
     "FGEV": "the model ledger stores total latent heat only",
-    "FSH_V": "the model ledger stores total sensible heat only",
-    "FSH_G": "the model ledger stores total sensible heat only",
     "QOVER": "the model ledger stores total liquid runoff only",
     "QH2OSFC": "the model ledger stores total liquid runoff only",
     "QRGWL": "the model ledger stores total liquid runoff only (baseflow included)",
@@ -210,7 +212,19 @@ def evaluation_bounds():
 
 def history_template():
     """Conservative monthly ledger template in the documented mean units."""
-    return {name: 0. for name in HISTORY_UNITS}
+    return {name: np.zeros(len(PFT_GROUPS)) if name == "BIOMASS_BY_PFT" else 0.
+            for name in HISTORY_UNITS}
+
+
+def biomass_by_pft(patches, site_area):
+    """Live cohort biomass by numeric source slot, in kg C per site m²."""
+    cohorts = patches.cohorts
+    active = patches.active[:, None] & cohorts.active
+    mass = carbon_total(active_pools(cohorts.plants.carbon, active))
+    mass *= jnp.where(active, cohorts.number, 0.)
+    slots = jnp.arange(len(PFT_GROUPS))
+    return jnp.sum(jnp.where(cohorts.pft[..., None] == slots, mass[..., None], 0.),
+                   axis=(0, 1)) / site_area
 
 
 def patch_history_definitions(update_period):
@@ -380,7 +394,8 @@ def daily_decomposition_inputs(prepared, member, grid, defaults, settings):
         decomposition_layers=settings.decomposition_layers)
 
 
-def build_replay_step(inputs, prepared, settings, cold, *, native_treefall, archive_topmodel=False):
+def build_replay_step(inputs, prepared, settings, cold, *, native_treefall, archive_topmodel=False,
+                      source_ordered_soil=False):
     """Compose the verified native-treefall daily, optics and soil/gas path."""
     update_period = int(inputs.forcing.metadata["record_seconds"])
     grid = cold.column.column.grid
@@ -551,10 +566,13 @@ def build_replay_step(inputs, prepared, settings, cold, *, native_treefall, arch
             energy_input=interval.energy_input, energy_output=interval.energy_output,
             GPP=demographic_gpp_integral(
                 old.demography, interval.integrated_rates.carbon.gross, site_area),
+            BIOMASS_BY_PFT=interval.elapsed * biomass_by_pft(
+                out.checkpoint.site.demography, site_area),
             # Accepted-substep integrals; monthly means divide by the accepted
             # interval. Sign and area conventions match the archived fields.
             # Record-length deferred drainage is added at completion.
             EFLX_LH_TOT=surface.latent_heat, FSH=surface.sensible_heat,
+            FSH_V=surface.canopy_sensible_heat, FSH_G=surface.ground_sensible_heat,
             QRUNOFF=surface.runoff,
             # Actual patch shortwave response; reflected energy is never a
             # budget residual. Multi-patch producers area-weight these terms.
@@ -576,6 +594,7 @@ def build_replay_step(inputs, prepared, settings, cold, *, native_treefall, arch
         canopy_temperature_bounds=PANAMA_CANOPY_TEMPERATURE_BOUNDS,
         topmodel_parameters=((cold.member.fmax, cold.member.fover) if archive_topmodel else None),
         groundwater_parameters=groundwater,
+        phase_change_model="source_ordered" if source_ordered_soil else "clapp_hornberger",
         history=history, return_interval_trace=True)
     return step, site_area
 
@@ -718,6 +737,8 @@ def checkpoint_configuration(inputs, settings, args, cold, prepared):
         "history_fields": list(args.history_fields or ()),
         "monthly_units": dict(HISTORY_UNITS),
     }
+    if getattr(args, "source_ordered_soil", False):
+        configuration["soil_heat_phase"] = "source_ordered"
     if getattr(args, "archive_topmodel", False):
         configuration["surface_runoff"] = "archive_topmodel"
     provided = provided_longwave_configuration(inputs, args, prepared)
@@ -832,6 +853,8 @@ def build_parser():
         help="provisional archived fmax/slope column")
     parser.add_argument("--archive-groundwater", action="store_true",
         help="use archive slope and fdrain for deferred exponential drainage")
+    parser.add_argument("--source-ordered-soil", action="store_true",
+        help="solve sensible soil heat before adjusting ice in snow-free runs")
     parser.add_argument("--archive-topmodel", action="store_true",
         help="use member fmax and fover for TOPMODEL surface runoff")
     parser.add_argument("--no-native-treefall", dest="native_treefall",
@@ -904,7 +927,7 @@ def run(args):
         raise SystemExit("native cold start was rejected")
     step, site_area = build_replay_step(
         inputs, prepared, settings, cold, native_treefall=args.native_treefall,
-        archive_topmodel=args.archive_topmodel)
+        archive_topmodel=args.archive_topmodel, source_ordered_soil=args.source_ordered_soil)
     configuration = checkpoint_configuration(inputs, settings, args, cold, prepared)
 
     initial = ReplayCheckpoint(

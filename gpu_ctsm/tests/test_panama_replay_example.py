@@ -230,6 +230,11 @@ def test_checkpoint_configuration_omits_longwave_key_for_constant(tmp_path):
     built = panama_replay.checkpoint_configuration(
         inputs, _Settings(), args, cold, prepared)
     assert "provided_longwave" not in built
+    assert "soil_heat_phase" not in built
+    args.source_ordered_soil = True
+    source_ordered = panama_replay.checkpoint_configuration(
+        inputs, _Settings(), args, cold, prepared)
+    assert source_ordered == {**built, "soil_heat_phase": "source_ordered"}
 
     inputs.policy.longwave = "provided"
     args.longwave_file = str(tmp_path / "longwave.nc")

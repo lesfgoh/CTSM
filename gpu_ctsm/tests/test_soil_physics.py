@@ -143,3 +143,41 @@ def test_richards_redistributes_dry_surface_deficit_and_rejects_unpaid_demand():
         bottom="impermeable", redistribute_deficit=True,
     )
     assert not unpaid.valid
+
+
+def test_source_soil_heat_retains_initial_ice_without_external_heat():
+    from gpu_ctsm.biogeophys.soil_thermal import source_soil_heat_step
+
+    old = jnp.full(4, 272.)
+    liquid = jnp.zeros(4)
+    ice = LIQUID
+    props = thermal_properties(GRID, old, liquid, ice, HYDRAULICS.porosity, THERMAL)
+    result = jax.jit(lambda heat: source_soil_heat_step(
+        GRID, old, liquid, ice, props, heat, 0., 1800.,
+        porosity=HYDRAULICS.porosity, saturated_suction=HYDRAULICS.saturated_suction,
+        exponent=HYDRAULICS.exponent))(0.)
+    sensible, phase = result.sensible, result.phase
+    assert sensible.valid and jnp.all(phase.valid)
+    np.testing.assert_allclose(phase.temperature, old, atol=1e-12)
+    np.testing.assert_array_equal(phase.liquid, liquid)
+    np.testing.assert_array_equal(phase.ice, ice)
+    np.testing.assert_allclose(result.physical_energy_residual, 0., atol=1e-9)
+
+
+def test_source_soil_heat_accounts_for_changed_capacity_after_complete_melt():
+    from gpu_ctsm.biogeophys.soil_thermal import source_soil_heat_step
+
+    old = jnp.full(4, 272.)
+    liquid = jnp.zeros(4)
+    ice = LIQUID
+    props = thermal_properties(GRID, old, liquid, ice, HYDRAULICS.porosity, THERMAL)
+    result = source_soil_heat_step(
+        GRID, old, liquid, ice, props, 3000., 0., 1800.,
+        porosity=HYDRAULICS.porosity, saturated_suction=HYDRAULICS.saturated_suction,
+        exponent=HYDRAULICS.exponent)
+    assert result.sensible.valid and jnp.all(result.phase.valid)
+    assert result.phase.ice[0] == 0.
+    assert result.conservative_temperature[0] < result.phase.temperature[0]
+    assert result.conservative_temperature[0] > 273.15
+    assert result.physical_energy_residual > 60.
+    np.testing.assert_allclose(result.conservative_energy_residual, 0., atol=1e-8)

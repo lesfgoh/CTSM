@@ -19,6 +19,11 @@ soil C/N, methane, source clock, cold initialization, demographic and replay
 requirements remain active. Do not require a SNICAR receipt merely to
 accumulate a snow-free record's carbon and shortwave journals.
 
+Track intentional GPU-vs-Fortran behavior changes and unresolved differences
+in [implementation_decisions.md](implementation_decisions.md). Do not treat a
+provisional initialization or an opt-in source-parity path as the confirmed
+historical Panama configuration.
+
 Latest broad baseline: **2,125 tests passed** on CPU FP64 (November 26–27,
 2026, 6,996 s). JUnit recorded zero failures, zero errors and one skip
 for the separately verified opt-in Panama test. The provided-longwave CLI
@@ -45,8 +50,15 @@ the tested code and inputs still apply. Longer trajectories and cluster
 execution remain later stages of the plan.
 
 1. **Restore a trustworthy local baseline.** Fix the environment so plain
-   pytest imports this checkout, and assert the resolved module path. Audit
-   the duplicate files before removing or excluding them. On November 26,
+   pytest imports this checkout, and assert the resolved module path.
+   On November 30, the checkout import guard ran during CPU FP64 collection
+   without a `PYTHONPATH` override and pytest collected 2,163 cases in 8.72 s.
+   The same invocation environment passed all 36 longwave and Cheng
+   configuration tests in 8.99 s. The 2,163 figure is a collection count.
+   The laptop virtual environment now uses an editable install. Standalone
+   Python resolves `gpu_ctsm` to `src` with `PYTHONPATH` unset, and the same
+   36 tests passed again in 8.81 s after installation.
+   Audit duplicate files before removing or excluding them. On November 26,
    the forced-source collection found 4,236 cases and 194 `* 2.py` test
    files. All 194 were byte-identical to their canonical tests. Pytest now
    excludes those copies, imports from `src`, and collects 2,118 cases.
@@ -113,13 +125,19 @@ execution remain later stages of the plan.
    including strict restart configuration checks, checksum rejection,
    accepted-state restart equivalence, and atomic ledger publication.
 
-   | Target record | Checkpoint in `data/generated/panama-replay/` | Accepted through |
+   | Target record | Checkpoint in `data/generated/panama-replay/` | Starting cursor |
    |---|---|---:|
    | 2,534 | `spinup.npz` | 2,497 |
    | 2,551 | `spinup-dry-layer.npz` | 2,545 |
    | 4,789 | `spinup-humidity.npz` | 4,770 |
    | 11,953 | `spinup-warm.npz` | 11,952 |
    | 20,195 | `spinup-stress.npz` | 20,161 |
+
+   The strict archive-lag restart chain independently crossed 2,534 and
+   2,551 in the 144–3,408 segment, 4,789 in the 3,408–7,536 segment, and
+   11,953 in the 7,536–17,520 segment. Those four records did not emit a
+   physical retry message in that configuration. Record 20,195 lies beyond
+   this one-year chain and retains its separate legacy-state evidence.
 3. **Wire source inputs and check one complete multi-patch day.** Replace the
    uniform decomposition surface profile and unit temperature and moisture
    scalars with source-derived inputs on the production path. Verify the
@@ -292,7 +310,15 @@ execution remain later stages of the plan.
    and 2,551 (`incident-sw.lcDCjd/dry-season.npz`). The wet-season restart
    continued through cursor 7,536 (June 6), including record 4,789 and the
    83.05 mm storm (`incident-sw.lcDCjd/wet-season.npz`). Archived FSR and
-   FSA comparison remains open. Panama now journals accepted atmospheric
+   FSA comparisons are discussed below. A later preserved-forcing storm
+   continuation reached cursor 16,176, with 141 recovered physical retries
+   reported in `incident-sw.lcDCjd/storm-window.log`. The saved checkpoint
+   confirms that cursor. The physical configuration matches the June restart
+   checkpoint, with the manifest differing only in its monthly output schema.
+   All 305 leaf checksums matched in each checkpoint. The only nonfinite
+   entries were the unused extrema of the acclimation and long-term
+   exponential summaries, which retain the native FATES NaN sentinels.
+   Panama now journals accepted atmospheric
    FSDS and actual patch-reflected FSR and canopy-plus-ground FSA as
    separate monthly outputs. The multi-patch producer weights reflected and
    absorbed energy by active patch area. The ground optical and thermal
@@ -323,7 +349,24 @@ execution remain later stages of the plan.
    vegetated archived member once its parameter-row identity is supported.
    Zero-based member 257 is the next vegetated fixture
    (`incident-sw.lcDCjd/member-257.json`). ELAI stays above 4.75 m²/m²
-   across all 168 archive months. Ranking all 1,000 parameter rows against
+   across all 168 archive months. The archive's age, size and cohort-age
+   index maps all use the same two numeric PFT slots for all 1,000 members.
+   For member 257, summing `BIOMASS_AGEPFT` by the published age/PFT map
+   gives zero biomass in slot 1 and 3.835–5.896 kg C/m² in slot 2 across
+   those months. This identifies the surviving numeric slot. The map
+   itself does not label either slot early or late.
+   The archive reader and replay ledger expose this reduction as
+   `BIOMASS_BY_PFT`, in numeric slot order and kg C/m². The model weights
+   accepted end-of-record cohort biomass by population and site area,
+   then integrates by accepted duration. The 23 replay and history tests
+   cover aggregation, units, rollback and checkpoint schema. Spin-up
+   checkpoints can seed the expanded ledger. Older evaluation ledgers
+   must be regenerated to recover biomass coverage.
+   A one-record CPU FP64 production diagnostic for member 257 accepted
+   1,800 seconds and saved both slot means: 0.01470228 and 0.01894287
+   kg C/m². Both matched the accepted cohort inventory
+   (`biomass-smoke.0oVNlO/`). These are cold-start values.
+   Ranking all 1,000 parameter rows against
    its archived FSAT and QDRAI with the archive runoff formulas and monthly
    ZWT puts row 257 first: mean absolute log error 2.71e-7, versus 1.14
    for row 173 in second place. This strongly supports positional identity
@@ -466,10 +509,9 @@ execution remain later stages of the plan.
    `fmax` and positional membership, versus 0.6561 using column 24.
    This supports column 21 as `fmax`, column 22 as `fover`, and the
    positional member order independently of the soil-potential check.
-   The replay parses these runoff values but still binds drainage using CTSM
-   defaults and static site slope. Reproducing the archived runoff treatment
-   requires wiring the archive-inferred TOPMODEL boundary and confirming
-   the separate subsurface drainage branch.
+   The default replay uses CTSM drainage defaults and static site slope.
+   The archive-informed mode uses `--archive-topmodel` for surface runoff
+   and `--archive-groundwater` for the separate subsurface branch.
    The source saturation fraction kernel now follows the main/perched
    water-table selection in `SaturatedExcessRunoffMod.F90`. Focused
    CPU FP64 checks passed for the perched branch and both surrounding
@@ -496,8 +538,8 @@ execution remain later stages of the plan.
    expected when an exponential is applied to monthly mean depth.
    Archived `QDRAI_PERCH` and `QDRAI_XS` are both zero throughout.
    The formula matches the unfrozen, non-VIC exponential branch in
-   `SoilHydrologyMod.F90`. The replay currently runs the non-aquifer
-   lateral-drainage path. Wiring the exponential branch requires matching
+   `SoilHydrologyMod.F90`. The default replay runs the non-aquifer
+   lateral-drainage path. Validation of the exponential branch requires matching
    the archived water-table and storage update as well as the flux formula.
    The existing groundwater driver supplies the exponential flux with
    `decay_depth = 1/fdrain` and the archived slope in degrees. The
@@ -600,12 +642,23 @@ execution remain later stages of the plan.
    litter export. Methane receives the post-dynamics patch root anatomy,
    respiration and NPP, along with active patch area weights. The current
    CTSM driver calls pre-drainage ecosystem dynamics, drainage, FATES
-   dynamics, CH₄ and surface albedo in that order. The replay prepares
-   next-record optics before methane acceptance and commits the candidate
-   atomically. All 13 source-runner and soil/gas boundary tests passed,
+   dynamics, CH₄ and surface albedo in that order. The replay now proposes
+   CENTURY reactions from the pre-drainage snapshot before FATES dynamics,
+   and finishes leaching from the post-drainage snapshot before FATES.
+   Methane then uses the completed soil receipt and the new FATES exports.
+   Next-record optics follows methane. One final
+   acceptance selects the full candidate. All 13 source-runner and soil/gas boundary tests passed,
    covering the old-litter/new-export split, physical-state mapping, and
    late-stage rollback. Exact archived ELM phase parity still needs source
    evidence.
+   The December production comparison, repeated after moving leaching
+   before FATES, exercised the daily update:
+   the plant model date advanced from 337 to 338 and the source window
+   ledger moved from 47 records to one after reset. The scheduling variants
+   reached cursor 16,178 with all 305 checkpoint leaves matching bit for bit.
+   This is replay equivalence across the gate under the provisional forcing,
+   with matched-state CTSM comparison still open. See
+   [source_record_order.md](source_record_order.md).
    The supplied Cheng monthly NetCDF has no methane flux or methane pool
    variables. Validate that boundary against pinned CTSM component fixtures,
    accepted patch receipts and methane mass closure. Direct historical

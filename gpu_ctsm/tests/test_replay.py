@@ -118,3 +118,29 @@ def test_replay_host_publishes_complete_chunks_and_stops_on_rejection(monkeypatc
     assert not complete and prefix.records == 2
     assert prefix.model.site.clock.step == 2
     assert len(published) == 1 and published[0].records == 1
+
+
+def test_archived_biomass_uses_member_pft_map(monkeypatch):
+    import pytest
+
+    xr = pytest.importorskip("xarray")
+    from gpu_ctsm.io.cheng_history import load_cheng_monthly_history
+
+    edges = np.tile([31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31], 14)
+    edges = 126 * 365 + np.r_[0, np.cumsum(edges)]
+    axis = "fates_levagepft"
+    data = np.broadcast_to([1., 2., 4., 8.], (168, 2, 1, 4))
+    ds = xr.Dataset(
+        {
+            "time_bounds": (("time", "bounds"), np.column_stack((edges[:-1], edges[1:]))),
+            "BIOMASS_AGEPFT": (("time", "sfc", "lndgrid", axis), data,
+                               {"cell_methods": "time: mean", "units": "kg C / m2"}),
+            "fates_pftmap_levagepft": (("sfc", axis), [[1, 1, 2, 2], [2, 1, 2, 1]]),
+        },
+        coords={"time": ("time", edges[1:], {"bounds": "time_bounds", "calendar": "365_day",
+                                           "units": "days since 2003-01-01 00:00:00"})},
+    )
+    monkeypatch.setattr(xr, "open_dataset", lambda *args, **kwargs: ds)
+    history = load_cheng_monthly_history("unused", member_index=1, fields=["BIOMASS_BY_PFT"])
+    np.testing.assert_array_equal(history.values["BIOMASS_BY_PFT"], np.tile([10., 5.], (168, 1)))
+    assert history.units["BIOMASS_BY_PFT"] == "kg C / m2"

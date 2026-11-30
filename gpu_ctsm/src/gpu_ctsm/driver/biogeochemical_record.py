@@ -62,11 +62,28 @@ def accept_biogeochemical_record(initial,physical_record,inputs,*,supplemental_n
     A failed soil/gas record restores all stores, clock and buffers and sets
     the existing sticky day failure flag, preventing skips/duplicates.
     """
+    bio = propose_biogeochemical_record(
+        initial.biogeochemistry, physical_record.interval, inputs,
+        supplemental_nitrogen=supplemental_nitrogen,
+        transport_spinup_multiplier=transport_spinup_multiplier)
+    return finish_biogeochemical_record(initial, physical_record, inputs, bio,
+                                        carbon_active=carbon_active)
+
+
+def propose_biogeochemical_record(initial, interval, inputs, *,
+        supplemental_nitrogen, transport_spinup_multiplier=1., soil_receipt=None):
+    """Propose soil and methane updates from current-record inputs."""
+    return soil_methane_step(initial, timestep=interval.elapsed,
+        supplemental_nitrogen=supplemental_nitrogen,
+        transport_spinup_multiplier=transport_spinup_multiplier,
+        soil_receipt=soil_receipt, **inputs._asdict())
+
+
+def finish_biogeochemical_record(initial, physical_record, inputs, bio, *, carbon_active=True):
+    """Select the proposal only after the physical and optical receipts pass."""
     if not isinstance(physical_record.interval.state,EvolvingLandState):
         raise ValueError('accepted physical packet must carry EvolvingLandState')
     physical=accumulate_clocked_record(initial.day,physical_record,active=carbon_active)
-    bio=soil_methane_step(initial.biogeochemistry,timestep=physical_record.interval.elapsed,
-        supplemental_nitrogen=supplemental_nitrogen,transport_spinup_multiplier=transport_spinup_multiplier,**inputs._asdict())
     endpoint=physical_record.interval.state.land;f=inputs.gas_forcing;stores=inputs.water_stores
     index=jnp.clip(jnp.asarray(inputs.gas_column),0,stores.soil_liquid.shape[0]-1).astype(jnp.int32)
     ng=f.soil.temperature.size

@@ -82,7 +82,8 @@ class SoilHeatStep(NamedTuple):
 
 
 def heat_diffusion_step(grid: SoilGrid,temperature,properties: SoilThermalProperties,
-                        surface_flux,bottom_flux,timestep,*,implicit_fraction=.5,surface_capr=None):
+                        surface_flux,bottom_flux,timestep,*,implicit_fraction=.5,surface_capr=None,
+                        allow_subfreezing=False):
     """Crank–Nicolson heat diffusion with prescribed face fluxes (down positive).
 
     Physical capacity is the conservative default. Explicit surface_capr=.34
@@ -123,8 +124,52 @@ def heat_diffusion_step(grid: SoilGrid,temperature,properties: SoilThermalProper
                           jnp.broadcast_to(bottom_flux,batch)[...,None]),axis=-1)
     residual=jnp.sum(capacity*(new-old),axis=-1)/timestep-(surface_flux-bottom_flux)
     physical=jnp.sum(properties.heat_capacity*(new-old),axis=-1)/timestep-(surface_flux-bottom_flux)
+    minimum = 180. if allow_subfreezing else 273.15
     valid=(properties.valid&grid.valid&jnp.isfinite(timestep)&(timestep>0.)
            &jnp.isfinite(surface_flux)&jnp.isfinite(bottom_flux)
-           &jnp.all(jnp.isfinite(new)&(new>=273.15),axis=-1)
-           &jnp.all(jnp.isfinite(old)&(old>=273.15),axis=-1)&(jnp.abs(residual)<1e-6))
+           &jnp.all(jnp.isfinite(new)&(new>=minimum),axis=-1)
+           &jnp.all(jnp.isfinite(old)&(old>=minimum),axis=-1)&(jnp.abs(residual)<1e-6))
     return SoilHeatStep(new,flux,residual,physical,valid)
+
+
+class SourceSoilHeatStep(NamedTuple):
+    sensible: SoilHeatStep
+    phase: object
+    physical_energy_residual: jax.Array  # W/m² after updating water heat capacity
+    conservative_temperature: jax.Array
+    conservative_energy_residual: jax.Array  # W/m²
+
+
+def source_soil_heat_step(grid, temperature, liquid, ice, properties,
+                          surface_flux, bottom_flux, timestep, *, porosity,
+                          saturated_suction, exponent, implicit_fraction=.5):
+    """Solve sensible heat with fixed masses, then adjust normal soil ice.
+
+    Reports the native phase temperature and a second temperature that uses
+    the updated physical heat capacity to spend the remaining sensible heat.
+    Boundary fluxes are prescribed for this snow-free column.
+    """
+    from .phase_change import CP_ICE, CP_WATER, FREEZING, enthalpy, source_soil_phase
+
+    sensible = heat_diffusion_step(
+        grid, temperature, properties, surface_flux, bottom_flux, timestep,
+        implicit_fraction=implicit_fraction, allow_subfreezing=True)
+    phase = source_soil_phase(
+        sensible.temperature, liquid, ice,
+        jnp.asarray(timestep)[..., None] / properties.heat_capacity,
+        jnp.asarray(timestep)[..., None], porosity=porosity, thickness=grid.thickness,
+        saturated_suction=saturated_suction, exponent=exponent)
+    dry_capacity = properties.heat_capacity - CP_WATER * liquid - CP_ICE * ice
+    initial_energy = enthalpy(temperature, liquid, ice, dry_capacity)
+    final_energy = enthalpy(phase.temperature, phase.liquid, phase.ice, dry_capacity)
+    residual = jnp.sum(final_energy - initial_energy, axis=-1) / timestep
+    residual -= surface_flux - bottom_flux
+    final_capacity = dry_capacity + CP_WATER * phase.liquid + CP_ICE * phase.ice
+    conservative_temperature = FREEZING + (phase.temperature - FREEZING) * (
+        properties.heat_capacity / jnp.where(final_capacity > 0., final_capacity, 1.))
+    conservative_energy = enthalpy(
+        conservative_temperature, phase.liquid, phase.ice, dry_capacity)
+    conservative_residual = jnp.sum(conservative_energy - initial_energy, axis=-1) / timestep
+    conservative_residual -= surface_flux - bottom_flux
+    return SourceSoilHeatStep(sensible, phase, residual, conservative_temperature,
+                              conservative_residual)

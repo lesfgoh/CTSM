@@ -162,6 +162,7 @@ def test_production_example_uses_stored_pre_drainage_pair():
     inputs = SimpleNamespace(
         config=SimpleNamespace(
             member_index=0, clock_basis="model_time",
+            night_shortwave="preserve",
             cold_start=SimpleNamespace(state_archived=False, source="reconstructed",
                                        assumptions=()),
             longwave=SimpleNamespace(policy="constant", constant_wm2=0.),

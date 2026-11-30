@@ -9,7 +9,8 @@ import pytest
 from test_soil_biogeochemistry import setup as soil_setup
 from test_methane_storage import setup as gas_setup
 from gpu_ctsm.biogeochem.organic_transport import OrganicMixingParameters
-from gpu_ctsm.driver.soil_methane import SoilMethaneCheckpoint,soil_methane_step
+from gpu_ctsm.driver.soil_biogeochemistry import finish_soil_biogeochemistry
+from gpu_ctsm.driver.soil_methane import SoilMethaneCheckpoint,SoilMethaneSoilReceipt,propose_soil_reaction,soil_methane_step
 R=json.loads((Path(__file__).parents[1]/'fixtures/methane_tws_mapping_reference.json').read_text())
 
 
@@ -20,9 +21,23 @@ def setup():
     return SoilMethaneCheckpoint(soil,gas),rf,sp,grid,water,gf,gp,stores
 
 
-def run(c,rf,sp,grid,water,gf,gp,stores):
+def run(c,rf,sp,grid,water,gf,gp,stores,soil_receipt=None):
     return soil_methane_step(c,rf,sp,grid,OrganicMixingParameters(1e-7,3e-7,2.),5.,4.,3,1800.,water,.4,
-        gf,gp,stores,jnp.ones(1),0.,1.,0,.9,R['slope'],R['intercept'],0.,.002,9.,30.*86400.,2.,10.*86400.,supplemental_nitrogen=True)
+        gf,gp,stores,jnp.ones(1),0.,1.,0,.9,R['slope'],R['intercept'],0.,.002,9.,30.*86400.,2.,10.*86400.,supplemental_nitrogen=True,
+        soil_receipt=soil_receipt)
+
+
+def test_staged_soil_reaction_matches_coupled_step():
+    c, rf, sp, grid, water, gf, gp, stores = args = setup()
+    proposal = propose_soil_reaction(
+        c, rf, sp, grid, OrganicMixingParameters(1e-7, 3e-7, 2.),
+        5., 4., 3, 1800., gf.soil.suction, supplemental_nitrogen=True)
+    forcing, reaction, valid = proposal
+    soil = finish_soil_biogeochemistry(c.soil, forcing, grid, 1800., water, .4, reaction)
+    staged = run(*args, soil_receipt=SoilMethaneSoilReceipt(forcing, valid, soil))
+    coupled = run(*args)
+    assert staged.committed and coupled.committed
+    jax.tree.map(np.testing.assert_array_equal, staged, coupled)
 
 
 def test_coupled_lagged_oxygen_and_actual_soil_sources_drive_gas():

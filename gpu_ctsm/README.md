@@ -42,11 +42,19 @@ reconstruction and historical nine-cycle replay remain incomplete.
 
 ## Setup
 
-Use a Python 3.11+ environment and install `pip install './gpu_ctsm[test]'`
+Use a Python 3.11+ environment and install `python -m pip install -e './gpu_ctsm[test]'`
 from the CTSM root. The validation target is the MacBook Pro using standard
 JAX on CPU with FP64. NVIDIA/CUDA is not required. Runtime and memory must be
 measured locally before selecting ensemble batch sizes or long-run gradient
 checkpoint intervals.
+
+Check the editable install with `python -c 'import gpu_ctsm; print(gpu_ctsm.__file__)'`.
+It should resolve to `gpu_ctsm/src/gpu_ctsm/__init__.py` in this checkout.
+On macOS, Python skips `.pth` files with the hidden file flag. If the
+editable install exists and its `.pth` file is flagged hidden, clear the
+flag with `chflags nohidden` on that file in the virtual environment.
+If the flag comes back, keep the virtual environment outside the checkout
+or run examples from `gpu_ctsm` with `PYTHONPATH="$PWD/src"`.
 
 Enable 64-bit arithmetic before constructing arrays or JIT-compiling kernels:
 

@@ -231,7 +231,8 @@ def integrate_patches(land, patches, record, clock, *, site_area, spread=.5,
         vcmax=50., pft_profiles=PFT_ROOTS, canopy_config=None, column=EXAMPLE_COLUMN,
         record_seconds=1800., max_attempts=32, validity_policy='strict',
         non_aquifer_parameters=None, perched_parameters=None, differentiate=True,
-        canopy_temperature_bounds=None, topmodel_parameters=None, groundwater_parameters=None):
+        canopy_temperature_bounds=None, topmodel_parameters=None, groundwater_parameters=None,
+        phase_change_model="clapp_hornberger"):
     """Advance patch-resolved FATES physiology over one snow-free column.
 
     canopy_temperature_bounds is an explicit numerical window for the
@@ -336,7 +337,7 @@ def integrate_patches(land, patches, record, clock, *, site_area, spread=.5,
         out = evolving_land_step(grid, old, hydraulics, thermal, forcing,
             select(problems.energy_inputs, fallback), select(problems.transfer, fallback),
             None, None, None, None, dt, INTERCEPTION, AQUIFER, COVER, None,
-            jnp.array([.96, .99, .97]), phase_change_model='clapp_hornberger',
+            jnp.array([.96, .99, .97]), phase_change_model=phase_change_model,
             hydrologic_layers=hydrologic_layers, bedrock=bedrock, patches=patch_inputs,
             expected_ground_shortwave=shortwave if clock.ground is not None else None, **options)
         solved = out.land.canopy
@@ -389,7 +390,7 @@ def integrate_patches(land, patches, record, clock, *, site_area, spread=.5,
         differentiate=differentiate)
     if aquifer:
         completed = finish_deferred_groundwater_record(land, out, record_seconds,
-            grid, hydraulics, thermal, groundwater_parameters, phase_change_model='clapp_hornberger',
+            grid, hydraulics, thermal, groundwater_parameters, phase_change_model=phase_change_model,
             hydrologic_layers=hydrologic_layers, bedrock=bedrock)
         out = completed.interval._replace(integrated_rates=completed.interval.integrated_rates.vegetation)
     elif deferred:

@@ -113,10 +113,15 @@ def groundwater_drainage(grid,prepared,hydraulics,dry_capacity,timestep,
     routed=redistribute_saturation(drained.soil.liquid,drained.soil.ice,
         enthalpy(*drained.soil,dry_capacity),
         1000.*grid.thickness*hydraulics.porosity-1000./917.*drained.soil.ice,dry_capacity)
-    if phase_model is None:
+    if phase_model in (None, 'source_ordered'):
         temperature=273.15+(routed.enthalpy+333700.*drained.soil.ice)/(dry_capacity+4188.*routed.liquid+2117.27*drained.soil.ice)
         soil=SoilState(temperature,routed.liquid,drained.soil.ice)
-        phase_valid=jnp.all((temperature>=273.15)&(soil.ice==0.),axis=-1)
+        if phase_model == 'source_ordered':
+            # Drainage advects liquid enthalpy after the source thermal step.
+            phase_valid = jnp.all(jnp.isfinite(temperature) & (temperature >= 180.)
+                                  & (temperature <= 350.), axis=-1)
+        else:
+            phase_valid=jnp.all((temperature>=273.15)&(soil.ice==0.),axis=-1)
     else:
         phase=decode_enthalpy(routed.liquid+drained.soil.ice,routed.enthalpy,dry_capacity,
             model=phase_model,porosity=hydraulics.porosity,thickness=grid.thickness,

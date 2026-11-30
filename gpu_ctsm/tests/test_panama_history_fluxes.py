@@ -183,11 +183,15 @@ def test_record_rates_carry_column_heat_and_liquid_runoff():
     output = SimpleNamespace(land=SimpleNamespace(
         surface_latent_heat=jnp.array(12.),
         surface_sensible_heat=jnp.array(4.),
+        canopy_sensible_heat=jnp.array(6.),
+        ground_sensible_heat=jnp.array(-2.),
         water=SimpleNamespace(
             runoff=jnp.array(1e-6),
             aquifer=SimpleNamespace(baseflow=jnp.array(1e-6)),
             ice_runoff=jnp.array(9.))))
     rates = surface_flux_record_rates(output)
+    np.testing.assert_array_equal(
+        [rates.canopy_sensible_heat, rates.ground_sensible_heat], [6., -2.])
     np.testing.assert_allclose([rates.latent_heat, rates.sensible_heat, rates.runoff],
                                [12., 4., 2e-6])
     template = surface_flux_record_template(SimpleNamespace(gross=jnp.zeros(3)))
@@ -268,9 +272,11 @@ def test_comparison_reports_unit_mismatch_and_missing_model_term():
 
 def test_monthly_accumulation_splits_new_fluxes_over_accepted_substeps():
     bounds = np.array([0., 10., 20.])
-    template = {name: 0. for name in panama_replay.HISTORY_UNITS}
+    template = panama_replay.history_template()
     initial = initialize_monthly(bounds, template).state
-    record = dict(template, EFLX_LH_TOT=60., FSH=30., QRUNOFF=2e-3, QDRAI=5e-4)
+    record = dict(template, EFLX_LH_TOT=60., FSH=30., FSH_V=35., FSH_G=-5.,
+                  QRUNOFF=2e-3, QDRAI=5e-4,
+                  BIOMASS_BY_PFT=jnp.array([5., 15.]))
     first = accumulate_monthly(initial, 0., 5., record, accepted=True)
     assert first.valid and first.state.coverage[0] == 5.
     second = accumulate_monthly(first.state, 5., 10., record, accepted=True)
@@ -280,11 +286,19 @@ def test_monthly_accumulation_splits_new_fluxes_over_accepted_substeps():
     # Two 5-s records each integrating 60 J/m2 -> 12 W/m2 over the month.
     np.testing.assert_allclose(means["EFLX_LH_TOT"][0], 12.)
     np.testing.assert_allclose(means["FSH"][0], 6.)
+    np.testing.assert_array_equal([means["FSH_V"][0], means["FSH_G"][0]], [7., -1.])
     np.testing.assert_allclose(means["QRUNOFF"][0], 4e-4)
     np.testing.assert_allclose(means["QDRAI"][0], 1e-4)
+    np.testing.assert_array_equal(means["BIOMASS_BY_PFT"][0], [1., 3.])
     rejected = accumulate_monthly(second.state, 10., 15., record, accepted=False)
     assert not rejected.valid
     jax.tree.map(np.testing.assert_array_equal, rejected.state, second.state)
+    final = accumulate_monthly(second.state, 10., 20., record, accepted=True)
+    name = "BIOMASS_BY_PFT"
+    units = {name: panama_replay.HISTORY_UNITS[name]}
+    expected = reference({name: np.array([[1., 3.], [.5, 1.5]])}, units, bounds)
+    np.testing.assert_array_equal(
+        compare_cheng_monthly_history(expected, final.state, units)[name], np.zeros((2, 2)))
 
 
 def test_extended_evaluation_ledger_and_spinup_checkpoints_round_trip(tmp_path, capsys):
@@ -333,8 +347,8 @@ def test_extended_evaluation_ledger_and_spinup_checkpoints_round_trip(tmp_path, 
 
     bounds = panama_replay.evaluation_bounds()
     ledger = initialize_monthly(bounds, panama_replay.history_template()).state
-    integrals = {name: jnp.arange(1., bounds.size)
-                 for name in panama_replay.HISTORY_UNITS}
+    integrals = {name: jnp.arange(1., value.size + 1).reshape(value.shape)
+                 for name, value in ledger.integrals.items()}
     duration = jnp.asarray(np.diff(bounds))
     ledger = ledger._replace(integrals=integrals, coverage=duration)
     evaluation = ReplayCheckpoint(cold, ledger, jnp.array(5, jnp.int32))
@@ -380,3 +394,18 @@ def test_archive_fluxes_are_accepted_and_component_fields_stay_unmatched(capsys)
     assert error.value.code == 2
     stderr = capsys.readouterr().err
     assert "QRGWL" in stderr and "baseflow included" in stderr
+
+
+def test_biomass_by_pft_uses_count_and_site_area_with_active_masks():
+    from gpu_ctsm.state.carbon import CohortCarbonPools
+
+    mass = jnp.array([[2., 3.], [40., 50.]])
+    zero = jnp.zeros_like(mass)
+    carbon = CohortCarbonPools(zero[..., None], zero, zero, mass, zero, zero)
+    cohorts = SimpleNamespace(
+        active=jnp.array([[True, True], [True, False]]),
+        number=jnp.array([[4., 2.], [8., 10.]]),
+        pft=jnp.array([[1, 0], [0, 1]]), plants=SimpleNamespace(carbon=carbon),
+    )
+    patches = SimpleNamespace(active=jnp.array([True, False]), cohorts=cohorts)
+    np.testing.assert_allclose(panama_replay.biomass_by_pft(patches, 10.), [.6, .8])

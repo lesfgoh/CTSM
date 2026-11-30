@@ -3,8 +3,12 @@ from typing import NamedTuple
 import jax
 import jax.numpy as jnp
 from .clocked_carbon_day import ClockedCarbonDay
-from .biogeochemical_record import BiogeochemicalRecordCheckpoint
-from .physical_biogeochemical_record import accept_physical_biogeochemical_record
+from .biogeochemical_record import (BiogeochemicalRecordCheckpoint,
+    propose_biogeochemical_record, finish_biogeochemical_record)
+from .physical_biogeochemical_record import map_physical_biogeochemical_inputs
+from .soil_gas_boundary import pre_drainage_reaction_boundary, soil_drainage_boundary
+from .soil_biogeochemistry import finish_soil_biogeochemistry
+from .soil_methane import SoilMethaneSoilReceipt, propose_soil_reaction
 from .source_environment_record import prepare_source_environment_record,commit_source_environment_record,_same_tree
 from ..biogeochem.fates_gas_boundary import fates_root_respiration
 
@@ -85,14 +89,17 @@ class SourceRecordStep(NamedTuple):
 
 
 def advance_source_record(initial,current_time_of_day,physics,dynamics,finish_optics,build_inputs,
-        root_geometry,physical_grid,hydraulics,*,supplemental_nitrogen,transport_spinup_multiplier=1.,demographic_root_traits=None):
+        root_geometry,physical_grid,hydraulics,*,supplemental_nitrogen,transport_spinup_multiplier=1.,demographic_root_traits=None, early_soil=False):
     """Pure callbacks with one final selection; fixed pointwise capacities.
 
     physics(site) -> completed uncommitted interval, no record summary update.
     dynamics(site, prepared) -> SourceDynamicsCandidate; called only on gate.
     finish_optics(old_site, interval, daily_site) -> actual clocked record.
-    build_inputs(old_site, daily_site, prepared, packet) -> BGC parameters and
+    build_inputs(old_site, daily_site, prepared, interval) -> BGC parameters and
     held old litter/mineral fields. Actual snapshots replace physical fields.
+    With early_soil, build_inputs must supply identical soil parameters and
+    reaction/transport inputs for the old and daily sites. Only gas patch
+    fields may depend on the daily site.
     root_geometry(daily_site) -> explicit source cohort/site/root mapping.
 
     Callbacks must be real producers for a simulation, not validity stubs.
@@ -161,15 +168,37 @@ def advance_source_record(initial,current_time_of_day,physics,dynamics,finish_op
     def hold(_):
         return SourceDynamicsCandidate(with_conductance(site)._replace(land=prepared.interval.state),
                                        jnp.asarray(True), transfer)
+    soil_receipt = None
+    if early_soil:
+        early = build_inputs(site, site, prepared, prepared.interval)
+        forcing = early.reaction_forcing
+        if site.soil_litter_flux is not None:
+            if jnp.shape(site.soil_litter_flux) != jnp.shape(forcing.carbon_litter):
+                raise ValueError('held old litter must match explicit decomposition mapping')
+            forcing = forcing._replace(carbon_litter=site.soil_litter_flux)
+        physical = prepared.interval.endpoint
+        forcing, organic_grid, suction, _ = pre_drainage_reaction_boundary(
+            physical.water.pre_drainage, physical_grid, hydraulics, forcing,
+            early.gas_forcing.soil.temperature.size)
+        forcing, reaction, potential_valid = propose_soil_reaction(
+            initial.biogeochemistry, forcing, early.soil_parameters,
+            organic_grid, early.mixing_parameters, early.active_layer,
+            early.previous_active_layer, early.bedrock_index, prepared.interval.elapsed,
+            suction, supplemental_nitrogen=supplemental_nitrogen,
+            transport_spinup_multiplier=transport_spinup_multiplier)
+        soil = finish_soil_biogeochemistry(
+            initial.biogeochemistry.soil, forcing, organic_grid,
+            prepared.interval.elapsed, soil_drainage_boundary(physical.water, physical_grid),
+            early.soluble_nitrate_fraction, reaction)
+        soil_receipt = SoilMethaneSoilReceipt(forcing, potential_valid, soil)
     daily=jax.lax.cond(prepared.carbon.due,day,hold,operand=None)
-    packet=finish_optics(site,prepared.interval,daily.site)
+    interval=prepared.interval
     if transfer is not None:
-        integrated = packet.interval.integrated_rates
+        integrated = interval.integrated_rates
         water = integrated.plant_water
         water = water._replace(patches=jax.tree.map(lambda x: daily.patch_transfer @ x, water.patches))
-        packet = packet._replace(interval=packet.interval._replace(
-            integrated_rates=integrated._replace(plant_water=water)))
-    inputs=build_inputs(site,daily.site,prepared,packet)
+        interval = interval._replace(integrated_rates=integrated._replace(plant_water=water))
+    inputs=build_inputs(site,daily.site,prepared,interval)
     # Soil sees OLD litter even when FATES just published a new export. The
     # methane root/NPP fields below instead see the post-dynamics candidate.
     if site.soil_litter_flux is not None:
@@ -185,12 +214,21 @@ def advance_source_record(initial,current_time_of_day,physics,dynamics,finish_op
     if daily.site.patch_roots is not None:
         inputs=inputs._replace(patch_root_boundary=daily.site.patch_roots)
     old_day=ClockedCarbonDay(site.land,site.clock,initial.carbon_phase.buffer,initial.ledger,jnp.asarray(False))
-    physical=packet.interval.endpoint
+    physical=interval.endpoint
     if physical is None:raise ValueError('source runner requires the actual completed physical endpoint')
-    bio=accept_physical_biogeochemical_record(BiogeochemicalRecordCheckpoint(old_day,initial.biogeochemistry),
-        packet,inputs,physical.water,physical_grid,hydraulics,physical_timestep=initial.carbon_phase.timestep,
-        ground_temperature=physical.state.soil.temperature[0],supplemental_nitrogen=supplemental_nitrogen,
-        transport_spinup_multiplier=transport_spinup_multiplier,carbon_active=carbon_active)
+    mapped, coherent_physics = map_physical_biogeochemical_inputs(
+        interval, inputs, physical.water, physical_grid, hydraulics,
+        physical_timestep=initial.carbon_phase.timestep,
+        ground_temperature=physical.state.soil.temperature[0])
+    proposal = propose_biogeochemical_record(
+        initial.biogeochemistry, interval, mapped,
+        supplemental_nitrogen=supplemental_nitrogen,
+        transport_spinup_multiplier=transport_spinup_multiplier, soil_receipt=soil_receipt)
+    packet = finish_optics(site, interval, daily.site)
+    checked = packet._replace(committed=packet.committed & coherent_physics)
+    bio = finish_biogeochemical_record(
+        BiogeochemicalRecordCheckpoint(old_day, initial.biogeochemistry),
+        checked, mapped, proposal, carbon_active=carbon_active)
     land = bio.checkpoint.day.land
     if getattr(land.auxiliary, 'canopy_water', None) is not None:
         land = land._replace(auxiliary=daily.site.land.auxiliary)

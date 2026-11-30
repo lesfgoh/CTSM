@@ -16,6 +16,17 @@ def accept_physical_biogeochemical_record(initial,record,inputs,water,physical_g
     a last adaptive endpoint alone is insufficient.
     Record clock/optics/carbon receipts must come from their actual producers.
     """
+    mapped, coherent = map_physical_biogeochemical_inputs(
+        record.interval, inputs, water, physical_grid, hydraulics,
+        physical_timestep=physical_timestep, ground_temperature=ground_temperature)
+    packet=record._replace(committed=record.committed&coherent)
+    return accept_biogeochemical_record(initial,packet,mapped,supplemental_nitrogen=supplemental_nitrogen,
+        transport_spinup_multiplier=transport_spinup_multiplier,carbon_active=carbon_active)
+
+
+def map_physical_biogeochemical_inputs(interval, inputs, water, physical_grid,
+        hydraulics, *, physical_timestep, ground_temperature):
+    """Map current physical receipts without depending on next-record optics."""
     if inputs.water_stores.soil_liquid.shape[0]!=1:
         raise ValueError('single complete column required; vmap independent sites')
     b=soil_gas_physical_boundary(water,physical_grid,hydraulics,inputs.reaction_forcing,
@@ -26,16 +37,16 @@ def accept_physical_biogeochemical_record(initial,record,inputs,water,physical_g
     stores=physical_water_storage(endpoint,plant_water=held.plant_water,excess_ice=held.excess_ice,
         aquifer_baseline=held.aquifer_baseline,hydrologically_active=held.hydrologically_active,
         unresolved_snow=jnp.atleast_1d(unresolved))
-    scheduling=record.interval.accepted_steps==1
+    scheduling=interval.accepted_steps==1
     if water.source_record is not None:
         receipt=water.source_record
-        scheduling=(receipt.valid&(receipt.accepted_steps==record.interval.accepted_steps)
-            &(jnp.abs(receipt.duration-record.interval.elapsed)<1e-10))
+        scheduling=(receipt.valid&(receipt.accepted_steps==interval.accepted_steps)
+            &(jnp.abs(receipt.duration-interval.elapsed)<1e-10))
     coherent=(b.valid&jnp.all(stores.valid)&(jnp.asarray(inputs.gas_column)==0)
         &scheduling&jnp.isfinite(physical_timestep)
-        &(jnp.abs(record.interval.elapsed-physical_timestep)<1e-10))
+        &(jnp.abs(interval.elapsed-physical_timestep)<1e-10))
     gas_forcing=b.gas_forcing
-    transport=getattr(record.interval.integrated_rates,'plant_water',None)
+    transport=getattr(interval.integrated_rates,'plant_water',None)
     if transport is not None:
         ng=gas_forcing.soil.temperature.size
         weight = gas_forcing.patches.weight
@@ -67,6 +78,4 @@ def accept_physical_biogeochemical_record(initial,record,inputs,water,physical_g
     mapped=inputs._replace(reaction_forcing=b.reaction_forcing,gas_forcing=gas_forcing,
         grid=b.organic_grid,drainage=b.drainage,water_stores=stores.stores,
         snow_depth=b.snow_depth,runoff=b.surface_runoff)
-    packet=record._replace(committed=record.committed&coherent)
-    return accept_biogeochemical_record(initial,packet,mapped,supplemental_nitrogen=supplemental_nitrogen,
-        transport_spinup_multiplier=transport_spinup_multiplier,carbon_active=carbon_active)
+    return mapped, coherent

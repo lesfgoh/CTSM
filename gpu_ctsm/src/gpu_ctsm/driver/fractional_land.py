@@ -42,6 +42,8 @@ class FractionalLandOutput(NamedTuple):
     patch_plant_water: object = None  # per-patch transpiration and layer extraction rates
     surface_sensible_heat: jax.Array = 0.  # W/m2 column area, positive to atmosphere
     surface_latent_heat: jax.Array = 0.  # W/m2 column area, positive to atmosphere
+    canopy_sensible_heat: jax.Array = 0.
+    ground_sensible_heat: jax.Array = 0.
 
 
 def column_turbulent_fluxes(canopy_sensible,canopy_latent,ground_sensible,ground_latent):
@@ -421,4 +423,4 @@ def fractional_land_step(grid,state,hydraulics,thermal,forcing,energy_inputs,tra
         &((pond>0.)|(state.surface.water<=1e-8)))
     return FractionalLandOutput(water.state,water,canopy,ground,temperatures,residual,
         budget,energy_in,energy_out,valid,canopy_fraction,patch_water,transpiration,patch_plant_water,
-        surface_sensible,surface_latent)
+        surface_sensible,surface_latent,canopy_sensible_heat,ground.total.sensible_heat)

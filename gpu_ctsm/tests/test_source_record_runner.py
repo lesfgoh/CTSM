@@ -1,5 +1,6 @@
 """Assembly contracts with controlled BGC callbacks; not full model parity."""
 from typing import NamedTuple
+from types import SimpleNamespace
 import jax
 jax.config.update('jax_enable_x64', True)
 import jax.numpy as jnp
@@ -43,6 +44,10 @@ class Inputs(NamedTuple):
     patch_root_boundary: object = None
 
 
+class SoilGas(NamedTuple):
+    soil: object
+
+
 class Bio(NamedTuple):
     checkpoint: object
     biogeochemistry: object
@@ -50,7 +55,7 @@ class Bio(NamedTuple):
 
 
 def setup(monkeypatch, *, bio_valid=True, dynamics_valid=True, optics_valid=True,
-        initial_site=None,dynamics_callback=None,root_traits=None):
+        initial_site=None,dynamics_callback=None,root_traits=None,events=None,early_soil=False):
     site=initial_site
     if site is None:
         site=initialized().state
@@ -59,11 +64,16 @@ def setup(monkeypatch, *, bio_valid=True, dynamics_valid=True, optics_valid=True
     ledger=initialize_clocked_carbon_day(site.land,site.clock,packet().interval.integrated_rates.carbon).ledger
     initial=runner.SourceRecordCheckpoint(site,cold_source_carbon_phase(2,0.,1800.).state,jnp.array(0.),ledger)
 
+    if early_soil:
+        initial = initial._replace(biogeochemistry=SoilGas(initial.biogeochemistry))
+
     def physics(site):
         base=packet().interval
-        return EndpointInterval(site.land,*base[1:],Physical(jnp.array(0.),site.land.land))
+        return EndpointInterval(site.land,*base[1:],Physical(SimpleNamespace(pre_drainage=None) if early_soil else jnp.array(0.),site.land.land))
 
     def dynamics(site,p):
+        if events is not None and early_soil:
+            events.append("FATES")
         if dynamics_callback is not None:return dynamics_callback(site,p)
         hold=site.respiration_hold._replace(maintenance=site.respiration_hold.maintenance+1.)
         npp=site.patch_npp._replace(aboveground=site.patch_npp.aboveground+1.,
@@ -73,10 +83,18 @@ def setup(monkeypatch, *, bio_valid=True, dynamics_valid=True, optics_valid=True
             respiration_hold=hold,patch_npp=npp,soil_litter_flux=site.soil_litter_flux+1.),jnp.asarray(dynamics_valid))
 
     def optics(old,interval,daily):
+        if events is not None:
+            events.append("optics")
         return Record(interval,Clock(old.clock.step+1),jnp.asarray(optics_valid))
 
     def inputs(old,daily,prepared,record):
         # Deliberately supply NEW litter: assembler must replace it with OLD.
+        if early_soil and old is daily:
+            return SimpleNamespace(
+                reaction_forcing=RF(old.soil_litter_flux),
+                gas_forcing=SimpleNamespace(soil=SimpleNamespace(temperature=jnp.zeros(4))),
+                soil_parameters=None, mixing_parameters=None, active_layer=None,
+                previous_active_layer=None, bedrock_index=None, soluble_nitrate_fraction=None)
         return Inputs(RF(daily.soil_litter_flux))
 
     def geometry(site):
@@ -84,17 +102,42 @@ def setup(monkeypatch, *, bio_valid=True, dynamics_valid=True, optics_valid=True
             return runner.demographic_root_geometry(site.demography, 2., jnp.zeros(3), root_traits[0])
         return runner.FatesRootGeometry(jnp.ones(2),1.,jnp.zeros(2),jnp.full((2,4),.25),jnp.zeros(2,bool))
 
-    def controlled_bio(old,record,inputs,*args,**kwargs):
-        accumulated=accumulate_clocked_record(old.day,record,active=kwargs.get("carbon_active", True))
-        # Expose old litter and newly published root/NPP for contract assertions.
-        receipt=jnp.sum(inputs.reaction_forcing.carbon_litter)+jnp.sum(inputs.root_respiration_boundary.value)+jnp.sum(inputs.patch_npp_boundary.aboveground)
-        checkpoint=old._replace(day=accumulated.state,biogeochemistry=old.biogeochemistry+receipt)
-        return Bio(checkpoint,receipt,accumulated.committed&bio_valid)
+    def propose(old, interval, inputs, **kwargs):
+        if events is not None:
+            events.append("soil and methane")
+        litter = kwargs["soil_receipt"].soil if early_soil else jnp.sum(inputs.reaction_forcing.carbon_litter)
+        return (litter
+                + jnp.sum(inputs.root_respiration_boundary.value)
+                + jnp.sum(inputs.patch_npp_boundary.aboveground))
 
-    monkeypatch.setattr(runner,'accept_physical_biogeochemical_record',controlled_bio)
+    def controlled_bio(old, record, inputs, receipt, *, carbon_active=True):
+        accumulated = accumulate_clocked_record(old.day, record, active=carbon_active)
+        bgc = (SoilGas(old.biogeochemistry.soil + receipt) if early_soil
+               else old.biogeochemistry + receipt)
+        checkpoint = old._replace(day=accumulated.state, biogeochemistry=bgc)
+        return Bio(checkpoint, receipt, accumulated.committed & bio_valid)
+
+    monkeypatch.setattr(runner, 'map_physical_biogeochemical_inputs',
+                        lambda interval, inputs, *args, **kwargs: (inputs, True))
+    monkeypatch.setattr(runner, 'propose_biogeochemical_record', propose)
+    monkeypatch.setattr(runner, 'finish_biogeochemical_record', controlled_bio)
+    if early_soil:
+        def propose_soil(old, forcing, *args, **kwargs):
+            events.append("CENTURY")
+            return forcing, jnp.sum(forcing.carbon_litter), True
+
+        monkeypatch.setattr(runner, "pre_drainage_reaction_boundary",
+                            lambda pre, grid, hydraulics, forcing, layers: (forcing, None, None, True))
+        monkeypatch.setattr(runner, "propose_soil_reaction", propose_soil)
+        monkeypatch.setattr(runner, "soil_drainage_boundary", lambda *args: None)
+        def leach(*args):
+            events.append("leaching")
+            return args[-1]
+        monkeypatch.setattr(runner, "finish_soil_biogeochemistry", leach)
+
     def run(state,tod):
         return runner.advance_source_record(state,tod,physics,dynamics,optics,inputs,geometry,None,None,
-            supplemental_nitrogen=True,demographic_root_traits=root_traits)
+            supplemental_nitrogen=True,demographic_root_traits=root_traits, early_soil=early_soil)
     return initial,run
 
 
@@ -132,6 +175,15 @@ def test_late_bgc_optics_or_daily_failure_rolls_back_new_exports_and_histories(m
         jax.tree.map(np.testing.assert_array_equal,out.checkpoint,initial)
 
 
+def test_soil_and_methane_proposal_precedes_optics_and_rolls_back(monkeypatch):
+    events = []
+    initial, run = setup(monkeypatch, optics_valid=False, events=events, early_soil=True)
+    out = run(initial, 1800.)
+    assert events == ["CENTURY", "leaching", "FATES", "soil and methane", "optics"]
+    assert not out.committed
+    jax.tree.map(np.testing.assert_array_equal, out.checkpoint, initial)
+
+
 def test_gradient_reaches_accepted_export_but_not_rejected_history(monkeypatch):
     for valid in [True,False]:
         initial,run=setup(monkeypatch,bio_valid=valid)
@@ -147,12 +199,12 @@ def test_litter_chemical_and_depth_axes_match_century_forcing_even_for_square_ar
         initial,run=setup(monkeypatch)
         flux=jnp.arange(3*layers,dtype=jnp.float64).reshape(3,layers)*1e-6
         initial=initial._replace(site=initial.site._replace(soil_litter_flux=flux))
-        accept=runner.accept_physical_biogeochemical_record
+        accept=runner.propose_biogeochemical_record
         observed=[]
         def inspect(old,record,inputs,*args,**kwargs):
             observed.append(inputs.reaction_forcing.carbon_litter)
             return accept(old,record,inputs,*args,**kwargs)
-        monkeypatch.setattr(runner,'accept_physical_biogeochemical_record',inspect)
+        monkeypatch.setattr(runner,'propose_biogeochemical_record',inspect)
         out=run(initial,1800.)
         assert out.committed
         np.testing.assert_array_equal(observed[0],flux)

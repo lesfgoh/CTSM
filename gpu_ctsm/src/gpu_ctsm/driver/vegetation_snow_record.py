@@ -27,6 +27,8 @@ class SurfaceFluxRecordRates(NamedTuple):
     sensible_heat: jax.Array  # W/m2; integrated record uses J/m2
     runoff: jax.Array  # mm/s total runoff, solid ice excluded; integrate to mm
     shortwave: SurfaceShortwaveRecordRates | None = None
+    canopy_sensible_heat: jax.Array = 0.
+    ground_sensible_heat: jax.Array = 0.
 
 
 def surface_shortwave_record_rates(direct_shortwave, diffuse_shortwave,
@@ -114,19 +116,20 @@ def surface_flux_record_rates(output, shortwave_fluxes=None):
     without one retain an explicit zero receipt with the same tree structure.
     """
     land = output.land if hasattr(output, "land") else output
+    zero = jnp.zeros_like(land.surface_sensible_heat)
     if shortwave_fluxes is None:
-        zero = jnp.asarray(0., dtype=jnp.result_type(land.surface_latent_heat))
         shortwave_fluxes = SurfaceShortwaveRecordRates(zero, zero, zero, zero, zero)
     return SurfaceFluxRecordRates(land.surface_latent_heat,
         land.surface_sensible_heat,
         liquid_runoff(land.water.runoff,land.water.aquifer.baseflow),
-        shortwave_fluxes)
+        shortwave_fluxes, getattr(land, "canopy_sensible_heat", zero),
+        getattr(land, "ground_sensible_heat", zero))
 
 
 def surface_flux_record_template(carbon_template):
     zero = jnp.asarray(0., dtype=jnp.result_type(carbon_template.gross))
     return SurfaceFluxRecordRates(zero, zero, zero,
-        SurfaceShortwaveRecordRates(zero, zero, zero, zero, zero))
+        SurfaceShortwaveRecordRates(zero, zero, zero, zero, zero), zero, zero)
 
 
 def vegetation_record_rates(output,carbon_rates,*,shortwave_fluxes=None):

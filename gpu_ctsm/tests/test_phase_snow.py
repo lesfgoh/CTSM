@@ -137,3 +137,19 @@ def test_snow_accumulation_melt_refreeze_and_empty_bypass():
     assert refrozen.valid
     assert refrozen.state.water>0.
     assert refrozen.ice>0.
+
+
+def test_source_soil_phase_keeps_all_ice_below_freezing_and_limits_melt():
+    from gpu_ctsm.biogeophys.phase_change import source_soil_phase
+
+    run = jax.jit(lambda t: source_soil_phase(
+        t, 0., 30., .012, 1800., porosity=.4, thickness=.1,
+        saturated_suction=1000., exponent=8.))
+    cold = run(272.)
+    warm = run(274.)
+    assert cold.valid and warm.valid
+    assert (cold.temperature, cold.liquid, cold.ice) == (272., 0., 30.)
+    assert 0. < warm.liquid < 30.
+    np.testing.assert_allclose(warm.temperature, 273.15)
+    np.testing.assert_allclose(warm.liquid + warm.ice, 30.)
+    np.testing.assert_allclose(warm.energy_residual, 0., atol=1e-8)

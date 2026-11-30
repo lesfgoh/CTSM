@@ -18,7 +18,8 @@ from gpu_ctsm.biogeophys.vegetation_geometry import cohort_geometry
 def make_cheng_replay_step(*, column, drainage, perched, roots, aboveground, woody,
                            site_area, canopy_config, daily, soil_methane, next_ground,
                            history, max_attempts=32, return_interval_trace=False,
-                           canopy_temperature_bounds=None, topmodel_parameters=None, groundwater_parameters=None):
+                           canopy_temperature_bounds=None, topmodel_parameters=None, groundwater_parameters=None,
+                           phase_change_model="clapp_hornberger"):
     """Bind configured Panama inputs to separately compiled record stages."""
     from gpu_ctsm.driver.replay import advance_replay_record
 
@@ -34,11 +35,11 @@ def make_cheng_replay_step(*, column, drainage, perched, roots, aboveground, woo
                 non_aquifer_parameters=drainage, perched_parameters=perched,
                 canopy_temperature_bounds=canopy_temperature_bounds,
                 differentiate=False, topmodel_parameters=topmodel_parameters,
-                groundwater_parameters=groundwater_parameters)
+                groundwater_parameters=groundwater_parameters, phase_change_model=phase_change_model)
         patch = jax.tree.map(lambda x: x[0], site.demography)
         return host.integrate(site.land, patch.cohorts.plants, payload.forcing,
             pft_profiles=roots, radiation_clock=site.clock, max_attempts=max_attempts,
-            phase_change_model="clapp_hornberger", non_aquifer_parameters=drainage,
+            phase_change_model=phase_change_model, non_aquifer_parameters=drainage,
             perched_parameters=perched, record_journals=True, patch=patch,
             strata=strata, spread=spread, column=column, canopy=canopy_config(patch),
             record_seconds=record_seconds,
@@ -70,11 +71,11 @@ def make_cheng_replay_step(*, column, drainage, perched, roots, aboveground, woo
         def advance(model, _):
             return advance_source_record(model, payload.time_of_day,
                 lambda _: interval, lambda site, window: daily(site, window, payload),
-                finish, lambda old, candidate, prepared, packet: soil_methane(candidate, payload),
+                finish, lambda old, candidate, prepared, interval: soil_methane(candidate, payload),
                 lambda site: demographic_root_geometry(
                     site.demography, site_area, aboveground, root_profiles),
                 column.grid, column.hydraulics, supplemental_nitrogen=True,
-                demographic_root_traits=(root_profiles, woody))
+                demographic_root_traits=(root_profiles, woody), early_soil=True)
 
         out = advance_replay_record(state, record, advance,
             lambda step: history(state.model.site, step))

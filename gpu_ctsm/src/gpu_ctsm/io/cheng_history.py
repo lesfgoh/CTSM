@@ -13,7 +13,11 @@ class ChengMonthlyHistory:
 
 
 def load_cheng_monthly_history(path, *, member_index, fields):
-    """Read an explicit zero-based history member without inferring CSV row alignment."""
+    """Read a zero-based member without inferring CSV row alignment.
+
+    BIOMASS_BY_PFT sums BIOMASS_AGEPFT over age using the archived map.
+    Its columns are numeric source slots 1 and 2.
+    """
     import xarray as xr
 
     fields = tuple(fields)
@@ -37,12 +41,23 @@ def load_cheng_monthly_history(path, *, member_index, fields):
             raise ValueError("expected a single Panama land grid cell")
         values, units = {}, {}
         for name in fields:
-            variable = ds[name]
+            by_pft = name == "BIOMASS_BY_PFT"
+            variable = ds["BIOMASS_AGEPFT" if by_pft else name]
             if (not {"time", "sfc", "lndgrid"}.issubset(variable.dims)
                     or variable.attrs.get("cell_methods") != "time: mean"):
                 raise ValueError(f"{name} must be a monthly member mean")
             selected = variable.isel(sfc=member_index, lndgrid=0)
-            values[name] = np.asarray(selected.transpose("time", ...).values, dtype=np.float64)
+            data = np.asarray(selected.transpose("time", ...).values, dtype=np.float64)
+            if by_pft:
+                pft_map = ds["fates_pftmap_levagepft"].isel(sfc=member_index)
+                slots = np.asarray(pft_map.values)
+                if (selected.dims != ("time", "fates_levagepft")
+                        or pft_map.dims != ("fates_levagepft",)
+                        or slots.shape != data.shape[1:]
+                        or not np.array_equal(np.unique(slots), [1, 2])):
+                    raise ValueError("expected archived age bins for numeric PFT slots 1 and 2")
+                data = np.stack([data[:, slots == slot].sum(axis=1) for slot in (1, 2)], axis=1)
+            values[name] = data
             units[name] = variable.attrs["units"]
         return ChengMonthlyHistory(expected.astype(np.float64) * 86400., values, units, member_index)
 
