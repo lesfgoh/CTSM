@@ -1,0 +1,22 @@
+{
+  "python.defaultInterpreterPath": "/Users/hongdetho/Documents/Personal Projects/CTSM/gpu_ctsm/.venv/bin/python",
+  "scientificDataViewer.python.overridePythonInterpreter": "/Users/hongdetho/Documents/Personal Projects/CTSM/gpu_ctsm/.venv/bin/python",
+  "scientificDataViewer.plotTimeoutMs": 120000,
+
+  // Keep Markdown Preview Enhanced from replacing the built-in preview in this
+  // workspace. Relative links (e.g. ../../src/...) resolve from the document
+  // directory in the built-in preview, but from the project root in MPE.
+  "markdown-preview-enhanced.hideDefaultVSCodeMarkdownPreviewButtons": false,
+  "markdown-preview-enhanced.automaticallyShowPreviewOfMarkdownBeingEdited": false,
+  "markdown-preview-enhanced.automaticallyShowPreviewInSidePanel": false,
+  "markdown-preview-enhanced.disableAutoPreviewForFilePatterns": [
+    "**/*.md",
+    "**/*.markdown",
+    "**/*.mdown",
+    "**/*.mkdn",
+    "**/*.mkd",
+    "**/*.rmd",
+    "**/*.qmd",
+    "**/*.mdx"
+  ]
+}

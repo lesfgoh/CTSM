@@ -5,1000 +5,200 @@ Fortran source, as well as known implementation differences that were not
 confirmed as intentional. It complements the task-by-task [implementation
 plan](implementation_plan.md) and detailed [source-order audit](source_record_order.md).
 
-The local Fortran reference is the `src/` tree at CTSM commit
-`9a8182b05348cac6a5ceb264f10cd96233d32503`, including FATES submodule
-commit `c62abca2214059b2ed1710f596fb666365c63f61`. The checked-out
-tracked Fortran source matches those revisions, and the CTSM `src/`
-tree is identical to the one at `f302090ba`, cited by the cold-soil
-initializer. Links into the FATES submodule use absolute permalinks at
-that submodule commit, because the parent repository stores only the
-submodule pointer and relative `src/fates` links do not resolve in the
-GitHub file view. The original Cheng ELM–FATES experiment is a separate
-historical reference with incomplete configuration evidence.
+The reference is the checked-in CTSM Fortran and its pinned FATES submodule.
+The audited Fortran tree is CTSM `9a8182b05` with FATES `c62abca22`.
+Each row describes the applicable branch. Panama reconstruction choices
+have their own section because the original experiment configuration is
+incomplete. Inferred reasons are labeled. Source links and matched fixtures
+support specific comparisons. Replay evidence applies to the tested GPU
+configuration.
 
-Read entries against the pinned Fortran branch named in each comparison.
-The provisional Panama section records inputs that can change a trajectory
-when the reference run uses another setting. Historical differences in
-those inputs require original configuration evidence. Component fixtures
-establish results only for their stated inputs, and replay acceptance
-establishes behavior of the tested port configuration.
+A **fixture** compares a controlled case, often with a small compiled Fortran
+routine. A **replay** advances the GPU model through weather records and checks
+whether its state and budgets remain valid. A **budget** tracks what enters,
+leaves and stays in a model store. These checks answer different questions
+about the physics and the implementation.
 
-Status labels:
+Use the [soil phase comparison](#soil-phase-and-the-source-ordered-option)
+for the Clapp–Hornberger decision, [integration](#integration-and-acceptance)
+for timestep and budget rules, and [vegetation and radiation](#solvers-radiation-and-vegetation)
+for leaf and canopy calculations. Water, heat and snow changes are in
+[thermal physics and hydrology](#thermal-physics-hydrology-and-snow).
+Tree recruitment, canopy structure and patch changes are in
+[forest demography and disturbance](#forest-demography-and-disturbance).
+Soil carbon, nitrogen and methane are in
+[biogeochemical coupling](#biogeochemical-coupling). See
+[offline forcing](#offline-forcing) for general weather input choices and
+[Panama configuration](#provisional-panama-reconstructions-and-configuration)
+for assumptions specific to that reconstruction.
 
-- **Intentional**: a documented choice was made for the GPU port.
-- **Observed difference**: port behavior differs from source behavior; intent
-or acceptability is not established.
-- **Provisional**: a reconstruction or adapter assumption pending evidence.
-- **Source parity pending**: behavior has not yet been compared from matched
-native and GPU states/inputs.
+## Soil phase and the source-ordered option
 
-Record the evidence and date for each entry. Attribute the decision to the user,
-agent, or source/configuration evidence where known. Do not infer user approval
-from the presence of code.
-
-## Register
-
-| ID | Area | Decision or difference | CTSM source behavior / reference | GPU port behavior | Reason and attribution | Evidence and status |
-| --- | --- | --- | --- | --- | --- | --- |
-| PHASE-001 | Frozen-soil update | General GPU phase solver uses enthalpy equilibrium; Panama example defaults to `clapp_hornberger`. | `SoilTemperatureMod.F90` first computes temperature using its thermal solve and current coefficients, then applies source melt/freeze gates. Normal soil ice melting is gated on candidate temperature above freezing; excess liquid can freeze below freezing subject to supercooling. | `decode_enthalpy(..., model='clapp_hornberger')` jointly solves phase and temperature from enthalpy. On the synthetic 272 K all-ice diagnostic it permits partial melting and a subfreezing final temperature. | Solving for liquid fraction at fixed enthalpy gives a conservative phase update with an implicit derivative on the active branch. This explains the solver's engineering tradeoff. The baseline snapshot `084469177` already documents conservation and the ordering difference. The implicit derivative is implemented in the solver. These are engineering benefits, and the original selection rationale and attribution remain unverified. GPU execution does not require the equilibrium formulation. | **Observed difference; source parity pending.** `source_record_order.md`; `phase_change.py`; `panama_replay.py` default at `build_replay_step`; isolated soil-ice diagnostic. |
-| PHASE-002 | Panama source-order option | Added opt-in `--source-ordered-soil`; it is not the default. | Source applies phase gates after its sensible-temperature proposal and updates phase/temperature with source numerical coefficients. | The option holds phase masses during sensible heat, applies source-like gates, then applies a conservative temperature adjustment for updated phase heat capacity and enforces the physical energy budget. | Added after the synthetic cold-start diagnostic showed PHASE-001 behavior. This is a GPU-side adaptation, not a verbatim port of the Fortran equations. The author/agent decision is recorded as an engineering response; no evidence says the user selected it as Panama's production policy. | **Intentional adaptation; source parity pending.** `source_record_order.md`; `soil_thermal.py:143`; `soil_column.py`; CLI/config tests. A one-record Panama smoke was accepted. A matched Fortran trajectory has not been demonstrated. |
-| THERMAL-001 | Energy after phase transfer | Source-ordered GPU path reports source-style heat receipt and separately checks physical enthalpy; the accepted temperature uses a conservative correction after phase transfer. | Native heat/phase update uses frozen coefficients and source `fact` expressions, with source-specific melt/freeze corrections. | GPU recalculates temperature using updated physical heat capacity to close the physical budget. A 3,000 W/m² synthetic complete-melt case leaves 64.43 W/m² physical residual under the native frozen-coefficient receipt before this correction. | Added because the physical energy acceptance gate otherwise rejects that stress case. Whether the correction matches native CTSM at production states remains unverified. | **Intentional adaptation; source parity pending.** `source_record_order.md`; `soil_thermal.py:143`; matched-state native heat/phase fixture still needed. |
-
-| ID | Area | Decision or difference | CTSM source behavior / reference | GPU port behavior | Reason and attribution | Evidence and status |
-| --- | --- | --- | --- | --- | --- | --- |
-| ACCEPT-001 | Record commit | Apply atomic checkpoint acceptance and rollback. | CTSM executes the selected processes in host call order. The native call chain does not expose the port's single checkpoint acceptance interface. | One final flag selects the full proposed or previous checkpoint. The daily ledger resets only on acceptance, and the runner returns its pre-reset totals. | A failure late in the record must leave soil, vegetation, water and clocks at the same accepted time. Keeping the ledger receipt allows budget checks across daily resets. | **Intentional.** [Record runner](../src/gpu_ctsm/driver/source_record_runner.py), [rollback checks](../tests/test_source_record_runner.py), [native call order](source_record_order.md). |
-| BIO-006 | Single-patch daily vegetation proposal | Reject publication when any active cohort retains pending allocation. | Native FATES runs its allocation and seed handling within the daily dynamics sequence. | The selected single-patch producer requires zero pending carbon before its candidate can be published. This guard applies to that producer. | The proposal needs a closed carbon budget before the record runner can reset daily accumulators. Rejection exposes unfinished allocation and prevents loss of pending carbon during the reset. | **Intentional scope guard.** [Daily vegetation proposal](../src/gpu_ctsm/driver/source_daily_vegetation.py), [daily vegetation tests](../tests/test_source_daily_vegetation.py). |
-
-### Ordinary soil phase update in Fortran and JAX
-
-The comparison below assumes ordinary soil with no snow or excess ice.
-
-| Stage | Pinned CTSM Fortran | GPU equilibrium path |
-| --- | --- | --- |
-| Heat calculation | Solve the thermal matrix for a provisional temperature with the current phase masses and thermal coefficients. | Advance soil enthalpy with nonlinear backward Euler. The temperature used for conduction comes from the equilibrium phase inverse. |
-| Phase decision | Enable melt only if ice is present and the provisional temperature exceeds freezing. Below freezing, allow freezing only if liquid exceeds the retention-based supercooling limit. | Use total water and enthalpy to solve for temperature, ice and liquid. The retention relation determines the equilibrium liquid amount in the mixed phase instead of acting solely as a freezing limit. |
-| Phase energy and final temperature | Compute available phase energy from the temperature increment and matrix coefficient, including applicable surface-flux terms. Limit the mass transfer and convert remaining heat to temperature using the native coefficients. | Enforce the enthalpy relation directly. The incoming phase partition contributes to initial enthalpy, but there is no separate provisional-temperature gate on melting. |
-
-This explains why equal initial water and energy do not imply equal outputs.
-In the audit's isolated 272 K case, the GPU inverse creates liquid while
-lowering temperature at fixed energy. The native phase rule would leave
-ordinary ice unchanged if the provisional temperature stayed at 272 K.
-The equilibrium formulation gives the port a common energy variable for
-conduction and phase change, and a root that can be differentiated implicitly.
-Those are properties of the implementation. The historical selection rationale
-is unknown.
-
-The opt-in source-ordered path restores the provisional-temperature gate.
-It still uses the GPU prescribed-flux heat solve and a final temperature
-correction based on updated physical heat capacity. See THERMAL-001 and
-THERMAL-008 for the remaining differences.
-[Fortran phase gates](../../src/biogeophys/SoilTemperatureMod.F90#L1314) ·
-[Fortran phase energy](../../src/biogeophys/SoilTemperatureMod.F90#L1378) ·
-[GPU phase inverse](../src/gpu_ctsm/biogeophys/phase_change.py) ·
-[Isolated case and replay evidence](source_record_order.md)
-
-### Isothermal equilibrium phase option (PHASE-004)
-
-The optional isothermal inverse partitions enthalpy analytically. It
-places mixed ice and liquid at 273.15 K and leaves no liquid in a
-strictly subfreezing layer. The native ordinary-soil phase adjustment
-can retain liquid below freezing according to the soil retention
-relation. The GPU option therefore changes available liquid and thermal
-state in cold soils. The closed-form inverse avoids the retention root
-used by the Clapp–Hornberger option. This is an engineering property
-of the implementation. Original selection rationale and attribution
-remain unverified.
-[GPU inverse](../src/gpu_ctsm/biogeophys/phase_change.py#L84) ·
-[Native supercooling](../../src/biogeophys/SoilTemperatureMod.F90#L1329)
-
-### Surface coupling in the source-ordered soil option (THERMAL-008)
-
-The replay option in PHASE-002 passes prescribed boundary heat fluxes to
-the sensible heat kernel. The wrapper leaves top-layer capacity scaling
-disabled and uses the phase kernel's default zero surface flux slope.
-The native top-soil phase energy includes the surface heat-flux temperature
-derivative where applicable, and its thermal matrix can use `capr` scaling.
-Consequently, even before the conservative temperature correction in
-THERMAL-001, the option can compute a different amount of phase transfer
-for the same proposed surface temperature. No matched native run has
-isolated these effects. The wiring is verified from the source. The
-original rationale for omitting these terms is unverified.
-[GPU wrapper](../src/gpu_ctsm/biogeophys/soil_thermal.py#L143) ·
-[GPU phase operator](../src/gpu_ctsm/biogeophys/phase_change.py#L41) ·
-[Native phase energy](../../src/biogeophys/SoilTemperatureMod.F90#L1378)
-
-### Phase handling outside the source-ordered soil heat step (PHASE-005)
-
-With `source_ordered` selected, tiny-pond transfer skips the immediate
-equilibrium inversion of topsoil. Groundwater drainage and excess-liquid
-routing retain soil ice and reconstruct temperature from routed enthalpy
-with the resulting liquid and ice masses. The equilibrium path applies
-an additional phase inversion at these boundaries. The source-ordered
-adapter therefore confines normal soil phase transfer to the heat step,
-consistent with the pinned host's placement of thermal adjustment
-before drainage. It retains GPU-specific water and heat routing. The
-choice can alter subsequent temperature and ice impedance relative to
-the equilibrium path. Existing production smoke evidence covers one
-initial record. Matched native pond and drainage stages remain unverified.
-[Topsoil transfer](../src/gpu_ctsm/driver/evolving_land.py#L99) ·
-[Drainage routing](../src/gpu_ctsm/driver/groundwater.py#L112) ·
-[Replay evidence](source_record_order.md)
+| Decision | Land process and what the checks cover | Implementation and Fortran comparison | Reason, impact and evidence | Code and notes |
+| --- | --- | --- | --- | --- |
+| **Frozen-soil update** (PHASE-001) | Soil heat and water. Freezing and melting exchange energy with the soil and change how much water can flow. The 272 K check isolates this exchange at fixed energy. | **Fortran.** `SoilTemperatureMod.F90` first computes temperature using its thermal solve and current coefficients, then applies source melt/freeze gates. Normal soil ice melting is gated on candidate temperature above freezing; excess liquid can freeze below freezing subject to supercooling.<br>**GPU.** `decode_enthalpy(..., model='clapp_hornberger')` jointly solves phase and temperature from enthalpy. On the synthetic 272 K all-ice diagnostic it permits partial melting and a subfreezing final temperature. Panama uses this by default. | **Likely rationale (inferred).** A shared enthalpy variable makes heat and phase budgets easier to close and allows implicit differentiation. The original rationale and attribution are unknown. GPU execution itself does not require equilibrium. Source parity is unverified. | [Fortran](../../src/biogeophys/SoilTemperatureMod.F90#L1314) · [GPU inverse](../src/gpu_ctsm/biogeophys/phase_change.py) · [Audit](source_record_order.md) |
+| **Panama source-order option** (PHASE-002) | Soil thaw. The first-record check asks whether initially frozen soil retains ice until the heat calculation allows melting. | **Fortran.** Source applies phase gates after its sensible-temperature proposal and updates phase/temperature with source numerical coefficients.<br>**GPU.** The option holds phase masses during sensible heat, applies source-like gates, then applies a conservative temperature adjustment for updated phase heat capacity and enforces the physical energy budget. Panama exposes it through `--source-ordered-soil`. | Added after the synthetic cold-start diagnostic showed PHASE-001 behavior. This is a GPU-side adaptation, not a verbatim port of the Fortran equations. The author/agent decision is recorded as an engineering response; no evidence says the user selected it as Panama's production policy. Source parity is unverified. | [GPU soil column](../src/gpu_ctsm/driver/soil_column.py) · [Replay flag](../examples/panama_replay.py) · [Audit](source_record_order.md) |
+| **Energy after phase transfer** (THERMAL-001) | Soil energy accounting. The complete-melt stress case checks whether heat entering the soil equals the change in stored energy after ice becomes water. | **Fortran.** Native heat/phase update uses frozen coefficients and source `fact` expressions, with source-specific melt/freeze corrections.<br>**GPU.** GPU recalculates temperature using updated physical heat capacity to close the physical budget. A 3,000 W/m² synthetic complete-melt case leaves 64.43 W/m² physical residual under the native frozen-coefficient receipt before this correction. | Added because the physical energy acceptance gate otherwise rejects that stress case. Whether the correction matches native CTSM at production states remains unverified. Source parity is unverified. | [GPU heat wrapper](../src/gpu_ctsm/biogeophys/soil_thermal.py#L143) · [Fortran adjustment](../../src/biogeophys/SoilTemperatureMod.F90#L1473) · [Audit](source_record_order.md) |
+| Isothermal equilibrium phase option (PHASE-004) | Water available in frozen soil. Some pore water can stay liquid below freezing in the native model. | The optional isothermal inverse partitions enthalpy analytically. It places mixed ice and liquid at 273.15 K and leaves no liquid in a strictly subfreezing layer. The native ordinary-soil phase adjustment can retain liquid below freezing according to the soil retention relation. The GPU option therefore changes available liquid and thermal state in cold soils. The closed-form inverse avoids the retention root used by the Clapp–Hornberger option. This is an engineering property of the implementation. | Original selection rationale and attribution remain unverified. | [GPU inverse](../src/gpu_ctsm/biogeophys/phase_change.py#L84) · [Native supercooling](../../src/biogeophys/SoilTemperatureMod.F90#L1329) |
+| Surface coupling in the source-ordered soil option (THERMAL-008) | Ground heat exchange. The surface exchanges heat with the atmosphere, and that exchange can respond to changes in surface temperature. | The replay option in PHASE-002 passes prescribed boundary heat fluxes to the sensible heat kernel. | The wrapper leaves top-layer capacity scaling disabled and uses the phase kernel's default zero surface flux slope. The native top-soil phase energy includes the surface heat-flux temperature derivative where applicable, and its thermal matrix can use `capr` scaling. Consequently, even before the conservative temperature correction in THERMAL-001, the option can compute a different amount of phase transfer for the same proposed surface temperature. No matched native run has isolated these effects. The wiring is verified from the source. The original rationale for omitting these terms is unverified. **Likely rationale (inferred).** Prescribed boundary fluxes let the soil-only solver be exercised before coupling the native surface matrix terms. | [GPU wrapper](../src/gpu_ctsm/biogeophys/soil_thermal.py#L143) · [GPU phase operator](../src/gpu_ctsm/biogeophys/phase_change.py#L41) · [Native phase energy](../../src/biogeophys/SoilTemperatureMod.F90#L1378) |
+| Phase handling outside the source-ordered soil heat step (PHASE-005) | Water and heat moving into and out of soil. Pond water and drainage carry heat, which can affect the next thaw calculation. | With `source_ordered` selected, tiny-pond transfer skips the immediate equilibrium inversion of topsoil. Groundwater drainage and excess-liquid routing retain soil ice and reconstruct temperature from routed enthalpy with the resulting liquid and ice masses. The equilibrium path applies an additional phase inversion at these boundaries. The source-ordered adapter therefore confines normal soil phase transfer to the heat step, consistent with the pinned host's placement of thermal adjustment before drainage. It retains GPU-specific water and heat routing. The choice can alter subsequent temperature and ice impedance relative to the equilibrium path. | Existing production smoke evidence covers one initial record. Matched native pond and drainage stages remain unverified. | [Topsoil transfer](../src/gpu_ctsm/driver/evolving_land.py#L99) · [Drainage routing](../src/gpu_ctsm/driver/groundwater.py#L112) · [Replay evidence](source_record_order.md) |
 
 ## Integration and acceptance
 
-### Fixed capacity for cohorts and patches (ARCH-003)
-
-The GPU represents cohorts and patches in fixed size arrays with masks. Native
-FATES links cohorts by height and patches by age. For example, restart
-reconstruction allocates each cohort object before linking it, and patch
-dynamics traverses older and younger neighbors through pointers. Native
-population controls still apply. The port's storage limit adds a failure condition:
-when a proposal exceeds available capacity, the transaction can reject and
-retain the original state. This supports static array shapes for compilation.
-Capacity and rollback tests cover the port behavior. The capacity at which
-this affects trajectories depends on the caller and workload. Original
-decision attribution is unverified.
-[GPU cohort lifecycle](cohort_lifecycle.md) · [GPU patch dynamics](patch_dynamics.md) ·
-[Fortran cohort allocation](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/main/FatesRestartInterfaceMod.F90#L3329) ·
-[Fortran patch traversal](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/EDPatchDynamicsMod.F90#L3459)
-
-### Adaptive physical steps and conditional gradients (PHYS-001, AD-003)
-
-The selected GPU interval driver can subdivide a source interval and retry
-a rejected physical proposal across coupled land physics. The native
-adaptive soil water branch also retries substeps, but estimates error
-from the change in each layer's net water flux times half the substep
-length. It halves the soil substep when the maximum exceeds its upper
-tolerance and the minimum step has not been reached. Thus the difference
-is the scope and decision rule of adaptation. The accepted substeps can change the physical
-trajectory relative to a native host step over the same interval. The
-differentiable path reruns accepted physics with the selected grid held fixed.
-This provides derivatives conditional on the recorded step and branch choices.
-The policy serves bounded recovery and compiled differentiation. It applies
-to callers of the adaptive interval driver. Caller bounds vary and the
-original decision attribution is unverified.
-[Interval design and verification](evolving_intervals.md) ·
-[Fortran soil error estimate](../../src/biogeophys/SoilWaterMovementMod.F90#L1346)
-
-### Panama canopy root search range (PHYS-002)
-
-The replay sets a 230–350 K canopy search window after record 20,195 hit the
-GPU solver's 340 K upper bound. The wider search allows candidates in a
-previously rejected range while retaining the existing acceptance checks.
-This is a numerical solver setting specific to the Panama replay. The
-documented pinned replay and derivative checks establish GPU behavior.
-A matched native result for the hot state remains open.
-[Failure investigation and checks](implementation_plan.md) ·
-[Replay binding](../examples/panama_replay.py)
-
-### Ground temperature search range (PHYS-003)
-
-The GPU fractional land root search ceiling increased from 330 to 350 K
-after the surface root at Panama record 4,789 fell just outside its range.
-This is separate from the canopy bound in PHYS-002. The expansion allows
-a warmer root to be attempted under the existing convergence and budget
-checks. Records 4,789–4,800 passed in the documented rerun. That evidence
-addresses the GPU numerical limit. A matched Fortran comparison is pending.
-[Pinned replay evidence](implementation_plan.md)
-
-### Soil humidity branch selection (PHYS-004)
-
-After record 2,551 failed the GPU surface temperature solve, the fractional
-land solver began selecting the CTSM humidity branch from the stored soil
-temperature and holding it fixed during each substep's nonlinear solve.
-This changes the residual from the earlier GPU trial dependent selection.
-The branch input follows the source audit. The GPU nonlinear solve remains
-a separate numerical implementation. The documented rerun accepted records
-2,551–2,562. Full host parity is pending.
-[Pinned replay evidence](implementation_plan.md)
-
-### Fixed aerodynamic transfer in the baseline land step (PHYS-005)
-
-The baseline GPU land step holds supplied aerodynamic transfer coefficients
-fixed during the canopy and ground solve. Native `CanopyFluxesMod` updates
-Monin–Obukhov stability within its canopy iteration. With stability feedback
-active in the native case, fixing transfer can change sensible heat and
-evaporation even with identical initial coefficients. The GPU also offers a
-surface canopy callback that solves stability alongside canopy exchange.
-This entry applies to the fixed-transfer baseline, not callers that select
-the coupled stability callback. The prescribed vegetation preparation also
-accepts an explicit stability parameter, `zeta`, with neutral zero as its
-default. Its bare and vegetated profiles both use that supplied value.
-[Vegetation boundary](vegetated_land.md#source-boundary-and-area-convention)
-
-Original attribution and matched native
-trajectory evidence are unverified.
-[Baseline and optional callback](coupled_land.md) ·
-[Fortran stability update](../../src/biogeophys/CanopyFluxesMod.F90#L1385)
-
-### Panama record budget acceptance (ACCEPT-002)
-
-The replay compares the absolute record residuals against strict limits
-of 1e-7 mm water, 1e-4 W/m² energy, 1e-8 gC/m² carbon and 1e-9 gN/m²
-nitrogen. Reaching a limit fails the corresponding check. CTSM
-`BalanceCheckMod` checks distinct diagnostics and includes startup
-conditions. For example, the native column water stop check uses
-a residual greater than 1e-5 mm after its skip window. These are
-different acceptance contracts. The numeric limits alone cannot establish
-relative strictness across diagnostics with different definitions.
-The GPU choice controls replay continuation and checkpoint publication.
-Original attribution for the specific numbers is unverified.
-[Replay acceptance](../examples/panama_replay.py#L791) ·
-[Fortran water check](../../src/biogeophys/BalanceCheckMod.F90#L609)
-
-### Separating physical integration from ecosystem proposals (ORDER-002)
-
-In pinned `clm_driver.F90`, `EcosystemDynamicsPreDrainage` runs before
-`HydrologyDrainage`. The host then calls `EcosystemDynamicsPostDrainage`,
-daily `clm_fates%dynamics_driv` when due, `ch4`, and the scheduled
-`SurfaceAlbedo` update in that order. The GPU replay
-first obtains both physical snapshots, then proposes reactions with
-pre-drainage state and nitrate leaching with post-drainage state. It commits
-them with the rest of the record. This preserves the intended data dependencies
-and enables atomic rollback. It changes execution order and requires care
-when adding a process whose output can feed back into the same drainage
-calculation. The December restart comparisons establish GPU replay
-equivalence for the tested scheduling changes. Matched native host parity is
-pending.
-[Native pre-drainage call](../../src/main/clm_driver.F90#L1075) ·
-[Native drainage and post-drainage calls](../../src/main/clm_driver.F90#L1148) ·
-[Source-order audit and replay evidence](source_record_order.md)
+| Decision | Land process and what the checks cover | Implementation and Fortran comparison | Reason, impact and evidence | Code and notes |
+| --- | --- | --- | --- | --- |
+| **Record commit** (ACCEPT-001) | State and budget accounting. Rollback checks ask whether a failed step leaves all stores and clocks at the last successful step. | **Fortran.** CTSM executes the selected processes in host call order. The native call chain does not expose the port's single checkpoint acceptance interface.<br>**GPU.** One final flag selects the full proposed or previous checkpoint. The daily ledger resets only on acceptance, and the runner returns its pre-reset totals. | A failure late in the record must leave soil, vegetation, water and clocks at the same accepted time. Keeping the ledger receipt allows budget checks across daily resets. | [Record runner](../src/gpu_ctsm/driver/source_record_runner.py) · [rollback checks](../tests/test_source_record_runner.py) · [native call order](source_record_order.md) |
+| Fixed capacity for cohorts and patches (ARCH-003) | Forest demographics. A cohort represents similar trees. A patch represents an area with its own vegetation and disturbance history. Capacity checks exercise insertion and rollback. | The GPU represents cohorts and patches in fixed size arrays with masks. Native FATES links cohorts by height and patches by age. For example, restart reconstruction allocates each cohort object before linking it, and patch dynamics traverses older and younger neighbors through pointers. Native population controls still apply. The port's storage limit adds a failure condition: when a proposal exceeds available capacity, the transaction can reject and retain the original state. | This supports static array shapes for compilation. Capacity and rollback tests cover the port behavior. The capacity at which this affects trajectories depends on the caller and workload. Original decision attribution is unverified. | [GPU cohort lifecycle](cohort_lifecycle.md) · [GPU patch dynamics](patch_dynamics.md) · [Fortran cohort allocation](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/main/FatesRestartInterfaceMod.F90#L3329) · [Fortran patch traversal](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/EDPatchDynamicsMod.F90#L3459) |
+| Adaptive physical steps and conditional gradients (PHYS-001, AD-003) | Timing of land heat and water updates. Substep checks exercise shorter retries and verify which state survives a failed attempt. | The selected GPU interval driver can subdivide a source interval and retry a rejected physical proposal across coupled land physics. The native adaptive soil water branch also retries substeps, but estimates error from the change in each layer's net water flux times half the substep length. It halves the soil substep when the maximum exceeds its upper tolerance and the minimum step has not been reached. Thus the difference is the scope and decision rule of adaptation. The accepted substeps can change the physical trajectory relative to a native host step over the same interval. The differentiable path reruns accepted physics with the selected grid held fixed. | This provides derivatives conditional on the recorded step and branch choices. The policy serves bounded recovery and compiled differentiation. It applies to callers of the adaptive interval driver. Caller bounds vary and the original decision attribution is unverified. | [Interval design and verification](evolving_intervals.md) · [Fortran soil error estimate](../../src/biogeophys/SoilWaterMovementMod.F90#L1346) |
+| Panama canopy root search range (PHYS-002) | Leaf and canopy heat exchange. The hot-record replay checks whether the canopy solver can find a temperature that balances its fluxes. | **Fortran.** The canopy iteration limits the size of a leaf temperature update with `delmax` and checks successive temperature and latent flux changes for convergence. These controls operate on each update rather than setting the GPU's absolute search window.<br>**GPU.** The replay sets a 230–350 K canopy search window after record 20,195 hit the GPU solver's 340 K upper bound. The wider search allows candidates in a previously rejected range while retaining the existing acceptance checks. This is a numerical solver setting specific to the Panama replay. The documented pinned replay and derivative checks establish GPU behavior. | A matched native result for the hot state remains open. | [Fortran temperature increment](../../src/biogeophys/CanopyFluxesMod.F90#L1319) · [Fortran convergence criteria](../../src/biogeophys/CanopyFluxesMod.F90#L1439) · [Failure investigation and checks](implementation_plan.md) · [Replay binding](../examples/panama_replay.py) |
+| Ground temperature search range (PHYS-003) | Ground heat exchange. The replay checks whether the solver can find a warmer ground temperature that satisfies the same balance. | **Fortran.** The soil thermal step assembles its matrix and right-hand side from the surface heat flux and its temperature derivative. The cited stage does not use the GPU fractional surface temperature root.<br>**GPU.** The fractional land solver iterates trial temperatures to make surface exchange consistent with the advanced soil, snow and pond states. Its search ceiling increased from 330 to 350 K after the ground root at Panama record 4,789 fell just outside the old range. This is separate from the canopy bound in PHYS-002. The expansion allows a warmer root to be attempted under the existing convergence and budget checks. Records 4,789–4,800 passed in the documented rerun. That evidence addresses the GPU numerical limit. | A matched Fortran comparison is pending. | [Pinned replay evidence](implementation_plan.md) · [GPU trial bounds](../src/gpu_ctsm/driver/fractional_land.py#L379) · [Fortran thermal right-hand side](../../src/biogeophys/SoilTemperatureMod.F90#L362) |
+| Soil humidity branch selection (PHYS-004) | Evaporation and dew. Soil surface humidity helps determine whether water vapor leaves or enters the ground. | **Fortran.** For the ordinary soil humidity branch, the source starts with soil-relative humidity times saturation humidity. When atmospheric humidity lies strictly between that value and saturation, it sets ground humidity to atmospheric humidity and the temperature derivative to zero.<br>**GPU.** The fractional solver selects this branch from stored soil temperature and holds the branch fixed while iterating trial temperatures within a substep. This replaced selection from each trial temperature after record 2,551 failed. | This changes the residual from the earlier GPU trial dependent selection. The branch input follows the source audit. The GPU nonlinear solve remains a separate numerical implementation. The documented rerun accepted records 2,551–2,562. Full host parity is pending. | [Native humidity branch](../../src/biogeophys/SurfaceHumidityMod.F90#L221) · [GPU fractional solver](../src/gpu_ctsm/driver/fractional_land.py) · [Pinned replay evidence](implementation_plan.md) |
+| Fixed aerodynamic transfer in the baseline land step (PHYS-005) | Atmospheric turbulence. Wind and buoyancy govern how readily heat and vapor move between vegetation, soil and air. | The baseline GPU land step holds supplied aerodynamic transfer coefficients fixed during the canopy and ground solve. Native `CanopyFluxesMod` updates Monin–Obukhov stability within its canopy iteration. With stability feedback active in the native case, fixing transfer can change sensible heat and evaporation even with identical initial coefficients. The GPU also offers a surface canopy callback that solves stability alongside canopy exchange. This entry applies to the fixed-transfer baseline, not callers that select the coupled stability callback. The prescribed vegetation preparation also accepts an explicit stability parameter, `zeta`, with neutral zero as its default. Its bare and vegetated profiles both use that supplied value. | Original attribution and matched native trajectory evidence are unverified. **Likely rationale (inferred).** Prescribing transfer isolates the canopy energy solve from stability feedback. | [Vegetation boundary](vegetated_land.md#source-boundary-and-area-convention) · [Baseline and optional callback](coupled_land.md) · [Fortran stability update](../../src/biogeophys/CanopyFluxesMod.F90#L1385) |
+| Canopy roughness and forcing height (PHYS-006) | Atmospheric turbulence over vegetation. Canopy roughness and the effective height of wind, temperature and humidity measurements affect how quickly heat and water vapor move between the land and air. | **Fortran.** The native canopy selects its roughness scheme with `z0param_method`, including Zeng–Wang and Meier2022, and uses the host forcing-height convention. <br>**GPU.** The surface-layer adapter implements the Zeng–Wang density blend. It requires the caller to choose whether to add the host displacement and roughness offsets or use actual measurement heights above ground. | Using a different roughness scheme or height convention can change transfer coefficients even with identical weather inputs. Original attribution is unknown. **Likely rationale (inferred).** One source scheme supplies a testable baseline, while explicit height conventions support inputs from both the host and field measurements. | [Native roughness dispatch](../../src/biogeophys/CanopyFluxesMod.F90#L907) · [GPU surface-layer code](../src/gpu_ctsm/biogeophys/surface_layer.py) · [Forcing conventions](surface_and_forcing.md) |
+| Surface water supply inside the vapor solve (PHYS-007) | Evaporation and snow sublimation. A shallow pond or thin snowpack can run out of water while the atmosphere is still drawing vapor from it. | **Fortran.** In the vegetated branch, `CanopyFluxesMod` computes pond vapor flux from air density, ground transfer and the pond-to-canopy humidity difference. The bare-ground branch computes it from the atmosphere-to-pond humidity difference. After the soil heat step, `SoilFluxesMod` adds the temperature increment times the flux derivative to the previously calculated vapor fluxes.<br>**GPU.** The fractional exchange path supplies separate positive vapor caps for pond and snow from available store and incoming throughfall. Those caps enter canopy-air humidity and ground exchange while trial temperatures are evaluated. Dew bypasses the positive caps. | If a surface store is nearly empty, placing the cap inside the solve can change canopy humidity, latent heat and the accepted surface temperature. The two paths have different coupling order. The cited Fortran flux correction alone does not establish every native supply limit. **Likely rationale (inferred).** Using the same cap in both GPU equations keeps their water and energy fluxes consistent. | [Fortran vegetated pond exchange](../../src/biogeophys/CanopyFluxesMod.F90#L1528) · [Fortran bare pond exchange](../../src/biogeophys/BareGroundFluxesMod.F90#L476) · [Fortran flux correction](../../src/biogeophys/SoilFluxesMod.F90#L193) · [GPU supply calculation](../src/gpu_ctsm/driver/fractional_land.py#L209) · [Fractional exchange contract](coupled_land.md) |
+| Panama record budget acceptance (ACCEPT-002) | Conservation. The replay checks water, energy, carbon and nitrogen accounting before saving the next state. | The replay compares the absolute record residuals against strict limits of 1e-7 mm water, 1e-4 W/m² energy, 1e-8 gC/m² carbon and 1e-9 gN/m² nitrogen. Reaching a limit fails the corresponding check. CTSM `BalanceCheckMod` checks distinct diagnostics and includes startup conditions. For example, the native column water stop check uses a residual greater than 1e-5 mm after its skip window. These are different acceptance contracts. The numeric limits alone cannot establish relative strictness across diagnostics with different definitions. The GPU choice controls replay continuation and checkpoint publication. | Original attribution for the specific numbers is unverified. | [Replay acceptance](../examples/panama_replay.py#L791) · [Fortran water check](../../src/biogeophys/BalanceCheckMod.F90#L609) |
+| Separating physical integration from ecosystem proposals (ORDER-002) | Water, soil chemistry and vegetation coupling. The restart comparison checks whether reordering proposals changes the saved GPU state. | In pinned `clm_driver.F90`, `EcosystemDynamicsPreDrainage` runs before `HydrologyDrainage`. The host then calls `EcosystemDynamicsPostDrainage`, daily `clm_fates%dynamics_driv` when due, `ch4`, and the scheduled `SurfaceAlbedo` update in that order. The GPU replay first obtains both physical snapshots, then proposes reactions with pre-drainage state and nitrate leaching with post-drainage state. It commits them with the rest of the record. | This preserves the intended data dependencies and enables atomic rollback. It changes execution order and requires care when adding a process whose output can feed back into the same drainage calculation. The December restart comparisons establish GPU replay equivalence for the tested scheduling changes. Matched native host parity is pending. | [Native pre-drainage call](../../src/main/clm_driver.F90#L1075) · [Native drainage and post-drainage calls](../../src/main/clm_driver.F90#L1148) · [Source-order audit and replay evidence](source_record_order.md) |
 
 ## Solvers, radiation and vegetation
 
-### Leaf internal CO₂ root (AD-001)
-
-The port uses 54 bisection iterations on a bracket and differentiates the
-converged root implicitly. Its fixed iteration count supports compiled batches.
-Native `LeafLayerPhotosynthesis` starts by updating Ci with the predicted
-value from `CiFunc`. If the iteration reaches its limit, it calls
-`CiBisection`. The GPU starts directly with bisection and requires its
-bracket and residual checks to pass for lit leaves.
-The resulting root can agree when both methods solve the same residual, while
-bracketing and convergence failures can differ. This choice applies to the
-GPU leaf root generally. Original decision attribution is unverified.
-[Leaf solver](../src/gpu_ctsm/biogeophys/photosynthesis.py) ·
-[Fortran iteration and fallback](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeophys/LeafBiophysicsMod.F90#L1365) ·
-[Panama bracket investigation](implementation_plan.md)
-
-### Respiration dependent leaf CO₂ bracket (AD-006)
-
-The GPU bisection now extends its upper bound using the respiration
-limit and the maximum resistance from FATES `CiMinMax`. At Panama
-record 128 the previous bracket ended at 2 kPa for the failing leaf,
-while the independently compiled native leaf routine returned
-294,912.414777 Pa. The bound change admits the native diffusion root
-for this zero-capacity leaf without changing the residual tolerance.
-It adapts the GPU search policy in AD-001 and applies to the general
-leaf solver. The isolated native and GPU comparisons and resumed
-January replay support this case. Commit `9a8182b05` (2026-11-29)
-records the integrated bracket change. Individual decision attribution
-is unverified.
-[GPU bracket and acceptance](../src/gpu_ctsm/biogeophys/photosynthesis.py#L168) ·
-[Native comparison and replay evidence](implementation_plan.md)
-
-### Coupled canopy temperature and humidity root (AD-002)
-
-The GPU canopy solver uses bounded Newton proposals for a coupled
-temperature and humidity residual, with an implicit root derivative.
-Fortran `CanopyFluxesMod` iterates leaf temperature and atmospheric
-stability within its host loop. These update and stopping rules can
-produce different convergence outcomes even with matched inputs.
-The generic GPU temperature range is 230–340 K. Panama widens it as
-described in PHYS-002. Original decision attribution and full matched
-host convergence parity are unverified.
-[GPU solver](../src/gpu_ctsm/biogeophys/canopy_energy.py#L208) ·
-[Fortran iteration](../../src/biogeophys/CanopyFluxesMod.F90#L1028)
-
-### Soil suction derivatives at clipping bounds (AD-005)
-
-The GPU soil hydraulics path follows the native forward clipping rules for
-relative saturation and minimum suction. Automatic differentiation follows
-the implemented clipped expression. The source separately codes derivative
-approximations. These can give different sensitivities even where forward
-suction agrees. The choice makes the GPU derivative consistent with its
-forward equation where the derivative exists. Attribution is unverified.
-[Soil column contract](soil_column.md)
-
-### Norman scattering validity policy (RAD-001)
-
-For each band and direct or diffuse stream, native `FatesNormanRadMod`
-adds the signed closure error to the corresponding albedo when its
-magnitude is strictly between 1e-9 and 0.15, or strictly above 0.15.
-For large errors it logs diagnostics when debugging is enabled and
-still applies the correction. Exactly 0.15 takes neither branch.
-The GPU exposes both the raw imbalance and correction.
-Its strict policy rejects a raw absolute residual above 0.15, even if the
-correction would close the budget. The alternative source policy uses a
-separate validity flag and retains its own convergence and finite-value
-checks. This choice changes which optical proposals callers can commit.
-The documented purpose is to expose large errors before correction hides
-them. Original decision attribution is unverified.
-[Fortran albedo correction](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/radiation/FatesNormanRadMod.F90#L911) ·
-[Radiation contract](radiation.md) ·
-[Validity checks](../src/gpu_ctsm/radiation/norman.py#L321)
-
-### Ground shortwave budget across changing snow area (RAD-002)
-
-The baseline strict ground budget requires thermal absorption on current
-surface fractions to agree with the optical absorption within the supplied
-tolerance, which defaults to 1e-6 W/m². Native CTSM can retain optical
-absorption from the cached albedo fractions while using current flux
-fractions for thermal storage and surface energy. A change in snow area
-can therefore cause the strict GPU budget to reject a proposal that the
-native split accounts for. The optional source policy reconstructs the
-cached optical mean independently and reports the area exchange separately.
-Neither policy changes the supplied absorption to force closure. Original
-attribution for the baseline choice is unverified.
-[GPU budget policies](../src/gpu_ctsm/radiation/ground_budget.py#L18) ·
-[Native budget comparison](source_record_order.md)
-
-### Single layer canopy isotope diagnostic (VEG-001)
-
-The native aggregation excludes the final active layer from isotope weighting
-and leaves the single layer diagnostic unassigned. The GPU preserves the
-weighting range and returns zero when the weight sum vanishes. This defines
-a diagnostic value for downstream consumers while leaving assimilation and
-conductance calculations separate. The canopy fixture documentation identifies
-the single layer exception. Original attribution is unverified.
-[Implementation and fixture notes](../README.md) ·
-[Canopy aggregation](../src/gpu_ctsm/biogeophys/canopy.py)
-
-### Recruitment height inverse derivatives (VEG-002)
-
-The Martinez-Cano height inverse preserves the native diameter value and its
-reported diagnostic slope. JAX differentiation follows the actual inverse
-value, whose derivative differs from the native diagnostic expression.
-The plan explicitly separates source diagnostic slopes from derivatives used
-for trait sensitivity. This can change a gradient if downstream code would
-otherwise use the diagnostic slope. The documented compiled comparisons
-cover native values and diagnostics. Original attribution is unverified.
-[Recruitment and height inverse evidence](recruitment.md)
-
-### Rejecting a rare land-use fusion with the same donor and target (VEG-003)
-
-The GPU follows the source target selection, then rejects a transfer when
-the selected target aliases its donor. The guard preserves the original
-state and avoids redirecting land-use area and carbon to a different patch.
-A focused GPU test covers the rejection. The outcome of the aliased native
-call is unverified. Original decision attribution is unverified.
-[Patch dynamics and guard evidence](patch_dynamics.md)
-
-### Held water stress at fraction bounds (VEG-004)
-
-The GPU patch history clips its held mean water stress to [0, 1] before
-publishing it. Flash-1017 traced the rejection at Panama record 11,953
-to roundoff in this mean, and the integrated fix kept it within the
-mortality input domain. The native FATES history reads the running mean
-directly at the cited output boundary. This GPU publication guard can
-change an endpoint value and whether the downstream proposal is accepted.
-The agent log reports ten focused tests and an accepted replay of that
-record. Matched native behavior at the failing state remains unverified.
-[GPU clamp](../src/gpu_ctsm/demography/patch_history.py#L133) ·
-[Native running summary update](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/main/FatesInterfaceMod.F90#L2335) ·
-[Native history read](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/main/FatesHistoryInterfaceMod.F90#L3529) ·
-[Attribution and replay evidence](agent_run_log.md#2026-11-26)
-
-### Prescribed phenology and fixed vegetation topology in prototypes (VEG-005)
-
-The coupled vegetation prototypes can hold cohort topology fixed and
-supply phenological drop and flush from the caller. This allows heat,
-water and carbon allocation to be checked while geometry evolves within
-the existing cohorts. Native FATES can calculate phenology and change
-cohort and patch inventories through daily dynamics. The prototype
-restriction changes trajectories whenever those processes would change
-the state. This scope applies to fixed-topology examples and benchmarks. Some of
-those callers also prescribe cohort stratum IDs, so fixed membership can
-hold shading and host roughness weights in a configuration that dynamic
-canopy reorganization would change.
-The standalone Panama path includes separate demographic wiring.
-Original attribution of the prototype scope is unverified.
-[Vegetated land stages](vegetated_land.md) · [Prescribed strata](stratified_canopy.md) ·
-[Prototype scope](implementation_plan.md)
-
-### Nonhydraulic root and canopy coupling (VEG-006)
-
-The selected vegetation boundary computes root stress and extraction
-through the nonhydraulic FATES branch with salinity disabled. It uses
-that stress in canopy exchange. Native CTSM–FATES also offers plant
-hydraulic feedback. When enabled in a reference run, that feedback can
-change stomatal limitation and the layer distribution of water demand.
-The GPU selection is an explicit branch restriction. Its component
-comparisons cover the supported nonhydraulic equations. This entry
-defines the scope of those comparisons. Original attribution is
-unverified.
-[Root boundary scope](pft_roots.md) · [Canopy energy scope](canopy_energy.md)
+| Decision | Land process and what the checks cover | Implementation and Fortran comparison | Reason, impact and evidence | Code and notes |
+| --- | --- | --- | --- | --- |
+| Leaf internal CO₂ root (AD-001) | Leaf photosynthesis. Internal leaf CO₂ is found by balancing transport through leaf pores with carbon uptake and release. | The port uses 54 bisection iterations on a bracket and differentiates the converged root implicitly. Its fixed iteration count supports compiled batches. Native `LeafLayerPhotosynthesis` starts by updating Ci with the predicted value from `CiFunc`. If the iteration reaches its limit, it calls `CiBisection`. The GPU starts directly with bisection and requires its bracket and residual checks to pass for lit leaves. The resulting root can agree when both methods solve the same residual, while bracketing and convergence failures can differ. | This choice applies to the GPU leaf root generally. Original decision attribution is unverified. | [Leaf solver](../src/gpu_ctsm/biogeophys/photosynthesis.py) · [Fortran iteration and fallback](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeophys/LeafBiophysicsMod.F90#L1365) · [Panama bracket investigation](implementation_plan.md) |
+| Respiration dependent leaf CO₂ bracket (AD-006) | Leaf respiration. The matched leaf case checks whether the solver can find the CO₂ balance when respiration releases carbon and photosynthetic capacity is zero. | The GPU bisection now extends its upper bound using the respiration limit and the maximum resistance from FATES `CiMinMax`. | At Panama record 128 the previous bracket ended at 2 kPa for the failing leaf, while the independently compiled native leaf routine returned 294,912.414777 Pa. The bound change admits the native diffusion root for this zero-capacity leaf without changing the residual tolerance. It adapts the GPU search policy in AD-001 and applies to the general leaf solver. The isolated native and GPU comparisons and resumed January replay support this case. Individual decision attribution is unverified. | [GPU bracket and acceptance](../src/gpu_ctsm/biogeophys/photosynthesis.py#L168) · [Native comparison and replay evidence](implementation_plan.md) |
+| Coupled canopy temperature and humidity root (AD-002) | Canopy energy and vapor exchange. Leaf temperature and surrounding humidity affect one another through evaporation and heat loss. | **Fortran.** `CanopyFluxesMod` iterates leaf temperature and atmospheric stability in the host loop.<br>**GPU.** Bounded Newton proposals solve a coupled temperature and humidity balance. The generic temperature range is 230–340 K. See PHYS-002 for the Panama override. | Different stopping rules can change whether a coupled canopy step converges. Original decision attribution and full matched host convergence parity are unverified. **Likely rationale (inferred).** Solving temperature and humidity together makes both balances explicit and lets JAX differentiate the converged solution without following every Newton iteration. | [GPU solver](../src/gpu_ctsm/biogeophys/canopy_energy.py#L208) · [Fortran iteration](../../src/biogeophys/CanopyFluxesMod.F90#L1028) |
+| Soil suction derivatives at clipping bounds (AD-005) | Soil water retention. Suction measures how tightly soil holds water. The distinction matters when estimating sensitivity to moisture near imposed limits. | The GPU soil hydraulics path follows the native forward clipping rules for relative saturation and minimum suction. Automatic differentiation follows the implemented clipped expression. The source separately codes derivative approximations. These can give different sensitivities even where forward suction agrees. | The choice makes the GPU derivative consistent with its forward equation where the derivative exists. Attribution is unverified. | [Soil column contract](soil_column.md) |
+| Norman scattering validity policy (RAD-001) | Canopy sunlight. The budget checks how incoming light is divided among reflection, transmission and absorption. | For each band and direct or diffuse stream, native `FatesNormanRadMod` adds the signed closure error to the corresponding albedo when its magnitude is strictly between 1e-9 and 0.15, or strictly above 0.15. For large errors it logs diagnostics when debugging is enabled and still applies the correction. Exactly 0.15 takes neither branch. The GPU applies the same signed correction and threshold comparisons, including the exact 0.15 exception. It exposes the raw imbalance and correction separately. Its strict policy rejects a raw absolute residual above 0.15, even if the correction would close the budget. The alternative source policy uses a separate validity flag and retains its own convergence and finite-value checks. | This choice changes which optical proposals callers can commit. The documented purpose is to expose large errors before correction hides them. Original decision attribution is unverified. | [Fortran albedo correction](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/radiation/FatesNormanRadMod.F90#L911) · [Radiation contract](radiation.md) · [Validity checks](../src/gpu_ctsm/radiation/norman.py#L321) |
+| Norman scattering iteration and gradients (RAD-003) | Sunlight scattering between leaves and ground. The solver repeats the exchange of upward and downward light until the flux estimates settle. | **Fortran.** Each stream and band exits the scattering loop when its stopping condition is met or the count reaches 50.<br>**GPU.** A fixed 50-pass loop masks updates for streams and bands once they converge. The gradient follows the executed updates on the accepted branch. | Fixed iteration bounds support reverse mode differentiation. Masking retains the stopping behavior for forward values, while iteration changes remain discrete. The documented finite difference checks exercise conditions away from those switches. | [Fortran scattering loop](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/radiation/FatesNormanRadMod.F90#L593) · [GPU loop](../src/gpu_ctsm/radiation/norman.py#L282) · [Gradient scope](radiation.md) |
+| Ground shortwave budget across changing snow area (RAD-002) | Snow and ground heating. The check compares sunlight absorbed using snow cover from two different points in the model step. | **Fortran.** The albedo calculation uses its cached snow fraction. The soil thermal stage separately forms `sabg_chk = f_snow × snow absorption + (1 − f_snow) × soil absorption` using current flux snow cover. The ordinary soil surface energy check adds this current ground absorption to vegetation absorption and incoming longwave before subtracting outgoing fluxes.<br>**GPU.** Strict mode requires the two absorption values to agree within a tolerance that defaults to 1e-6 W/m². The optional source policy reconstructs the cached optical mean and reports the area exchange separately. Neither policy alters absorption. | Changing snow area can trigger a strict GPU rejection in a case accounted for by the native split. Original attribution for the baseline choice is unverified. **Likely rationale (inferred).** A shared absorption check gives the baseline one energy budget before adding support for cached optical fractions and evolving snow area. | [GPU budget policies](../src/gpu_ctsm/radiation/ground_budget.py#L18) · [Fortran ground absorption](../../src/biogeophys/SoilTemperatureMod.F90#L1694) · [Fortran surface energy check](../../src/biogeophys/BalanceCheckMod.F90#L988) · [Budget audit](source_record_order.md) |
+| Single layer canopy isotope diagnostic (VEG-001) | Leaf carbon isotope diagnostic. This output tracks preferential uptake of carbon isotopes during photosynthesis. | **Fortran.** The cohort aggregation assigns isotope discrimination only when `nv > 1`. It weights layers 1 through `nv-1` by photosynthesis times exposed leaf area and returns zero if those weights sum to zero. In that routine the single-layer output is unassigned. <br>**GPU.** The reduction preserves the weighting range and returns zero when the weight sum vanishes, including with one active layer. This defines a diagnostic value for downstream consumers while leaving assimilation and conductance calculations separate. The canopy fixture documentation identifies the single layer exception. | Original attribution is unverified. **Likely rationale (inferred).** A deterministic zero avoids carrying an undefined diagnostic into downstream reductions. | [Fortran isotope reduction](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeophys/FatesPlantRespPhotosynthMod.F90#L1300) · [Implementation and fixture notes](../README.md) · [Canopy aggregation](../src/gpu_ctsm/biogeophys/canopy.py) |
+| Recruitment height inverse derivatives (VEG-002) | Tree recruitment. The inverse translates a new tree's height into diameter. The checks compare the diameter and reported slope with Fortran. | **Fortran.** `h2d_martcano` returns diameter `((h*p3)/(p1-h))**(1/p2)` and can separately return the coded `dddh` diagnostic, whose numerator subtracts a term involving `p1-h`.<br>**GPU.** The port reproduces the diameter and the coded diagnostic. JAX differentiates the diameter expression itself, which gives a different slope from that diagnostic. The plan explicitly separates source diagnostic slopes from derivatives used for trait sensitivity. | This can change a gradient if downstream code would otherwise use the diagnostic slope. The documented compiled comparisons cover native values and diagnostics. Original attribution is unverified. | [Fortran height inverse](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/FatesAllometryMod.F90#L2532) · [GPU inverse](../src/gpu_ctsm/biogeochem/allometry.py#L36) · [Recruitment and height inverse evidence](recruitment.md) |
+| Rejecting a rare land-use fusion with the same donor and target (VEG-003) | Land-use change. Merging patches transfers area and carbon. The rejection check exercises the case where the donor is also the selected target. | **Fortran.** The rare land-use removal loop starts with the youngest patch as the merge target, then switches to a strictly larger non-bare patch when found. For a donor with the removed land-use label, it copies target labels and calls `fuse_2_patches` without an identity guard at that call site.<br>**GPU.** The port follows the target selection and rejects a transfer when the selected target is the donor itself. The guard preserves the original state and avoids redirecting land-use area and carbon to a different patch. A focused GPU test covers the rejection. The outcome of the aliased native call is unverified. | Original decision attribution is unverified. | [Fortran target selection and merge call](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/EDPatchDynamicsMod.F90#L3612) · [GPU merge proposal](../src/gpu_ctsm/demography/patch_termination.py#L145) · [Guard evidence](patch_dynamics.md) |
+| Held water stress at fraction bounds (VEG-004) | Plant water stress. The replay checks that rounding in a mean stress fraction does not prevent the mortality calculation from proceeding. | The GPU patch history clips its held mean water stress to [0, 1] before publishing it. Flash-1017 traced the rejection at Panama record 11,953 to roundoff in this mean, and the integrated fix kept it within the mortality input domain. In native FATES, the fixed window adds each water-stress sample weighted by update period divided by memory period. At window completion it copies the accumulated mean to the held mean and resets the accumulator. This update does not clamp the published mean. This GPU publication guard can change an endpoint value and whether the downstream proposal is accepted. The agent log reports ten focused tests and an accepted replay of that record. | Matched native behavior at the failing state remains unverified. | [GPU clamp](../src/gpu_ctsm/demography/patch_history.py#L133) · [Native running summary update](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/main/FatesInterfaceMod.F90#L2335) · [Native fixed-window accumulation and publication](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/main/FatesRunningSummMod.F90#L362) · [Attribution and replay evidence](agent_run_log.md#2026-11-26) |
+| Prescribed phenology and fixed vegetation topology in prototypes (VEG-005) | Seasonal leaf changes and forest structure. The prototypes exercise heat, water and allocation with selected leaf timing and cohort membership supplied by the caller. The prescribed-day check follows carbon moved out of leaves and roots during drop and from storage into new tissue during flush. It exercises the supplied events and daily carbon budget. The site phenology driver separately derives phenology from soil and temperature inputs. | The coupled vegetation prototypes can hold cohort topology fixed and supply phenological drop and flush from the caller. | This allows heat, water and carbon allocation to be checked while geometry evolves within the existing cohorts. Native FATES can calculate phenology and change cohort and patch inventories through daily dynamics. The prototype restriction changes trajectories whenever those processes would change the state. This scope applies to fixed-topology examples and benchmarks. Some of those callers also prescribe cohort stratum IDs, so fixed membership can hold shading and host roughness weights in a configuration that dynamic canopy reorganization would change. The standalone Panama path includes separate demographic wiring. Original attribution of the prototype scope is unverified. | [Vegetated land stages](vegetated_land.md) · [Prescribed strata](stratified_canopy.md) · [Prescribed leaf drop and flush checks](phenology_fluxes.md) · [Fortran pool transfer fixture test](../tests/test_phenology_fluxes.py#L23) · [Environmental trigger fixture test](../tests/test_site_phenology.py#L42) · [Prototype scope](implementation_plan.md) |
+| Leaf pathway, stomatal and electron transport defaults (VEG-008) | Leaf CO₂ uptake and water loss. Stomata are pores that admit CO₂ and release water vapor. The law that sets their opening affects both carbon uptake and transpiration. | **Fortran.** The native leaf routine dispatches the stomatal equation from the configured model, including Medlyn and Ball–Berry. <br>**GPU.** The replay leaves the leaf solver on its C3 and Ball–Berry defaults. The lower-level leaf solver supports explicit alternative options. In the coupled vegetation adapter, `leaf_options` reaches the CO₂ solve but is not forwarded to the canopy profile calculation. If a caller overrides the pathway or stomatal model there, the profile stage still uses its own C3 and Ball–Berry defaults. Native FATES also selects the electron transport formulation and can use gross assimilation for the permitted stomatal branch. The replay uses the leaf defaults of net assimilation and FvCB electron transport. | This binding differs from native runs that select a different stomatal law or photosynthetic pathway. A matched C3 Ball–Berry run shares those branch choices, with the numerical root differences recorded in AD-001. Original selection rationale is unknown. **Likely rationale (inferred).** The defaults give the tropical evergreen replay a consistent single leaf configuration. A different native electron transport formulation changes how light limits uptake. Gross assimilation excludes respiration, so it can also change the carbon signal used to set pore opening. | [Native stomatal dispatch](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeophys/LeafBiophysicsMod.F90#L1063) · [GPU leaf defaults](../src/gpu_ctsm/biogeophys/photosynthesis.py#L149) · [GPU profile call](../src/gpu_ctsm/driver/vegetation_canopy.py#L168) · [GPU CO₂ call](../src/gpu_ctsm/driver/vegetation_canopy.py#L183) · [Native electron transport dispatch](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeophys/LeafBiophysicsMod.F90#L451) · [Native assimilation switch](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeophys/LeafBiophysicsMod.F90#L1017) |
+| Leaf maintenance respiration in the coupled canopy (VEG-009) | Plant carbon expenditure. Leaves consume sugars to maintain living tissue, including in darkness. The respiration rate affects the carbon left for growth. | **Fortran.** FATES selects Ryan or Atkin leaf maintenance respiration from the host setting. Ryan uses leaf nitrogen and a temperature response. Atkin also uses growth temperature and its own vertical respiration scaling.<br>**GPU.** The coupled vegetation caller uses the canopy profile function's Ryan default. The profile function can run Atkin when supplied growth temperature and the respiration decay coefficients. | This binding changes respiration relative to a native Atkin run. A native Ryan run shares the model choice, subject to matching trait inputs. Original rationale is unknown. **Likely rationale (inferred).** The Ryan binding uses the available nitrogen and current temperature without adding acclimation state to the coupled driver. | [Fortran respiration dispatch](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeophys/FatesPlantRespPhotosynthMod.F90#L588) · [GPU profile options](../src/gpu_ctsm/biogeophys/canopy_profiles.py#L57) · [Coupled GPU binding](../src/gpu_ctsm/driver/vegetation_canopy.py#L168) |
+| Photosynthesis temperature acclimation in the coupled canopy (VEG-010) | Seasonal plant adjustment. Current leaf temperature changes photosynthesis immediately. Acclimation separately changes how the leaf responds based on the temperatures in which it grew. | **Fortran.** In the Kumarathunge branch, growth and home temperatures determine activation or entropy coefficients and the Jmax-to-Vcmax ratio. The native nonacclimating branch uses the supplied trait coefficients.<br>**GPU.** The coupled canopy passes neither growth nor home temperature to its profile calculation and uses the rate kernel's `temperature_acclimation="none"` default. The lower-level profile and rate functions accept the acclimation inputs separately. | At the same current leaf temperature, capacities can differ from a native run with acclimation enabled. Panama stores exponential temperature histories with 4-hour and 12-hour periods. The pinned FATES parameter defaults are 30 days for growth-temperature acclimation and 30 years for long-term home temperature. The shorter periods change the stored histories. In the current coupled path the histories are disconnected from the leaf rates, so the period difference has no demonstrated leaf-rate effect. The fixed Panama top-canopy capacity ratio is recorded separately in PARAM-003. Original rationale is unknown. **Likely rationale (inferred).** This binding uses the available current temperature without connecting longer-term temperature history to leaf rates. | [Native acclimation equations](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeophys/LeafBiophysicsMod.F90#L1921) · [Coupled GPU binding](../src/gpu_ctsm/driver/vegetation_canopy.py#L168) · [GPU rate options](../src/gpu_ctsm/biogeophys/rates.py#L149) · [Native history periods](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/parameter_files/fates_params_default.json#L1965) · [Panama history periods](../examples/panama_replay.py#L230) · [GPU exponential updates](../src/gpu_ctsm/demography/patch_history.py#L109) |
+| Soil water stress switches for coupled leaf rates (VEG-011) | Drought affects how much carbon plants can take up and how far their leaf pores open. These switches determine where the model applies that stress. | **Fortran.** The leaf-rate routine selects assimilation and stomatal stress by plant type. Assimilation stress can scale Vcmax alone, scale both Vcmax and Jmax, or leave both unchanged. The stomatal switch can scale the intercept, slope and applicable Medlyn factor in different combinations.<br>**GPU.** The coupled vegetation caller passes soil stress to the profile calculation without selecting alternative switches. The rate defaults scale Vcmax and the stomatal intercept. Jmax and the stomatal slope remain unscaled by these switches. | A native run with the same switches shares this stress law. Other native choices can produce different carbon uptake and transpiration in dry soil. Original rationale is unknown. **Likely rationale (inferred).** The defaults make water stress affect carbon uptake and baseline pore opening without adding plant-type switch plumbing to the coupled caller. | [Native per-type water limitations](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeophys/LeafBiophysicsMod.F90#L1974) · [GPU rate defaults](../src/gpu_ctsm/biogeophys/rates.py#L149) · [Coupled GPU binding](../src/gpu_ctsm/driver/vegetation_canopy.py#L168) |
+| Prescribed day-length factor in coupled leaf physiology (VEG-007) | Seasonal light and carbon uptake. The day-length factor can scale the leaf's photosynthetic capacity independently of the sunlight it receives at the current timestep. | **Fortran.** The leaf routine uses the supplied day-length factor when that correction is enabled and uses one otherwise. It applies the factor to the nitrogen-scaled Vcmax and, in the nonacclimating branch, Jmax.<br>**GPU.** The coupled vegetation caller supplies one to the canopy profiles. The lower-level rate function exposes day-length scaling as an option. | The coupled path therefore matches the unity factor of the native disabled branch. With the correction enabled in Fortran, the same weather can produce different leaf capacities. Original rationale is unknown. **Likely rationale (inferred).** Unity lets the coupled prototype use the native unscaled branch without requiring a separate day-length input. | [Native leaf calculation](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeophys/LeafBiophysicsMod.F90#L1906) · [Coupled GPU binding](../src/gpu_ctsm/driver/vegetation_canopy.py#L168) · [GPU rate option](../src/gpu_ctsm/biogeophys/rates.py#L196) |
+| Nonhydraulic root and canopy coupling (VEG-006) | Plant water uptake and stomata. Water movement through roots and stems can limit how much leaves open their pores. | The selected vegetation boundary computes root stress and extraction through the nonhydraulic FATES branch with salinity disabled. It uses that stress in canopy exchange. Native CTSM–FATES also offers plant hydraulic feedback. When enabled in a reference run, that feedback can change stomatal limitation and the layer distribution of water demand. The GPU selection is an explicit branch restriction. Its component comparisons cover the supported nonhydraulic equations. This entry defines the scope of those comparisons. For the selected canopy calculation, the GPU uses one leaf-age slot as its trigger to reuse leaf-rate profiles from the tallest active cohort of the same plant type and stratum. Native FATES also checks the configured plant hydraulics, radiation solver and plant allocation mode before reusing rates. In the selected nonhydraulic, Norman radiation, carbon-only branch, the GPU trigger reflects the native one-age case. | Original attribution is unverified. **Likely rationale (inferred).** Starting with the nonhydraulic branch allows soil moisture stress to feed the canopy without adding root and stem water states. Native configurations that force recalculation can assign different rates to cohorts with distinct leaf traits. This condition limits comparisons across configurations. | [Root boundary scope](pft_roots.md) · [Canopy energy scope](canopy_energy.md) · [GPU rate ownership](../src/gpu_ctsm/driver/vegetation_canopy.py#L153) · [Native rate reuse gate](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeophys/FatesPlantRespPhotosynthMod.F90#L496) |
 
 ## Thermal physics, hydrology and snow
 
-### Top layer heat capacity (THERMAL-002)
+| Decision | Land process and what the checks cover | Implementation and Fortran comparison | Reason, impact and evidence | Code and notes |
+| --- | --- | --- | --- | --- |
+| Depth overlap mapping of soil properties (HYDRO-013) | Soil texture and hydraulic properties vary with depth. Mapping them to model layers can change how much water a layer holds and how easily water moves through it. | **Fortran.** The cited surface input branch selects sand and other properties from the input layer containing each model node, using the deepest input layer below the supplied interfaces. <br>**GPU.** Node mode with `repeat_last` follows the native selection rule, including choosing the shallower input layer at an exact interface. With `error`, node mapping rejects a center below the deepest input interface. Overlap mode averages properties by shared thickness and checks coverage over the whole target layer. The `repeat_last` option assigns uncovered thickness to the deepest input property. | Overlap averaging preserves the depth integral of the mapped property when both grids cover the same depth. It can assign different properties to a model layer spanning several input layers. Original rationale is unknown. **Likely rationale (inferred).** Averaging represents the whole layer when source and target interfaces differ. | [Fortran layer selection](../../src/biogeophys/SoilStateInitTimeConstMod.F90#L466) · [GPU mapping](../src/gpu_ctsm/biogeophys/soil_grid.py#L60) · [Grid and units notes](soil_column.md#grids-and-source-mapping) |
+| Direct site hydraulic inputs and conductivity units (HYDRO-014) | Infiltration and drainage. Saturated hydraulic conductivity measures how easily water moves through water-filled pores. | **Fortran.** The cited ordinary soil initialization computes conductivity from soil texture and organic properties, with a parameter multiplier.<br>**GPU.** The site-file adapter can map precomputed hydraulic properties directly. It requires an explicit conductivity unit choice because the supplied KSAT field is labeled unitless. The m/s selection multiplies values by 1,000 for the solver's mm/s convention. | This adapter can use site measurements or archived properties without recalculating them from soil texture. Choosing the wrong interpretation changes conductivity by a factor of 1,000. The unit setting records the conversion. It does not establish the provenance of the input numbers or imply that the original run used this adapter. | [Fortran conductivity initialization](../../src/biogeophys/SoilStateInitTimeConstMod.F90#L578) · [GPU site adapter](../src/gpu_ctsm/io/soil.py#L18) · [Input notes](soil_column.md#grids-and-source-mapping) |
+| Heat transported by moving soil water (THERMAL-009) | Soil water and temperature. Rain, drainage and root uptake carry sensible heat, the energy associated with water temperature. Column budget checks account for both water and energy. | **Fortran.** The pinned land driver calls `SoilTemperature` before `HydrologyNoDrainage`.<br>**GPU.** The column solves liquid flow and applies the heat carried by that flow before solving conduction. Internal transfers use the donor layer temperature. Infiltration, evaporation, bottom exchange and root uptake enter the heat ledger explicitly. | This ordering carries the energy associated with changing water mass before updating temperature. It can change temperatures and heat fluxes even without ice. The code and documentation establish the conservative design choice. Full matched host comparison remains open. | [GPU transport](../src/gpu_ctsm/driver/soil_column.py#L103) · [Heat accounting](soil_column.md#column-and-canopy-coupling) · [Fortran heat call](../../src/main/clm_driver.F90#L900) · [Fortran hydrology call](../../src/main/clm_driver.F90#L950) |
+| Top layer heat capacity (THERMAL-002) | Surface soil warming. Heat capacity controls how quickly the top layer warms for a given heat input. | **Fortran.** At the top active layer of the ordinary ground column, the matrix multiplies timestep divided by heat capacity by actual layer thickness divided by an effective thickness. The effective thickness is half the sum of the distance from the upper interface to the first layer center and `capr` times the distance to the second center. Interior layers use timestep divided by heat capacity directly.<br>**GPU.** The prescribed-flux kernel uses physical heat capacity by default. Its optional `surface_capr` applies the corresponding geometry factor to capacity and reports physical energy closure separately. | Changing effective heat capacity can change top-layer temperature and whether water melts or freezes at the same boundary flux. The original selection rationale is unknown. **Likely rationale (inferred).** Physical capacity gives the default heat ledger the same storage term as the linear solve. | [Native matrix](../../src/biogeophys/SoilTemperatureMod.F90#L1898) · [GPU heat kernel](../src/gpu_ctsm/biogeophys/soil_thermal.py) |
+| Heat capacity of completely frozen pond water (THERMAL-003) | Freezing pond water. The cited fixtures compare the native pond operator, including the temperature after a full freeze. | The optional conservative pond freeze path uses ice heat capacity for cooling after complete freezing. Fortran `PhaseChangeH2osfc` uses liquid heat capacity for that step. It transfers all pond water to snow and adjusts pond temperature by `-temp1*hfus/(dtime*dhsdT-c_h2osfc)`, using the remaining freeze deficit, the surface heat-flux slope and the liquid pond heat capacity. The native comment says the ice heat capacity would cause errors in its existing balance check. The port also exposes a separate source formula. The conservative route changes the temperature and sensible heat of exported ice and accounts for it in the land energy ledger. | The compiled Fortran fixtures cover the separate source operator. Original attribution is unverified. | [Pond freezing and validation](coupled_land.md#pond-freezing-and-transfer-to-snow) · [Fortran complete-freeze update](../../src/biogeophys/SoilTemperatureMod.F90#L1079) |
+| Ground exchange temperature coupling (THERMAL-004) | Ground energy exchange. The solver couples radiation, sensible heat and evaporation to the temperature of the exchanging surface. | The GPU baseline solves an implicit root that matches the trial surface exchange temperature to the advanced soil, snow or pond state. The fractional driver solves three temperatures with area fractions held during the step. The solve retains sequential water advection and phase updates, and re-evaluates canopy fluxes for trial boundary conditions. Native CTSM's thermal stage instead consumes host surface fluxes and their temperature derivatives within its thermal matrix and phase sequence. | This difference can change fluxes and within-step surface feedback even in snow-free columns. The port choice couples exchange to the advanced storage and tests temperature and whole-land energy residuals separately. Full host-order parity and original attribution are unverified. | [GPU coupling contract](coupled_land.md#solve-and-energy-accounting) · [Fortran thermal stage](../../src/biogeophys/SoilTemperatureMod.F90) |
+| Time discretization of equilibrium soil heat (THERMAL-005) | Heat diffusion through soil. The time discretization controls how conduction and temperature are evaluated during a step. | **Fortran.** The Crank–Nicolson thermal matrix uses heat flux from the old and new states, then adjusts the ice and liquid partition.<br>**GPU.** The isothermal and Clapp–Hornberger equilibrium options use nonlinear backward Euler with physical layer heat capacities. Conduction uses the new state, whose temperature and phase masses come from enthalpy. A separate linear kernel serves other paths. | Even without freezing or melting, the methods can predict different temperatures during a transient heating event. Original decision attribution and matched host trajectory parity are unverified. **Likely rationale (inferred).** Evaluating conduction at the end of the step fits a single enthalpy solve, where temperature and liquid water are recovered together as ice melts or forms. | [GPU equilibrium integrator](../src/gpu_ctsm/biogeophys/soil_phase.py#L25) · [Native thermal method](../../src/biogeophys/SoilTemperatureMod.F90#L60) |
+| Ice-free soil column validity (THERMAL-006) | Soil temperature and ice. This validity rule defines where the simplified heat solver can be used. | The baseline soil column with phase change disabled rejects an initial state containing ice or soil below 273.15 K. The corresponding linear heat solve also checks the final temperature. This is a scope guard on the GPU baseline. Native CTSM can advance subfreezing soil through its phase adjustment, and the port's explicit phase options have their own validity rules. The guard can reject states before the source root activity threshold of 271.15 K would exclude liquid uptake. The documented reason is to keep the baseline within its supported phase assumptions. | Original attribution is unverified. | [Column contract](soil_column.md) · [Baseline validity](../src/gpu_ctsm/driver/soil_column.py#L130) · [Native phase step](../../src/biogeophys/SoilTemperatureMod.F90) |
+| Canopy water enthalpy convention (THERMAL-007) | Water held on vegetation. The energy ledger tracks heat brought by rain and roots and energy stored as intercepted snow. | The GPU land ledger assigns intercepted liquid zero stored sensible heat and assigns intercepted snow a latent store of minus the heat of fusion times snow mass. Incoming precipitation sensible heat and the sensible heat carried by root water enter canopy exchange. This is an explicit accounting choice for the port's coupled water and energy budgets. The native canopy also has a separately configurable biomass heat-storage equation with leaf and stem capacities. The GPU ledger described here does not implement that equation, so configurations with native biomass storage enabled can differ in the timing of sensible heat release. | Original attribution and a matched canopy storage comparison remain unverified. | [GPU ledger convention](coupled_land.md#solve-and-energy-accounting) · [GPU heat terms](../src/gpu_ctsm/driver/land.py#L92) · [Native biomass storage](../../src/biogeophys/CanopyFluxesMod.F90#L714) |
+| Surface water bucket (HYDRO-002) | Puddles, infiltration and runoff. The routing determines how much water enters soil, remains on the surface or leaves the column. | The baseline surface router uses source infiltration capacity, mixes water and sensible heat, and sends water beyond depression storage to runoff. Native `SurfaceWaterMod` computes pond runoff from storage above its threshold, multiplied by the wet rate and connected fraction, capped by the excess available over the timestep. Its separate pond-to-soil drainage uses the top-layer hydraulic gradient and caps the flux by inundated infiltration capacity and pond water supply. The baseline GPU bucket replaces these separate native treatments. | The choice changes surface storage and timing of infiltration and runoff. The baseline documentation identifies it as chosen routing. Original attribution is unverified. **Likely rationale (inferred).** A storage bucket gives the coupled prototype a simple, conservative runoff boundary. | [Hydrology baseline and scope](hydrology_and_phase.md) · [Fortran runoff](../../src/biogeophys/SurfaceWaterMod.F90#L525) · [Fortran pond drainage](../../src/biogeophys/SurfaceWaterMod.F90#L610) |
+| Dry layer deficit redistribution (HYDRO-003) | Evaporation from a dry soil layer. The recovery checks whether deeper liquid can cover the deficit while preserving each layer's water balance. | The optional GPU Richards correction scans from top to bottom after the root solve. It brings negative candidate liquid to zero, debits deeper layers and records the transfer in adjacent interface fluxes. It rejects a remaining bottom debit above the existing water tolerance. Native `SoilHydrologyMod` replenishes to `watmin`, adjusts water-table depth when a transfer crosses its designated layer, and includes bottom-layer recovery from upper layers and aquifer water in the cited branch. The GPU correction itself supplies none of those extra recovery routes. | This choice preserves the layer water ledger and can change fluxes or rejection behavior. The documented record 2,534 replay and focused tests cover the GPU recovery. Matched native state and flux evidence remains open. | [GPU redistribution](../src/gpu_ctsm/biogeophys/soil_water.py#L155) · [Native redistribution](../../src/biogeophys/SoilHydrologyMod.F90#L1340) · [Replay evidence](implementation_plan.md) |
+| Heat carried by excess soil water (HYDRO-004) | Saturated soil. The fixture checks upward water movement when pores are full. GPU ledger checks also track the heat carried by that water. | After its solve, the cited Fortran loop visits layers from the bottom through layer 2. It caps each at effective porosity times layer thickness in millimetres and credits the excess to the layer above. This loop leaves excess in layer 1 for separate host handling. The optional GPU saturation path uses the same interior transfer direction and exports top-layer excess to explicit surface storage. The GPU extension mixes incoming water enthalpy into each receiving layer before exporting further excess at the mixed temperature. It holds ice fixed during routing and follows with phase adjustment. The surface return can overflow to runoff and is not reinfiltrated in that step. | This preserves the coupled water and heat ledgers and differs from native thermal ordering. The compiled source fixture covers the interior water transfer. Coupled heat and top export are covered by GPU ledger tests. Original attribution is unverified. | [Redistribution and validation](subsurface.md) · [Fortran interior oversaturation loop](../../src/biogeophys/SoilWaterMovementMod.F90#L1404) |
+| Aquifer drainage heat and depth limits (HYDRO-005) | Groundwater drainage. The composed checks track water and heat as drainage removes water and the water table moves. | The GPU RSUB_TOP adapter exports sensible heat at each donor layer's temperature and mixes aquifer return heat into the receiving soil. It invalidates unfunded removal and proposals whose raw water-table depth falls outside 0–80 m, even though the returned depth is clipped as in the native branch. These extensions change thermal state and can reject a step that native clipping would allow. They keep donor heat and supply constraints explicit. The documented composed tests cover the combined outgoing heat and surface export ledger. | Original attribution is unverified. | [Fortran drainage depth clamp](../../src/biogeophys/SoilHydrologyMod.F90#L1295) · [Aquifer drainage and validation](subsurface.md) |
+| Nonlinear Richards liquid flow solve (HYDRO-006) | Water flow through soil pores. The solver predicts liquid storage from infiltration, drainage, evaporation and root extraction. | **Fortran.** The cited soil water movement branch approximates how conductivity and suction change with a water increment, then solves a tridiagonal system for the increment.<br>**GPU.** The Richards operator iterates a nonlinear layer water balance to its residual tolerance. Gradients come from the converged equations. Native-inspired potential and boundary options retain this nonlinear solve. | The methods can give different water stores and interface flows under identical initial and boundary conditions. Original attribution and full matched-step parity are unverified. **Likely rationale (inferred).** Solving the water balance directly keeps storage and interface fluxes consistent to the root tolerance and supports gradients of the converged solution. | [GPU Richards operator](../src/gpu_ctsm/biogeophys/soil_water.py#L97) · [Native linearization](../../src/biogeophys/SoilWaterMovementMod.F90#L474) |
+| Below-column Darcy boundary (HYDRO-007) | Soil and groundwater exchange. The stationary check asks whether an equilibrium water profile stays unchanged when no external demand is applied. | The GPU offers a harmonic/gap conductivity closure for a water table below the soil column. With the optional source interior equilibrium potential enabled, the boundary sets departure from equilibrium to zero at the extra midpoint node. It still uses the GPU boundary closure, while the cited native movement scheme includes an extra aquifer unknown in its matrix. This is a documented numerical baseline and can change recharge and capillary fluxes. Stationary equilibrium tests cover the matched no-demand case. They do not resolve transient host agreement. | Original attribution is unverified. **Likely rationale (inferred).** A prescribed groundwater boundary flux lets the soil solve reuse its layer equations without adding aquifer storage as another matrix unknown. | [Water table boundary and evidence](subsurface.md) · [Native matrix size](../../src/biogeophys/SoilWaterMovementMod.F90#L528) |
+| Strict standalone groundwater boundary policy (HYDRO-008) | Groundwater crossing into soil. The fixture exercises a rising water table crossing the bottom of the active soil column. | The standalone table advance defaults to strict treatment of crossings and unresolved boundary recharge. Native `WaterTable` adds recharge times timestep to aquifer storage when the table starts below the soil and raises the table by that volume divided by specific yield. This branch permits entry into soil. `Drainage` then determines the containing layer from the new table depth. The coupled GPU driver selects source boundary semantics and checks the independent storage ledger. The standalone default retains the stricter acceptance contract for callers without that ledger. Compiled fixtures and GPU tests cover the crossing and distinguish strict and source modes. | Original attribution is unverified. | [Fortran recharge and table update](../../src/biogeophys/SoilHydrologyMod.F90#L748) · [Boundary behavior and verification](subsurface.md#source-table-boundary-behavior-and-physical-conservation) |
+| Held aquifer during adaptive soil substeps (HYDRO-009) | Groundwater recharge and stream supply. The adapter accumulates water and heat exchanged with groundwater before applying drainage. | The deferred groundwater adapter holds the aquifer state during adaptive soil substeps and journals signed bottom water and heat transfers. It applies integrated recharge to the original table once and then drains over the source record duration. | This preserves the native distinction between recharge preparation and record-length drainage. With multiple GPU substeps, the boundary never sees an intermediate aquifer update, although soil and bottom flux can change. The choice avoids repeating a native record operation on the adaptive grid. It can affect exchange relative to a coupled solve from the same initial state. Existing replay evidence covers the adapter's bounded trajectories. Matched native boundary fluxes and individual attribution remain unverified. | [Deferred groundwater contract](../src/gpu_ctsm/driver/deferred_groundwater_record.py) · [Replay evidence](implementation_plan.md) |
+| Standalone deep aquifer baseflow supply cap (HYDRO-010) | Groundwater discharge. The cap controls discharge when stored groundwater cannot supply the requested flow. | The baseline deep aquifer computes exponential requested baseflow and limits the accepted flux to available aquifer water divided by timestep. It returns the difference as limited baseflow and uses the accepted flux for depth and donor heat. The baseline documentation identifies the explicit cap and heat ledger as extensions to the source-derived below-column rate. The cap can reduce discharge in a supply-limited step. This is distinct from the unfunded-removal rejection in the RSUB_TOP adapter (HYDRO-005). | Original attribution and native results for a matched depleted-aquifer case remain unverified. | [Baseline fidelity boundary](hydrology_and_phase.md) · [GPU supply cap](../src/gpu_ctsm/biogeophys/aquifer.py#L53) |
+| Permeable overrides below a truncated soil column (HYDRO-011) | Water flow at bedrock. The boundary governs whether soil can drain into material below the active soil. | **Fortran.** With `use_bedrock` enabled, namelist validation stops the run unless the lower hydraulic boundary is `bc_zero_flux`.<br>**GPU.** When dry thermal layers lie below active soil, the default is also zero hydraulic flux. An explicit override permits free drainage or aquifer exchange at the active soil boundary. | A permeable boundary lets water and its heat leave the active soil without entering the dry thermal layers. The original reason is unknown. **Likely rationale (inferred).** Keeping thermal depth separate from hydraulic permeability lets a caller represent deep heat storage and an independently specified drainage boundary. | [GPU boundary contract](subsurface.md) · [GPU lower-boundary default](../src/gpu_ctsm/driver/soil_column.py#L85) · [Native namelist guard](../../src/biogeophys/SoilWaterMovementMod.F90#L181) |
+| Microtopographic pond-area inversion (HYDRO-012) | Pond coverage of uneven ground. The fixture exercises the conversion from water depth to flooded area, including a native convergence failure. | Native `BulkDiag_FracH2oSfc` starts the pond depth at zero and takes ten Newton steps to match the surface water store. The derivative of the storage equation is the Gaussian submerged fraction, which the routine then evaluates at the final depth to report pond area. For stores at or below 1e-8 mm, it bypasses the solve, sets area to zero, and schedules a soil transfer of storage divided by timestep. The GPU default uses forty iterations and checks the residual, allowing convergence for smaller nonzero ponds where the native iteration budget can leave an inaccurate area. The Gaussian CDF uses erfc for lower-tail accuracy. Callers can request ten iterations for the source comparison. The iteration and acceptance choices can change pond area and the fraction of ground exchanging heat and vapor. The source tiny-store cutoff remains 1e-8 mm. Compiled fixtures include a native nonconvergence case. | Original decision attribution is unverified. | [Algorithm and fixture scope](coupled_land.md#microtopographic-surface-area-building-blocks) · [GPU inversion](../src/gpu_ctsm/biogeophys/surface_fractions.py) · [Original Fortran loop](../../src/biogeophys/SurfaceWaterMod.F90#L249) |
+| Snow activation energy (SNOW-001) | Formation of an explicit snow layer. The choice determines its initial energy when a thin snow store becomes a resolved layer. | The documented evolving-cover path preserves stored snow energy when activating a resolved layer from unresolved snow. The native transition sets the first resolved layer to `min(Tfreeze, Tair)`. Preserving energy avoids a storage jump during the representation change and can leave a different temperature for subsequent heat exchange. The selected resolved class is held through the interval. This entry applies to the conservative evolving-cover path. The source thermal reset and its energy accounting remain separate parity work. | Original decision attribution is unverified. | [Evolving snow activation and scope](coupled_land.md) · [Fortran layer initialization](../../src/biogeophys/SnowHydrologyMod.F90#L1003) |
+| Snowpack collapse heat and phase coupling (SNOW-002) | Thinning snowpack. The collapse-to-thaw checks follow water and heat as explicit snow layers disappear. | The conservative evolving-land path retains the source ordinary-soil destination for liquid from a collapsing pack. | For ordinary soil, native collapse triggers when flux fraction times snow depth falls below the minimum layer thickness or when bulk density falls below 50 kg/m³. The GPU also carries the liquid's sensible heat into the top soil, retains ice enthalpy in the unresolved snow store and follows the transfer with shared soil and snow phase equilibration. The resolved snow exchange uses the pre-collapse surface for that interval. This ordering preserves the GPU land water and heat ledger and can change post-collapse temperature, melt and drainage timing relative to the native host sequence. Composed GPU tests cover the transfer and collapse-to-thaw behavior. Exact native thermal ordering and original decision attribution remain unverified. | [Collapse operator and coupled trajectory](coupled_land.md) · [Fortran collapse condition](../../src/biogeophys/SnowHydrologyMod.F90#L2332) |
+| Thermal receiver after source snow topology (SNOW-003) | Snow layer changes and soil heat. The receiver calculation determines what happens to water and heat delivered by a layer transfer. | The optional source snow adapter applies the ordered topology proposal, then uses the GPU joint Clapp–Hornberger phase and pore solve to equilibrate receiving soil and collapsed ice. It sends meltwater and pore excess to explicit pond storage with enthalpy. This couples the native topology proposal to the GPU storage contract. The native host uses a lagged thermal and phase update, so receiver temperatures and water routing can differ. The adapter reports the source topology energy change separately, including the low-ice receiving-temperature effect. | This choice is distinct from the conservative legacy collapse path in SNOW-002. Full native thermal parity and original attribution remain unverified. | [Source snow topology and receiver integration](snicar.md) |
+| Baseline snow layer remapping and surface exchange (SNOW-004) | Snowpack structure and surface exchange. Layer thickness and snow coverage affect insulation, melt and evaporation. | The baseline layered snow path remaps water and enthalpy by geometric overlap to target thicknesses. A deep pack uses thicker layers when it fills the fixed array. Native snow topology instead applies its layer combination and division rules, traversing from the top and updating the active layer count as layers split. The GPU remap preserves column mass and energy, but can change vertical profiles and subsequent conduction and drainage. This baseline also assumes complete ground cover during a snow step and defers the pond boundary until the following step after ponding, which can change exchange relative to native fractional surfaces. These choices apply to the baseline path. SNOW-003 covers the alternative that consumes source topology. | Original attribution is unverified. **Likely rationale (inferred).** Geometric overlap provides a conservative remap with fixed array shapes. | [Baseline snow algorithms](coupled_land.md#layered-snow) · [GPU remapper](../src/gpu_ctsm/biogeophys/snow_layers.py) · [Fortran division loop](../../src/biogeophys/SnowHydrologyMod.F90#L2666) |
+| Shared equilibrium for unresolved snow and topsoil (SNOW-005) | Thin snow sharing the topsoil temperature. The energy solve determines when the snow melts and what heat remains in soil. | When the equilibrium heat path includes unresolved snow, the GPU inverts a shared soil and snow enthalpy using the Clapp–Hornberger soil phase law. The unresolved reservoir remains ice below freezing and releases meltwater separately at freezing. This retains native shared heat capacity and melt priority while changing how the temperatures and phases are solved. Native CTSM applies its lagged phase adjustment after the thermal proposal. The shared inverse can change melt timing and topsoil temperature. | This choice applies to the heat step with unresolved snow present, including when no topology event occurs. Original attribution and matched host trajectory evidence are unverified. | [Shared phase inverse](../src/gpu_ctsm/biogeophys/unresolved_snow.py#L110) · [Heat coupling and validation](coupled_land.md) |
+| Snow aerosol deposition and meltwater transport (SNOW-006) | Snow reflectivity. Soot and dust darken snow. Atmospheric deposition can add these particles, and percolating meltwater can move them between layers or remove them. | **Fortran.** The host calls `AerosolMasses` and the snow hydrology routine computes particle export from meltwater flow, particle concentration and a species-specific scavenging factor.<br>**GPU.** The source snow wrapper transfers existing optical memory during layer changes. It omits atmospheric deposition intake and liquid scavenging. | With deposition or particle export present, snow can retain a different particle profile and absorb a different amount of sunlight. Topology transfer checks cover movement of existing memory, while a matched deposition and scavenging trajectory remains open. Original rationale is unknown. **Likely rationale (inferred).** Porting the structural transfer separately allowed snow optics to use supplied aerosol stocks while native atmospheric and liquid transport inputs were still missing. | [Fortran host calls](../../src/main/clm_driver.F90#L978) · [Fortran dust transport](../../src/biogeophys/SnowHydrologyMod.F90#L1651) · [GPU wrapper scope](snicar.md) |
 
-The native thermal matrix can scale the top layer timestep to capacity
-factor using geometry and `capr`. The GPU prescribed flux heat kernel defaults
-to physical heat capacity and exposes optional `surface_capr` scaling.
-The default ties the heat ledger directly to physical energy storage. It can
-give a different top layer temperature and affect phase decisions even with
-matched boundary fluxes. The kernel reports the physical residual separately
-when the scaling is requested. Original decision attribution is unverified.
-[Native matrix](../../src/biogeophys/SoilTemperatureMod.F90#L1898) ·
-[GPU heat kernel](../src/gpu_ctsm/biogeophys/soil_thermal.py)
+## Forest demography and disturbance
 
-### Heat capacity of completely frozen pond water (THERMAL-003)
-
-The optional conservative pond freeze path uses ice heat capacity for
-cooling after complete freezing. Fortran `PhaseChangeH2osfc` uses liquid
-heat capacity for that step. It transfers all pond water to snow and
-adjusts pond temperature by `-temp1*hfus/(dtime*dhsdT-c_h2osfc)`,
-using the remaining freeze deficit, the surface heat-flux slope and
-the liquid pond heat capacity. The native comment says the ice heat
-capacity would cause errors in its existing balance check. The port
-also exposes a separate source formula. The conservative route changes
-the temperature and sensible heat of exported ice and accounts for it in
-the land energy ledger. The compiled Fortran fixtures cover the separate
-source operator. Original attribution is unverified.
-[Pond freezing and validation](coupled_land.md#pond-freezing-and-transfer-to-snow) ·
-[Fortran complete-freeze update](../../src/biogeophys/SoilTemperatureMod.F90#L1079)
-
-### Ground exchange temperature coupling (THERMAL-004)
-
-The GPU baseline solves an implicit root that matches the trial surface
-exchange temperature to the advanced soil, snow or pond state. The
-fractional driver solves three temperatures with area fractions held
-during the step. The solve retains sequential water advection and phase
-updates, and re-evaluates canopy fluxes for trial boundary conditions.
-Native CTSM's thermal stage instead consumes host surface fluxes and
-their temperature derivatives within its thermal matrix and phase
-sequence. This difference can change fluxes and within-step surface
-feedback even in snow-free columns. The port choice couples exchange to
-the advanced storage and tests temperature and whole-land energy
-residuals separately. Full host-order parity and original attribution
-are unverified.
-[GPU coupling contract](coupled_land.md#solve-and-energy-accounting) ·
-[Fortran thermal stage](../../src/biogeophys/SoilTemperatureMod.F90)
-
-### Time discretization of equilibrium soil heat (THERMAL-005)
-
-The GPU equilibrium heat kernel solves a nonlinear backward Euler step in
-enthalpy using physical layer capacities. This is the heat integrator for
-the isothermal and Clapp–Hornberger equilibrium options, when routed through
-the soil column's equilibrium branch. Native CTSM uses a Crank–Nicolson
-thermal matrix and a subsequent phase adjustment. The time discretization
-can change transient temperatures even when no phase transfer occurs.
-The enthalpy formulation supports the shared heat ledger and couples phase
-and conduction in one solve. The port also has a separate linear heat
-kernel. Original decision attribution and matched host trajectory parity
-are unverified.
-[GPU equilibrium integrator](../src/gpu_ctsm/biogeophys/soil_phase.py#L25) ·
-[Native thermal method](../../src/biogeophys/SoilTemperatureMod.F90#L60)
-
-### Ice-free soil column validity (THERMAL-006)
-
-The baseline soil column with phase change disabled rejects an initial
-state containing ice or soil below 273.15 K. The corresponding linear
-heat solve also checks the final temperature. This is a scope guard on
-the GPU baseline. Native CTSM can advance subfreezing soil through its
-phase adjustment, and the port's explicit phase options have their own
-validity rules. The guard can reject states before the source root
-activity threshold of 271.15 K would exclude liquid uptake. The
-documented reason is to keep the baseline within its supported phase
-assumptions. Original attribution is unverified.
-[Column contract](soil_column.md) ·
-[Baseline validity](../src/gpu_ctsm/driver/soil_column.py#L130) ·
-[Native phase step](../../src/biogeophys/SoilTemperatureMod.F90)
-
-### Canopy water enthalpy convention (THERMAL-007)
-
-The GPU land ledger assigns intercepted liquid zero stored sensible heat
-and assigns intercepted snow a latent store of minus the heat of fusion
-times snow mass. Incoming precipitation sensible heat and the sensible
-heat carried by root water enter canopy exchange. This is an explicit
-accounting choice for the port's coupled water and energy budgets. The
-native canopy also has a separately configurable biomass heat-storage
-equation with leaf and stem capacities. The GPU ledger described here
-does not implement that equation, so configurations with native biomass
-storage enabled can differ in the timing of sensible heat release.
-Original attribution and a matched canopy storage comparison remain
-unverified.
-[GPU ledger convention](coupled_land.md#solve-and-energy-accounting) ·
-[GPU heat terms](../src/gpu_ctsm/driver/land.py#L92) ·
-[Native biomass storage](../../src/biogeophys/CanopyFluxesMod.F90#L714)
-
-### Surface water bucket (HYDRO-002)
-
-The baseline surface router uses source infiltration capacity, mixes water
-and sensible heat, and sends water beyond depression storage to runoff.
-Native `SurfaceWaterMod` computes pond runoff from storage above its
-threshold, multiplied by the wet rate and connected fraction, capped by
-the excess available over the timestep. Its separate pond-to-soil drainage
-uses the top-layer hydraulic gradient and caps the flux by inundated
-infiltration capacity and pond water supply. The baseline GPU bucket
-replaces these separate native treatments. The choice changes surface
-storage and timing of infiltration and runoff. The baseline documentation
-identifies it as chosen routing. Original attribution is unverified.
-[Hydrology baseline and scope](hydrology_and_phase.md) ·
-[Fortran runoff](../../src/biogeophys/SurfaceWaterMod.F90#L525) ·
-[Fortran pond drainage](../../src/biogeophys/SurfaceWaterMod.F90#L610)
-
-### Dry layer deficit redistribution (HYDRO-003)
-
-The optional GPU Richards correction scans from top to bottom after the
-root solve. It brings negative candidate liquid to zero, debits deeper
-layers and records the transfer in adjacent interface fluxes. It rejects
-a remaining bottom debit above the existing water tolerance. Native
-`SoilHydrologyMod` replenishes to `watmin`, adjusts water-table depth when
-a transfer crosses its designated layer, and includes bottom-layer
-recovery from upper layers and aquifer water in the cited branch.
-The GPU correction itself supplies none of those extra recovery routes.
-This choice preserves the layer water ledger and can change fluxes or
-rejection behavior. The documented record 2,534 replay and focused tests
-cover the GPU recovery. Matched native state and flux evidence remains
-open.
-[GPU redistribution](../src/gpu_ctsm/biogeophys/soil_water.py#L155) ·
-[Native redistribution](../../src/biogeophys/SoilHydrologyMod.F90#L1340) ·
-[Replay evidence](implementation_plan.md)
-
-### Heat carried by excess soil water (HYDRO-004)
-
-After its solve, the cited Fortran loop visits layers from the bottom
-through layer 2. It caps each at effective porosity times layer
-thickness in millimetres and credits the excess to the layer above.
-This loop leaves excess in layer 1 for separate host handling. The
-optional GPU saturation path uses the same interior transfer direction
-and exports top-layer excess to explicit surface storage. The GPU extension mixes incoming water enthalpy into
-each receiving layer before exporting further excess at the mixed
-temperature. It holds ice fixed during routing and follows with phase
-adjustment. The surface return can overflow to runoff and is not
-reinfiltrated in that step. This preserves the coupled water and heat
-ledgers and differs from native thermal ordering. The compiled source
-fixture covers the interior water transfer. Coupled heat and top export
-are covered by GPU ledger tests. Original attribution is unverified.
-[Redistribution and validation](subsurface.md) ·
-[Fortran interior oversaturation loop](../../src/biogeophys/SoilWaterMovementMod.F90#L1404)
-
-### Aquifer drainage heat and depth limits (HYDRO-005)
-
-The GPU RSUB_TOP adapter exports sensible heat at each donor layer's
-temperature and mixes aquifer return heat into the receiving soil. It
-invalidates unfunded removal and proposals whose raw water-table depth
-falls outside 0–80 m, even though the returned depth is clipped as in
-the native branch. These extensions change thermal state and can reject
-a step that native clipping would allow. They keep donor heat and supply
-constraints explicit. The documented composed tests cover the combined
-outgoing heat and surface export ledger. Original attribution is
-unverified.
-[Aquifer drainage and validation](subsurface.md)
-
-### Nonlinear Richards liquid flow solve (HYDRO-006)
-
-The GPU Richards operator iterates the implicit layer mass residual and
-uses implicit differentiation of the converged root. The cited native
-soil water movement branch linearizes conductivity and suction about a
-water increment and solves a tridiagonal system. These discretizations
-can return different fluxes and liquid stores for the same initial
-state and boundary demands. The GPU formulation makes mass closure an
-explicit convergence criterion and supports derivatives with respect to
-parameters and boundary fluxes. Source-inspired potential and boundary
-options do not replace this nonlinear solver. Original attribution and
-full matched-step parity are unverified.
-[GPU Richards operator](../src/gpu_ctsm/biogeophys/soil_water.py#L97) ·
-[Native linearization](../../src/biogeophys/SoilWaterMovementMod.F90#L474)
-
-### Below-column Darcy boundary (HYDRO-007)
-
-The GPU offers a harmonic/gap conductivity closure for a water table below
-the soil column. With the optional source interior equilibrium potential
-enabled, the boundary sets departure from equilibrium to zero at the extra
-midpoint node. It still uses the GPU boundary closure, while the cited
-native movement scheme includes an extra aquifer unknown in its matrix.
-This is a documented numerical baseline and can change recharge and
-capillary fluxes. Stationary equilibrium tests cover the matched no-demand
-case. They do not resolve transient host agreement. Original attribution
-is unverified.
-[Water table boundary and evidence](subsurface.md) ·
-[Native matrix size](../../src/biogeophys/SoilWaterMovementMod.F90#L528)
-
-### Strict standalone groundwater boundary policy (HYDRO-008)
-
-The standalone table advance defaults to strict treatment of crossings
-and unresolved boundary recharge. The native WaterTable and Drainage
-sequence can accept deep recharge that brings the diagnosed table into
-soil, then locate the containing layer during drainage. The coupled GPU
-driver selects source boundary semantics and checks the independent
-storage ledger. The standalone default retains the stricter acceptance
-contract for callers without that ledger. Compiled fixtures and GPU tests
-cover the crossing and distinguish strict and source modes. Original
-attribution is unverified.
-[Boundary behavior and verification](subsurface.md#source-table-boundary-behavior-and-physical-conservation)
-
-### Held aquifer during adaptive soil substeps (HYDRO-009)
-
-The deferred groundwater adapter holds the aquifer state during adaptive
-soil substeps and journals signed bottom water and heat transfers. It
-applies integrated recharge to the original table once and then drains
-over the source record duration. This preserves the native distinction
-between recharge preparation and record-length drainage. With multiple
-GPU substeps, the boundary never sees an intermediate aquifer update,
-although soil and bottom flux can change. The choice avoids repeating a
-native record operation on the adaptive grid. It can affect exchange
-relative to a coupled solve from the same initial state. Existing replay
-evidence covers the adapter's bounded trajectories. Matched native
-boundary fluxes and individual attribution remain unverified.
-[Deferred groundwater contract](../src/gpu_ctsm/driver/deferred_groundwater_record.py) ·
-[Replay evidence](implementation_plan.md)
-
-### Standalone deep aquifer baseflow supply cap (HYDRO-010)
-
-The baseline deep aquifer computes exponential requested baseflow and
-limits the accepted flux to available aquifer water divided by timestep.
-It returns the difference as limited baseflow and uses the accepted
-flux for depth and donor heat. The baseline documentation identifies
-the explicit cap and heat ledger as extensions to the source-derived
-below-column rate. The cap can reduce discharge in a supply-limited
-step. This is distinct from the unfunded-removal rejection in the
-RSUB_TOP adapter (HYDRO-005). Original attribution and native results
-for a matched depleted-aquifer case remain unverified.
-[Baseline fidelity boundary](hydrology_and_phase.md) ·
-[GPU supply cap](../src/gpu_ctsm/biogeophys/aquifer.py#L53)
-
-### Permeable overrides below a truncated soil column (HYDRO-011)
-
-The GPU defaults to zero hydraulic flux when dry thermal layers extend
-below the active soil. It also permits explicit free drainage or aquifer
-exchange at that hydraulic interface. The cited native soil water
-movement namelist requires zero lower flux with `use_bedrock`. When a
-caller deliberately selects a permeable boundary, the GPU can export
-water and sensible heat without depositing either in the rock layers.
-The override changes the supported boundary conditions and is separate
-from the pinned thermal rock constants. Original attribution is unverified.
-[GPU boundary contract](subsurface.md) ·
-[Native namelist guard](../../src/biogeophys/SoilWaterMovementMod.F90#L181)
-
-### Microtopographic pond-area inversion (HYDRO-012)
-
-Native `BulkDiag_FracH2oSfc` starts the pond depth at zero and takes
-ten Newton steps to match the surface water store. The derivative of
-the storage equation is the Gaussian submerged fraction, which the
-routine then evaluates at the final depth to report pond area. For
-stores at or below 1e-8 mm, it bypasses the solve, sets area to zero,
-and schedules a soil transfer of storage divided by timestep. The GPU
-default uses forty iterations and checks the residual, allowing convergence
-for smaller nonzero ponds where the native iteration budget can leave
-an inaccurate area. The Gaussian CDF uses erfc for lower-tail accuracy.
-Callers can request ten iterations for the source comparison. The
-iteration and acceptance choices can change pond area and the fraction
-of ground exchanging heat and vapor. The source tiny-store cutoff remains
-1e-8 mm. Compiled fixtures include a native nonconvergence case. Original
-decision attribution is unverified.
-[Algorithm and fixture scope](coupled_land.md#microtopographic-surface-area-building-blocks) ·
-[GPU inversion](../src/gpu_ctsm/biogeophys/surface_fractions.py) ·
-[Original Fortran loop](../../src/biogeophys/SurfaceWaterMod.F90#L249)
-
-### Snow activation energy (SNOW-001)
-
-The documented evolving-cover path preserves stored snow energy when
-activating a resolved layer from unresolved snow. The native transition
-sets the first resolved layer to `min(Tfreeze, Tair)`. Preserving energy avoids a storage
-jump during the representation change and can leave a different temperature
-for subsequent heat exchange. The selected resolved class is held through
-the interval. This entry applies to the conservative evolving-cover path.
-The source thermal reset and its energy accounting remain separate parity
-work. Original decision attribution is unverified.
-[Evolving snow activation and scope](coupled_land.md) ·
-[Fortran layer initialization](../../src/biogeophys/SnowHydrologyMod.F90#L1003)
-
-### Snowpack collapse heat and phase coupling (SNOW-002)
-
-The conservative evolving-land path retains the source ordinary-soil
-destination for liquid from a collapsing pack. For ordinary soil, native
-collapse triggers when flux fraction times snow depth falls below the
-minimum layer thickness or when bulk density falls below 50 kg/m³. The GPU
-also carries the
-liquid's sensible heat into the top soil, retains ice enthalpy in the
-unresolved snow store and follows the transfer with shared soil and snow
-phase equilibration. The resolved snow exchange uses the pre-collapse
-surface for that interval. This ordering preserves the GPU land water
-and heat ledger and can change post-collapse temperature, melt and
-drainage timing relative to the native host sequence. Composed GPU tests
-cover the transfer and collapse-to-thaw behavior. Exact native thermal
-ordering and original decision attribution remain unverified.
-[Collapse operator and coupled trajectory](coupled_land.md) ·
-[Fortran collapse condition](../../src/biogeophys/SnowHydrologyMod.F90#L2332)
-
-### Thermal receiver after source snow topology (SNOW-003)
-
-The optional source snow adapter applies the ordered topology proposal,
-then uses the GPU joint Clapp–Hornberger phase and pore solve to
-equilibrate receiving soil and collapsed ice. It sends meltwater and
-pore excess to explicit pond storage with enthalpy. This couples the
-native topology proposal to the GPU storage contract. The native host
-uses a lagged thermal and phase update, so receiver temperatures and
-water routing can differ. The adapter reports the source topology
-energy change separately, including the low-ice receiving-temperature
-effect. This choice is distinct from the conservative legacy collapse
-path in SNOW-002. Full native thermal parity and original attribution
-remain unverified.
-[Source snow topology and receiver integration](snicar.md)
-
-### Baseline snow layer remapping and surface exchange (SNOW-004)
-
-The baseline layered snow path remaps water and enthalpy by geometric
-overlap to target thicknesses. A deep pack uses thicker layers when it
-fills the fixed array. Native snow topology instead applies its layer
-combination and division rules, traversing from the top and updating
-the active layer count as layers split. The GPU remap preserves column mass and
-energy, but can change vertical profiles and subsequent conduction and
-drainage. This baseline also assumes complete ground cover during a snow
-step and defers the pond boundary until the following step after ponding,
-which can change exchange relative to native fractional surfaces.
-These choices apply to the baseline path. SNOW-003 covers the alternative
-that consumes source topology. Original attribution is unverified.
-[Baseline snow algorithms](coupled_land.md#layered-snow) ·
-[GPU remapper](../src/gpu_ctsm/biogeophys/snow_layers.py) ·
-[Fortran division loop](../../src/biogeophys/SnowHydrologyMod.F90#L2666)
-
-### Shared equilibrium for unresolved snow and topsoil (SNOW-005)
-
-When the equilibrium heat path includes unresolved snow, the GPU inverts
-a shared soil and snow enthalpy using the Clapp–Hornberger soil phase
-law. The unresolved reservoir remains ice below freezing and releases
-meltwater separately at freezing. This retains native shared heat capacity
-and melt priority while changing how the temperatures and phases are
-solved. Native CTSM applies its lagged phase adjustment after the thermal
-proposal. The shared inverse can change melt timing and topsoil temperature.
-This choice applies to the heat step with unresolved snow present, including
-when no topology event occurs. Original attribution and matched host
-trajectory evidence are unverified.
-[Shared phase inverse](../src/gpu_ctsm/biogeophys/unresolved_snow.py#L110) ·
-[Heat coupling and validation](coupled_land.md)
+| Decision | Land process and what the checks cover | Implementation and Fortran comparison | Reason, impact and evidence | Code and notes |
+| --- | --- | --- | --- | --- |
+| Single-patch daily vegetation without a seed bank (BIO-006) | Forest recruitment and carbon accounting. Plants can put carbon into seeds. Seeds can germinate, become new trees, or decay and return carbon to the soil. | **Fortran.** FATES calls `SeedUpdate` and computes seed decay and germination before integrating the daily litter pools. Decaying viable and germinated seeds enter shallow decomposition layers using each plant type's leaf chemistry.<br>**GPU.** The single-patch example calls a partial daily producer that has no seed-bank update and passes no seed decay to the soil boundary. It rejects active cohorts tagged as new and requires zero pending allocation carbon in every active cohort before publishing. The demographic producer separately integrates and exports seed decay. | The partial producer can accept an established-cohort day with a closed budget. It cannot represent seed-bank turnover or recruitment, and it rejects unfinished allocation instead of clearing the daily accumulators. The existing test checks rejection when allocation produces positive pending carbon. Original rationale is unknown. **Likely rationale (inferred).** The restricted path enabled testing the daily vegetation and soil handoff before integrating seed dynamics. | [Fortran daily seed update](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/main/EDMainMod.F90#L785) · [Fortran seed litter transfer](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/FatesSoilBGCFluxMod.F90#L823) · [Single-patch example](../examples/source_environmental_record.py#L178) · [GPU daily transfer and checks](../src/gpu_ctsm/driver/source_daily_vegetation.py#L111) · [GPU demographic seed boundary](../src/gpu_ctsm/driver/soil_bgc_flux.py#L91) · [Pending allocation test](../tests/test_source_daily_vegetation.py#L101) |
+| Patch-local seed rain in the demographic driver (BIO-013) | Forest regeneration. Seed rain is the supply of seeds falling onto the ground. Where those seeds land affects which parts of a forest can grow new trees after a disturbance. | **Fortran.** `SeedUpdate` sums newly produced seeds by plant type across the site, then redistributes the mixed seed rain to patches using eligible area and the selected localization settings. When enabled, the CTSM host also runs a grid-cell dispersal exchange.<br>**GPU.** The demographic population driver computes seed rain separately for each patch, then calls the distributor with that patch as the entire area. Other patches' newly released seeds do not enter that patch through local seed rain. External imports and the fraction leaving the area are supplied inputs. | With two eligible patches and seed production in only one, the native mixed rain can supply seeds to both. The GPU path keeps the locally retained rain in the producing patch. This distinction can change recruitment even with grid-cell dispersal disabled. The seed distribution fixture checks the lower-level calculation with multiple patches, while this difference arises from the daily caller's one-patch input. Original rationale is unknown. **Likely rationale (inferred).** The demographic driver composes its daily population update patch by patch, using an explicit boundary for seed exchange. | [Fortran site mixing](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/EDPhysiologyMod.F90#L2027) · [CTSM grid-cell exchange](../../src/main/clm_driver.F90#L1353) · [GPU patch-local call](../src/gpu_ctsm/driver/source_demography.py#L109) · [Distributor fixture](../tests/test_seeds.py#L22) |
+| Default regeneration in the coupled demographic example (BIO-014) | Forest regeneration. A seed can germinate, survive as a seedling, and grow into a sapling. The model uses these stages to decide how much reproductive carbon becomes new trees. | **Fortran.** The default scheme makes the full germinated seed stock available for recruitment. The optional Tree Recruitment Scheme routes some non-seed reproductive material such as flowers and fruit to litter. Its seedling-dynamics mode also models seedling mortality and limits recruitment using light and soil moisture.<br>**GPU.** The coupled demographic example calls the default carbon-only seed-bank and recruit routines. It supplies no selector for the alternative scheme. | This matches the pinned CTSM default choice of regeneration scheme. Relative to a native run configured for the Tree Recruitment Scheme, it can change seed production, litter inputs and the number and timing of new saplings. The recruit tests cover the default count, initial plant state and carbon debit from germinated seeds. Original rationale is unknown. **Likely rationale (inferred).** Implementing the native default first lets the coupled example use its existing carbon-only plant state. | [Native regeneration default](../../bld/namelist_files/namelist_defaults_ctsm.xml#L2711) · [Native reproductive litter](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/EDPhysiologyMod.F90#L2097) · [Native seedling mortality](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/EDPhysiologyMod.F90#L2212) · [Native recruit mass](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/EDPhysiologyMod.F90#L2581) · [GPU recruit selection](../examples/source_environmental_record.py#L320) · [GPU seed-bank selection](../src/gpu_ctsm/driver/source_demography.py#L113) · [Default recruit tests](../tests/test_recruitment.py#L15) |
+| Layer-one initialization for new GPU cohorts (BIO-015) | Canopy structure. A new cohort represents a group of newly established trees. Its initial canopy layer identifies whether the model treats it as exposed at the top or sheltered below other crowns before the next placement update. | **Fortran.** The recruitment routine passes the patch's current canopy-layer count, `NCL_p`, to `create_cohort` as the recruit's initial layer.<br>**GPU.** `prepare_default_patch_recruits` returns the literal layer index 1. The demographic insertion step uses the returned index. | The initialization agrees in a one-layer patch. For a patch with more than one canopy layer, it can change layer-dependent decisions made before canopy placement is recomputed. The existing producer test checks the assigned layer and initial crown data. The downstream trajectory effect and original rationale remain unknown. **Likely rationale (inferred).** A fixed index matches the initial one-layer configuration of the coupled example. | [Native recruit creation](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/EDPhysiologyMod.F90#L2722) · [GPU layer selection](../src/gpu_ctsm/driver/source_demography.py#L337) · [GPU insertion](../src/gpu_ctsm/driver/source_demography.py#L215) · [Recruit initialization test](../tests/test_recruitment.py#L79) |
+| Seed-funded recruitment only in the default GPU producer (BIO-016) | Forest establishment and carbon accounting. A new cohort needs enough carbon to build its initial leaves, roots and wood. The normal source is the patch's stock of germinated seeds. | **Fortran.** With prescribed physiology enabled and a nonnegative per-plant-type prescribed recruitment rate, FATES sets the recruit count from the rate, patch area and daily time factor. When it creates a cohort in that branch, it credits the new biomass as a generic input and clears the germinated seed stock as a generic output.<br>**GPU.** The coupled default producer computes recruit count from germinated seed mass divided by the modeled cost per recruit, with patch area converting the seed stock per square metre into total mass. It debits that biomass from the seed stock. | This can change cohort establishment and carbon exchanges when the native prescribed branch is active. For example, seed-funded recruitment yields zero new trees from an empty seed stock, while a sufficient positive prescribed rate can establish a cohort. The existing GPU test covers the seed debit. The original rationale is unknown. **Likely rationale (inferred).** The seed-funded path implements the default prognostic carbon cycle without requiring an external recruitment input. | [Fortran prescribed count](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/EDPhysiologyMod.F90#L2624) · [Fortran prescribed carbon accounting](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/EDPhysiologyMod.F90#L2697) · [GPU coupled producer](../examples/source_environmental_record.py#L320) · [GPU count and seed debit](../src/gpu_ctsm/demography/recruitment.py#L50) · [Recruit carbon test](../tests/test_recruitment.py#L34) |
+| Daily canopy reorganization omitted in Panama (BIO-017) | Forest canopy competition. Crown spread controls how much ground trees cover. Canopy placement determines which trees stand in direct light and which grow beneath them. | **Fortran.** In prognostic vegetation, the daily site update recalculates crown spread and assigns canopy layers before its final cohort cleanup.<br>**GPU.** The demographic driver can call a canopy update after patch restructuring. A separate producer implements spread and organization through this interface. Panama passes `canopy_update=None`, so that stage carries forward the stored spread and the cohort layers returned by patch restructuring. | This matters when growth, recruitment or disturbance would change native spread or canopy placement. Preparing radiation using the resulting inventory is a separate operation. The existing canopy dynamics test covers the optional producer and rollback on failure. Original rationale is unknown. **Likely rationale (inferred).** The replay was assembled with patch restructuring and radiation refresh before enabling the daily canopy organization stage. | [Fortran spread and structure calls](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/main/EDMainMod.F90#L858) · [GPU optional update](../src/gpu_ctsm/driver/source_patch_dynamics.py#L127) · [GPU canopy producer](../src/gpu_ctsm/driver/source_canopy_dynamics.py#L32) · [Panama stage selection](../examples/panama_replay.py#L520) · [Canopy producer test](../tests/test_source_canopy_dynamics.py#L12) |
+| No annual leaf target optimization in the demographic example (BIO-018) | Forest carbon allocation. Trees spend carbon maintaining leaves. FATES can reduce the target leaf mass when the most shaded leaves cost more carbon than they earn through photosynthesis. It can also allow the canopy to expand again. | **Fortran.** On day `days_per_year - 1`, the prognostic vegetation driver calls `trim_canopy`. That routine adjusts each cohort's trim factor using its leaf-layer carbon balance and plant-type limits.<br>**GPU.** Daily growth reads the stored cohort trim factor when setting tissue targets. The coupled demographic day has no annual optimization step that updates it from leaf-layer carbon balance. Initialization, recruitment and fusion can still supply or change the stored factor. | For an established cohort whose annual balance would trigger trimming or expansion, the native target leaf mass changes. The GPU lacks that annual response. This can affect future leaf area and carbon allocation, including fine-root targets when tied to leaf mass. The trajectory effect has not been quantified. Original rationale is unknown. **Likely rationale (inferred).** The daily growth path can use a stored trim factor before the annual leaf optimization and its layer-specific carbon history are integrated. | [Fortran annual schedule](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/main/EDMainMod.F90#L911) · [Fortran trim adjustment](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/EDPhysiologyMod.F90#L825) · [GPU daily growth targets](../src/gpu_ctsm/driver/source_daily_vegetation.py#L154) · [GPU coupled daily steps](../examples/source_environmental_record.py#L341) · [GPU fusion trim](../src/gpu_ctsm/demography/fusion.py#L47) |
+| Crown damage dynamics disabled in the coupled demographic path (BIO-019) | Forest disturbance and recovery. A tree can survive losing branches and leaves. The lost material feeds litter pools, while the smaller crown changes the surviving tree's access to light. | **Fortran.** With tree damage enabled on a scheduled damage day, FATES splits surviving trees into damage classes, recalculates their crown area, and transfers lost leaf, reproductive, and branch biomass to litter. The native driver also calls a recovery routine for damaged cohorts.<br>**GPU.** The coupled daily driver uses the damage-off mortality snapshot. It carries a crown-damage class for cohort state and fusion checks, but its daily growth and population sequence does not produce new damage classes or run crown recovery. | This changes the trajectory relative to a reference with native crown damage enabled. Native treefall patch disturbance is a separate process. Existing GPU tests cover the mortality snapshot and carried rates for treefall. The original rationale is unknown. **Likely rationale (inferred).** The driver initially couples the damage-off mortality and litter branches while preserving the cohort field for compatible bookkeeping. | [Native damage gate](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/EDPhysiologyMod.F90#L281) · [Native biomass loss](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/EDPhysiologyMod.F90#L345) · [Native recovery call](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/main/EDMainMod.F90#L637) · [GPU mortality snapshot](../src/gpu_ctsm/demography/mortality_memory.py#L54) · [GPU daily population sequence](../src/gpu_ctsm/driver/source_demography.py#L281) · [GPU fusion class check](../src/gpu_ctsm/demography/fusion.py#L35) |
+| Logging demand rejected by the coupled demographic driver (BIO-020) | Forest harvest and carbon accounting. Logging can kill harvested trees, damage nearby trees, and divide removed biomass between litter and wood products. | **Fortran.** The patch driver computes direct, collateral and infrastructure mortality from host harvest inputs and cohort properties. When it creates a logging-disturbed patch, it calls the logging-specific litter and product accounting routine.<br>**GPU.** The selected daily disturbance producer requires the supplied logging area demand to equal zero. A positive demand invalidates the proposal and preserves the prior patch state. | A native run with positive logging demand can change tree survival, patch area and the destination of removed carbon. The GPU test applies a positive demand and checks rejection and rollback. **Documented rationale.** The producer rejects logging demand because it has no corresponding cohort logging rates. Using zero rates with a nonzero disturbed area would be inconsistent. | [Fortran harvest mortality](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/EDPatchDynamicsMod.F90#L266) · [Fortran disturbed patch](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/EDPatchDynamicsMod.F90#L761) · [Fortran wood product accounting](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/EDLoggingMortalityMod.F90#L1146) · [GPU rationale and guard](../src/gpu_ctsm/driver/source_disturbance.py#L136) · [Rollback test](../tests/test_source_disturbance.py#L71) |
+| Treefall-only patch spawning in the coupled driver (BIO-021) | Forest disturbance and land use. Fire moves some plant carbon into the atmosphere and leaves some as litter. Clearing land for crops or pasture changes vegetation and the area assigned to each land use. | **Fortran.** The patch driver selects a receiver for each disturbance type. Fire retains the donor land-use category and uses fire-specific litter and combustion accounting. Land-use change can create a patch in another category, with complete clearing for crop or pasture destinations and clearing-matrix mortality for other destinations.<br>**GPU.** The coupled restructuring stage spawns only treefall patches. It invalidates the transaction and restores the input patch inventory if an active patch carries any nonzero non-treefall disturbance or land-use transition demand. Logging also has the earlier guard in BIO-020. | A nonzero fire or land-use input can lead to a native patch transition while the coupled GPU path rejects it. The existing stage test covers rollback for unhandled disturbance. **Documented rationale.** Each enabled disturbance requires its corresponding spawning mode and transfers. | [Native receiver selection](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/EDPatchDynamicsMod.F90#L592) · [Native clearing and fire transfers](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/EDPatchDynamicsMod.F90#L771) · [Native combustion flux](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/EDPatchDynamicsMod.F90#L2330) · [GPU spawning and rollback](../src/gpu_ctsm/driver/source_patch_dynamics.py#L25) · [Coupled caller](../examples/source_environmental_record.py#L347) · [Stage rollback test](../tests/test_source_patch_dynamics.py#L12) |
+| Bounded patch fusion passes (BIO-022) | Forest heterogeneity. When the model contains too many patches, it merges patches with similar vegetation profiles. The allowed difference controls how much variation in forest structure survives a merge. | **Fortran.** Patch fusion starts at a configured profile tolerance. If the patch count remains above the limit, it relaxes the tolerance and tries again. It aborts if the tolerance grows above 100.<br>**GPU.** The fusion stage adds a static pass limit per land-use category, defaulting to 256. It invalidates the proposal and restores the inventory if the pass limit is exhausted while more merging is needed. Panama sets a one-pass limit and an initial tolerance of zero. Multiplicative relaxation would keep that tolerance at zero. | The bound can reject a state that the native algorithm would resolve on a later pass at a positive tolerance. The existing exhaustion test uses a positive initial tolerance and checks rollback when the one-pass bound is hit. The reason for Panama's exact settings is unknown. **Likely rationale (inferred).** A static bound limits work in the compiled scan. The single replay pass limits work further at the cost of later fusion attempts. | [Fortran starting tolerance](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/EDPatchDynamicsMod.F90#L2949) · [Fortran relaxation](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/EDPatchDynamicsMod.F90#L3175) · [GPU pass bound](../src/gpu_ctsm/demography/patch_traversal.py#L143) · [Panama settings](../examples/panama_replay.py#L529) · [Exhaustion test](../tests/test_patch_traversal.py#L75) |
+| Bounded cohort fusion passes (BIO-023) | Forest population structure. Cohorts group trees of similar size and age. Merging them preserves tree count and carbon while reducing the number of independently modeled groups. | **Fortran.** If a patch still exceeds its cohort limit after a merge pass, FATES multiplies the size tolerance by 1.1. It also relaxes the age tolerance when age tracking is enabled. The loop continues until the count fits or the size tolerance exceeds 100.<br>**GPU.** The same relaxation runs inside a fixed-length scan with a default limit of 256 passes. Exhaustion invalidates the proposal and restores the inventory. Panama's daily cohort cleanup passes a limit of one. | If enough similar cohorts become eligible only after tolerance relaxation, a one-pass run can reject a patch that the native loop would resolve. The existing exhaustion test verifies inventory rollback. **Documented rationale.** The fixed scan supports reverse-mode differentiation. The reason for the exact Panama limit is unknown. | [Fortran cohort relaxation](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/EDCohortDynamicsMod.F90#L1179) · [GPU rationale](../src/gpu_ctsm/demography/fusion.py#L73) · [GPU exhaustion guard](../src/gpu_ctsm/demography/fusion.py#L135) · [Panama cleanup](../examples/panama_replay.py#L472) · [Rollback test](../tests/test_fusion.py#L76) |
+| Soil-stress proxy for drought mortality (BIO-025) | Tree survival during drought. Water-carrying tissues lose conductivity under stress. The model can estimate the risk of death from that conductivity loss or use a soil-water stress proxy. | **Fortran.** With FATES-Hydro enabled, mortality depends on the largest fractional conductivity loss among the aboveground, transport-root and absorbing-root pathways. With hydraulics disabled, FATES instead uses the plant-type water stress factor `btran`, gated by dormancy and soil temperature in the rooted zone.<br>**GPU.** The coupled demographic caller uses the second branch. It calculates an annual mortality contribution when the plant is active, `btran` is below its configured threshold and the selected rooted layers are warmer than −2°C. | The comparison changes when native FATES-Hydro is enabled. The same soil conditions can yield different rates because the native hydraulic branch uses plant conductivity state. This can affect tree counts, mortality litter and treefall. Existing fixtures cover the native nonhydraulic rates and rooted-temperature selection. Original rationale is unknown. **Likely rationale (inferred).** The proxy uses the water stress and soil temperatures already available from the coupled land driver. | [Fortran mortality branches](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/EDMortalityFunctionsMod.F90#L164) · [GPU calculation](../src/gpu_ctsm/biogeochem/mortality.py#L81) · [GPU mortality caller](../src/gpu_ctsm/driver/source_demography.py#L23) · [Native comparison fixtures](../tests/test_mortality.py#L23) |
+| Daily mean water stress for Panama mortality (BIO-026) | Drought and tree survival. The plant water stress factor ranges from zero under severe stress to one under no stress. A short severe episode and a day of moderate stress can produce different mortality estimates. | **Fortran.** The patch disturbance routine passes the current patch `btran_ft` to mortality and uses the 24-hour mean for vegetation temperature. The host also maintains a separate 24-hour water stress summary.<br>**GPU replay.** Panama maps each cohort's plant type to the patch's stored water stress mean before calling the nonhydraulic mortality calculation. The GPU environmental update feeds accepted per-plant-type stress into that history. | If the current water stress and the mean fall on opposite sides of the mortality threshold, one path can impose a drought mortality contribution while the other yields zero. If both are below the threshold, the rate can still differ. The exact rationale is unknown. **Likely rationale (inferred).** The daily producer uses the accumulated patch history available at the daily boundary. | [Fortran mortality inputs](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/EDPatchDynamicsMod.F90#L248) · [Native separate stress history](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/main/FatesInterfaceMod.F90#L2335) · [GPU history update](../src/gpu_ctsm/driver/source_environment_record.py#L61) · [Replay mortality binding](../examples/source_environmental_record.py#L373) |
+| Linear carbon starvation in the coupled demographic example (BIO-028) | Tree survival when carbon reserves run low. Stored carbon helps trees maintain their tissues when photosynthesis does not supply enough. The model compares reserves with the leaf mass of a fully leafed-out tree. | **Fortran.** CTSM selects a linear or exponential mortality response through `fates_cstarvation_model`. The linear response reaches zero at the configured reserve ratio, while the exponential response decays gradually before the near-zero cutoff. The pinned CTSM default is linear.<br>**GPU.** The lower-level mortality kernel supports both responses. The coupled demographic example calls the driver without a selector and therefore uses its linear default. | The binding can change mortality and litter inputs relative to native runs configured for exponential starvation. It follows the pinned default for a native linear run. Original rationale is unknown. **Likely rationale (inferred).** The coupled example uses the standard native branch without exposing a second configuration option. | [Native branch selection](../../src/utils/clmfates_interfaceMod.F90#L588) · [Native default](../../bld/namelist_files/namelist_defaults_ctsm.xml#L2710) · [Fortran formulas](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/EDMortalityFunctionsMod.F90#L214) · [GPU driver default](../src/gpu_ctsm/driver/source_demography.py#L23) · [Coupled caller](../examples/source_environmental_record.py#L306) |
+| Environmental mortality in the coupled demographic path (BIO-027) | Tree survival. The default calculation estimates deaths from factors such as depleted carbon reserves, drought and cold. A prescribed experiment can instead supply mortality rates for trees at different canopy levels. | **Fortran.** Prescribed physiology selects a plant-type mortality rate for layer-one trees and a separate rate for understory trees. It zeros the starvation, hydraulic failure and freezing contributions in that branch.<br>**GPU.** The coupled driver calls the normal mortality kernel, which computes those environmental contributions. It supplies no prescribed canopy-versus-understory mortality selector. | A native prescribed-physiology experiment can respond differently to the same cold or drought. This can change the surviving tree count and subsequent litter inputs. The existing GPU fixture covers the normal mortality branch. Original rationale is unknown. **Likely rationale (inferred).** The coupled driver implements mortality driven by the simulated plant and soil state first. | [Fortran prescribed branch](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/EDMortalityFunctionsMod.F90#L262) · [GPU branch scope](../src/gpu_ctsm/biogeochem/mortality.py#L55) · [Coupled caller](../examples/source_environmental_record.py#L306) · [Normal mortality fixture](../tests/test_mortality.py#L23) |
+| Bounded small-patch cleanup (BIO-024) | Forest patch area. A very small patch may be folded into another patch so the site keeps its total modeled area. This can combine vegetation and litter from areas with different histories. | **Fortran.** `terminate_patches` traverses the linked patch list and has a recovery branch after more than ten repeated attempts at a patch. <br>**GPU.** Cleanup retains that recovery rule and adds a total scan bound. Its default is `(capacity + 1) × (capacity + 11)`, where capacity is the available patch-slot count. A caller can set a lower bound. If there is still an unvisited patch when the bound is exhausted, the proposal is rejected. | A restrictive bound can interrupt a traversal the reference would continue. The existing one-step test verifies that the original patch state, land-use flags and patch numbers are restored. Original rationale is unknown. **Likely rationale (inferred).** The static bound limits compiled cleanup work and makes the failure explicit. | [Native traversal and recovery](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/EDPatchDynamicsMod.F90#L3407) · [GPU default bound](../src/gpu_ctsm/demography/patch_termination.py#L68) · [GPU exhaustion check](../src/gpu_ctsm/demography/patch_termination.py#L180) · [Rollback test](../tests/test_patch_termination.py#L75) |
 
 ## Biogeochemical coupling
 
-### Effective root uptake for methane over adaptive steps (BIO-007)
-
-The selected single patch adapter derives methane's effective uptake from
-accepted layer extraction integrals divided by accepted total transpiration.
-It passes record mean transpiration and sets uptake to zero when transpiration
-is zero. This carries the GPU substep transport into the methane boundary.
-The native methane calculation consumes the host effective transpiration
-roots, separately from the anatomical roots used for diffusion. The GPU
-aggregation can differ when uptake changes within a record. The cited adapter
-requires patch-specific integrals for an equivalent multipatch treatment.
-A matched native record comparison remains open.
-[Physical transport and methane binding](tropical_validation.md) ·
-[Native boundary inputs](methane.md#aerenchyma-and-ebullition)
-
-### Nitrate runoff with a dry mixing layer (BIO-008)
-
-The native nitrate runoff expression divides by surface mixing water
-in the selected leaching branch. The GPU defines surface nitrate export
-as zero when that store is dry and surface runoff is zero. Subsurface
-leaching can still proceed if its independent water denominator is valid.
-The guard preserves rejection when surface runoff is positive with a dry
-mixing layer. It avoids an undefined surface expression without masking
-the separate subsurface export. The Panama groundwater replay exposed
-this case at record 2,535. The plan reports 24 focused leaching tests and
-a replay that continued through cursor 3,408. Commit `9a8182b05`
-(2026-11-29) records the integrated guard. Individual decision attribution
-is unverified.
-[GPU leaching](../src/gpu_ctsm/biogeochem/nitrogen_leaching.py#L34) ·
-[Native runoff formula](../../src/soilbiogeochem/SoilBiogeochemNLeachingMod.F90#L234) ·
-[Pinned replay evidence](implementation_plan.md)
-
-### Organic transport exchange in budget acceptance (BIO-009)
-
-The GPU retains the native organic transport stencil, including the
-potential for a numerical mass exchange at shallow bedrock. The coupled
-GPU acceptance ledger explicitly books the signed advection and diffusion
-exchange for carbon and nitrogen before testing closure. This choice
-changes the acceptance accounting, while the represented transport
-continues to use the source stencil. It prevents a native stencil
-imbalance from being attributed to respiration or counted as an unexplained
-loss. Compiled fixtures cover the stencil and fold, and GPU stage tests
-cover journal closure. A comparison to native host budget acceptance is
-pending.
-[Native stencil and validation](organic_transport.md) ·
-[GPU acceptance ledger](../src/gpu_ctsm/driver/soil_transport.py#L57)
+| Decision | Land process and what the checks cover | Implementation and Fortran comparison | Reason, impact and evidence | Code and notes |
+| --- | --- | --- | --- | --- |
+| Rejecting invalid daily litter fragmentation (BIO-011) | Dead leaves, fine roots and wood supply carbon to the soil as they break into smaller pieces. The daily update tracks the material left in the original litter pools and the material released for soil decomposition. | **Fortran.** `CWDOut` computes the outgoing amount from the old pool, its annual rate, the day fraction and the environmental multiplier. `PreDisturbanceIntegrateLitter` adds new litter and subtracts that outgoing amount directly.<br>**GPU.** The same update forms a candidate. Both daily vegetation paths use its validity flag. The GPU flags a candidate with negative or nonfinite pools, invalid rates or scalars, or an absolute litter mass residual at or above 1e-10. | An excessive rate can produce a negative candidate instead of a capped transfer. The GPU test supplies 1000 per year with unit environmental scalars and checks that the candidate is invalid. That test covers step acceptance under extreme inputs. The normal-rate transfer equations agree. Original rationale is unknown. **Likely rationale (inferred).** Rejecting the candidate exposes unusable inputs without silently changing the transfer rate or losing carbon. | [Fortran outgoing fragmentation](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/EDPhysiologyMod.F90#L3213) · [Fortran pool update](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/EDPhysiologyMod.F90#L570) · [GPU validity checks](../src/gpu_ctsm/biogeochem/litter.py#L121) · [Single-patch caller](../src/gpu_ctsm/driver/source_daily_vegetation.py#L125) · [Demographic caller](../src/gpu_ctsm/driver/source_demography.py#L186) · [Excessive-rate test](../tests/test_litter.py#L89) |
+| Normalized Q10 temperature response in the coupled replay (BIO-033) | Soil decomposition and respiration. Warmer soil generally speeds the breakdown of organic material. The temperature response defines how much faster the model breaks it down at a given temperature. | **Fortran.** CENTURY uses a normalized Q10 response by default, with a separate sensitivity below freezing. The alternative arctangent curve is available when Q10 normalization is disabled. The default normalization matches the curves at 15°C.<br>**GPU.** The lower-level scalar function implements both curves. The coupled record runner and Panama's daily litter adapter use the normalized Q10 defaults. | This agrees with the pinned native defaults. If the reference uses the arctangent curve, the response can differ away from the normalization point and change soil respiration and the environmental multiplier for litter fragmentation. The scalar fixture compares individual calculations with compiled Fortran. Original rationale is unknown. **Likely rationale (inferred).** Both coupled callers use the default response to keep the soil and litter boundaries consistent. | [Native temperature controls](../../src/soilbiogeochem/SoilBiogeochemDecompCascadeBGCMod.F90#L40) · [Native normalization](../../src/soilbiogeochem/SoilBiogeochemDecompCascadeBGCMod.F90#L866) · [GPU scalar choices](../src/gpu_ctsm/biogeochem/decomposition_scalars.py#L96) · [Coupled reaction defaults](../src/gpu_ctsm/driver/soil_biogeochemistry.py#L32) · [Early soil reaction defaults](../src/gpu_ctsm/driver/soil_transport.py#L24) · [Replay litter scalar binding](../examples/panama_replay.py#L391) · [Native scalar fixture](../tests/test_decomposition_scalars.py#L19) |
+| Separate ammonium and nitrate pools in the coupled soil reactions (BIO-031) | Soil nitrogen chemistry. Ammonium and nitrate are two forms of mineral nitrogen. Microbial reactions can convert ammonium to nitrate, and denitrification can send nitrogen back to the atmosphere as gas. | **Fortran.** With `use_nitrif_denitrif` off, competition draws from a single mineral nitrogen pool. The enabled branch tracks ammonium and nitrate separately and includes nitrification and denitrification. CTSM defaults to the enabled branch when soil decomposition is active.<br>**GPU.** The coupled reaction stage always computes the gas reaction potentials and calls the split-pool competition function. It has no switch to the single-pool competition branch. | A native comparison with nitrification and denitrification disabled uses a different nitrogen budget and can yield different mineral stocks, decomposition rates and gas losses. The connected reaction test checks the selected split-pool transfers and budgets. Original rationale is unknown. **Likely rationale (inferred).** The coupled port implemented the default active soil chemistry and retained its independent pools for transport. | [Native branch selection](../../src/soilbiogeochem/SoilBiogeochemCompetitionMod.F90#L303) · [Native single-pool budget](../../src/soilbiogeochem/SoilBiogeochemCompetitionMod.F90#L381) · [CTSM defaults](../../bld/namelist_files/namelist_defaults_ctsm.xml#L2693) · [GPU gas and competition calls](../src/gpu_ctsm/driver/soil_reactions.py#L88) · [Connected reaction test](../tests/test_soil_reactions.py#L30) |
+| Carbon-only plant nitrogen exchange in coupled soil reactions (BIO-030) | Plant nutrition and decomposition. Roots and decomposer microbes can draw nitrogen from the same soil pools. Root uptake can reduce the nitrogen left for microbes to break down litter. Dead plant material can return organic nitrogen to the soil. | **Fortran.** Under nitrogen-coupled FATES, CTSM computes demand in each layer from root carbon and plant-type ammonium and nitrate uptake capacities. Under carbon-only FATES, the plant contribution to this demand is zero. When plant nitrogen is tracked, FATES also supplies nitrogen litter by chemical class and CTSM adds it to the receiving soil pools.<br>**GPU.** The coupled soil reaction stage always passes zero plant demand into mineral nitrogen competition. The coupled record runner replaces only the held carbon litter input with the daily vegetation export. Nitrogen litter remains an explicit forcing input, set to zero in Panama. Supplemental mineral nitrogen is a separate policy. | This follows the pinned carbon-only default. A nitrogen-coupled native run can withdraw mineral nitrogen for roots and return nitrogen in fresh litter, and change how much nitrogen is available for later decomposition and nitrogen gas production. The connected GPU test covers the carbon-only reaction and mass budgets. Original rationale is unknown. **Likely rationale (inferred).** The boundary matches the coupled plant state's carbon-only allocation model. | [Native layer demand](../../src/soilbiogeochem/SoilBiogeochemCompetitionMod.F90#L615) · [Native carbon-only default](../../bld/namelist_files/namelist_defaults_ctsm.xml#L2732) · [GPU zero-demand input](../src/gpu_ctsm/driver/soil_reactions.py#L90) · [Native carbon-only litter initialization](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/main/FatesInterfaceMod.F90#L351) · [Native nitrogen litter transfer](../../src/utils/clmfates_interfaceMod.F90#L1433) · [GPU held litter binding](../src/gpu_ctsm/driver/source_record_runner.py#L175) · [Panama nitrogen litter input](../examples/panama_replay.py#L438) · [Connected reaction test](../tests/test_soil_reactions.py#L30) |
+| CENTURY-only coupled soil decomposition (BIO-029) | Soil carbon storage and respiration. Dead plant material can become soil organic matter or be released to the atmosphere as carbon dioxide. The decomposition model controls the rates and the destinations. | **Fortran.** CTSM selects CENTURY or MIMICS through `soil_decomp_method` when running with prognostic FATES. MIMICS explicitly tracks microbial biomass. CENTURY is the pinned default for prognostic FATES.<br>**GPU.** The coupled soil reaction stage requires six carbon and nitrogen pools per layer and directly builds the CENTURY transfers and rates. The litter adapter supplies inputs for that branch. | This matches the native default model selection. A native MIMICS configuration uses different pools and reactions, which can change soil stocks, respiration and nutrient release under the same weather. The connected GPU test checks the CENTURY carbon and nitrogen transfers and budgets. Original rationale is unknown. **Likely rationale (inferred).** The coupled port started with the native default and its existing litter interface. | [Fortran model selection](../../src/soilbiogeochem/SoilBiogeochemDecompCascadeConType.F90#L115) · [Native default](../../bld/namelist_files/namelist_defaults_ctsm.xml#L2688) · [Native microbial pools](../../src/soilbiogeochem/SoilBiogeochemDecompCascadeMIMICSMod.F90#L484) · [GPU reaction stage](../src/gpu_ctsm/driver/soil_reactions.py#L69) · [Connected model test](../tests/test_soil_reactions.py#L30) |
+| Soil litter transfer requires a closed mass budget (BIO-012) | Soil carbon inputs. This boundary spreads dead leaves and wood across shallow layers and routes dead roots to their corresponding decomposition layers. The receiving pools track how readily the material breaks down. | **Fortran.** `FluxIntoLitterPools` weights patch contributions by area, multiplies wood transfers by the supplied cellulose and lignin fractions, and accumulates root-derived transfers using the host's layer map. The accumulation applies the fractions directly.<br>**GPU.** The boundary uses these same weights and mappings and validates the resulting transfer before the daily callers accept it. Patch fractions and wood chemistry must each sum to one within 1e-10. The active source layers must map to active receiving layers. The adapter also checks for stranded mass and a mass residual at or above 1e-10 kg C per square metre per day. | The guard changes acceptance for inconsistent area, chemistry or depth inputs. For example, supplying cellulose and lignin fractions of 0.30 each leaves 40% of fragmented wood unassigned in the transfer equation. The existing GPU boundary test checks that this input is invalid. Original rationale is unknown. **Likely rationale (inferred).** Validate the carbon handoff before either daily caller commits an incomplete transfer. | [Fortran profile and layer limits](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/FatesSoilBGCFluxMod.F90#L720) · [Fortran wood allocation](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/FatesSoilBGCFluxMod.F90#L779) · [GPU checks](../src/gpu_ctsm/driver/soil_bgc_flux.py#L65) · [Single-patch caller](../src/gpu_ctsm/driver/source_daily_vegetation.py#L125) · [Demographic caller](../src/gpu_ctsm/driver/source_patch_dynamics.py#L138) · [Boundary tests](../tests/test_soil_litter_flux.py#L48) |
+| Total-water-storage inundation in coupled methane (BIO-034) | Wet soil and methane. The inundated fraction sets how much of the column is treated as flooded, where limited oxygen changes methane production and oxidation. | **Fortran.** CTSM can use diagnosed pond coverage, a water-table and runoff relationship, or a linear relationship with total water storage. The last is the pinned default for the current physics configuration.<br>**GPU.** The coupled methane driver uses total water storage with mapped slope and intercept coefficients, then passes the resulting fraction to the wet and dry zone update. | The selection matches the pinned default. Native total water storage combines area-weighted land-column storage with river water volume divided by grid area and converted to water mass per area. Panama supplies one column with weight one and zero river volume. Even with the same inundation equation, omitting a nonzero river contribution or other columns can change its input and therefore the flooded fraction. Against a native run using pond coverage or water-table inversion, it can change the modeled flooded fraction and methane exchange under the same weather. This fraction is separate from the pond coverage input in BIO-005, which affects bubble pressure. Original rationale is unknown. **Likely rationale (inferred).** The coupled port uses the current CTSM default and its mapped coefficients. | [Native inundation methods](../../src/cpl/share_esmf/ch4FInundatedStreamType.F90#L299) · [CTSM default](../../bld/namelist_files/namelist_defaults_ctsm.xml#L2589) · [Native total water storage](../../src/main/lnd2atmMod.F90#L475) · [Panama storage inputs](../src/gpu_ctsm/driver/cheng_soil_methane.py#L70) · [GPU storage binding](../src/gpu_ctsm/driver/methane_storage.py#L53) · [GPU inundation calculation](../src/gpu_ctsm/driver/methane_hydrology.py#L27) |
+| Calculated oxidation around plant gas channels (BIO-035) | Methane transport through plants. Some plants have air channels, called aerenchyma, that carry soil gases. Microbes can consume some methane near the roots before it reaches the atmosphere. | **Fortran.** The default for FATES calculates oxidation around the roots. A native run with `use_aereoxid_prog` disabled instead removes a parameterized fraction of methane entering the plant pathway and adds it to oxidation.<br>**GPU.** Lower-level methane routines retain both choices. The coupled column uses the calculated oxidation default without a replay selector for the fixed-fraction branch. | Compared with a native fixed-fraction run, calculated oxidation can change how much methane from the plant pathway reaches the atmosphere as soil conditions vary. Existing exchange fixtures cover the plant pathway calculations. Original rationale is unknown. **Likely rationale (inferred).** The coupled path follows the FATES default while retaining the option at component level. | [Native FATES default](../../bld/namelist_files/namelist_defaults_ctsm.xml#L2592) · [Native fixed oxidation](../../src/biogeochem/CH4Mod.F90#L4042) · [GPU column default](../src/gpu_ctsm/driver/methane_column.py#L33) · [GPU fixed oxidation](../src/gpu_ctsm/biogeochem/methane_competition.py#L56) · [Plant gas exchange fixtures](../tests/test_methane_exchange.py#L28) |
+| Methane freeze-out disabled in the coupled column (BIO-036) | Soil gas during freezing. When pore water freezes, it can exclude dissolved gas. That loss of liquid storage can change the concentration that drives diffusion and contribute to an emission pulse. | **Fortran.** The default `ch4frzout` is false. When enabled, the surface and soil-layer gas storage calculations use the liquid share of pore water, with a floor of 0.05. When disabled, they use a liquid share of one for this calculation.<br>**GPU.** The diffusion component implements both choices. The coupled column uses `freeze_out=False` and Panama does not override it. | The selection agrees with the pinned default. A native comparison with freeze-out enabled can differ when soil contains ice, even without snow cover. The toggle controls gas storage. Cold suppression of gas diffusivity is separate and can still operate with freeze-out off. In fully liquid soil both choices give a liquid share of one. The existing diffusion test compares both branches in cold soil. Original rationale is unknown. **Likely rationale (inferred).** The coupled driver follows the native default. | [Fortran default](../../src/biogeochem/ch4varcon.F90#L66) · [Fortran storage calculation](../../src/biogeochem/CH4Mod.F90#L4121) · [GPU column option](../src/gpu_ctsm/driver/methane_column.py#L33) · [GPU forwarding to diffusion](../src/gpu_ctsm/driver/methane_zone.py#L112) · [Cold diffusion comparison](../tests/test_methane_diffusion.py#L46) |
+| Matching minimum oxygen response at the soil–methane boundary (BIO-037) | Decomposition in wet soil. When oxygen runs low, decomposition can slow. The minimum oxygen multiplier sets how much breakdown the model still allows under severe oxygen limitation. | **Fortran.** Soil decomposition and methane production read the same `mino2lim` parameter from the shared parameter bundle. Decomposition uses it as a lower bound on the unsaturated oxygen-stress multiplier. Methane production also uses it in its seasonal inundation adjustment.<br>**GPU.** The coupled stage receives the parameter separately in each component bundle and requires their absolute difference to be less than 1e-12 before committing. | Internally consistent inputs preserve the shared parameter relationship. A caller supplying inconsistent copies gets a rejected record and retains the prior state. The documentation rationale is inferred from the guard and the native shared input. | [Native decomposition parameter](../../src/soilbiogeochem/SoilBiogeochemDecompCascadeBGCMod.F90#L595) · [Native methane parameter](../../src/biogeochem/CH4Mod.F90#L2604) · [Native seasonal use](../../src/biogeochem/CH4Mod.F90#L2666) · [GPU consistency and rollback](../src/gpu_ctsm/driver/soil_methane.py#L107) |
+| Methane carbon adjustment retained as a diagnostic (BIO-038) | Land–atmosphere carbon accounting. Soil decomposition releases carbon. Methane production changes some of that carbon's destination from carbon dioxide to methane, and methane oxidation can return it to carbon dioxide. | **Fortran.** CTSM calculates a net methane carbon adjustment. With atmospheric methane coupling enabled, the land export adds this adjustment to its carbon dioxide exchange. The default offline mode leaves that atmospheric adjustment off.<br>**GPU.** The coupled soil and methane stage computes the adjustment and includes it in its internal carbon closure check. The offline replay has no corresponding land-to-atmosphere carbon dioxide export step. Its methane boundary also derives partial pressure from a prescribed mixing ratio and air pressure, matching the native offline recipe. Native online methane instead receives partial pressure from the atmosphere. | A native atmosphere-coupled run can report a different carbon dioxide exchange even when the internal soil methane calculation agrees. The GPU adjustment is available in the component result. **Documented rationale.** Its use in the internal journal accounts for the fate of respired carbon without applying the adjustment twice. | [Native offline default](../../src/biogeochem/ch4varcon.F90#L54) · [Fortran atmospheric carbon export](../../src/main/lnd2atmMod.F90#L289) · [Native methane forcing branches](../../src/biogeochem/CH4Mod.F90#L1940) · [GPU atmospheric input](../src/gpu_ctsm/driver/cheng_ctsm_traits.py#L67) · [GPU methane carbon adjustment](../src/gpu_ctsm/driver/methane_column.py#L82) · [GPU carbon journal](../src/gpu_ctsm/driver/soil_methane.py#L99) |
+| Normalized root profiles required for methane publication (BIO-039) | Plant-mediated methane diffusion. The distribution of roots by depth determines where soil gases can enter plant air channels. Crown area separately determines the woody fraction used to calculate the porosity of that pathway. | **Fortran.** FATES adds each established cohort's root profile, then normalizes the patch total when it is above the near-zero threshold. Woody crown area is divided by total crown area. The host uses the resulting woody fraction to blend the two porosity terms.<br>**GPU.** The port uses the same sums and porosity blend. It additionally requires each contributing cohort profile to sum to one within 1e-10. At the coupled boundary a published patch profile must either sum to zero or be within 1e-10 of one. | For ordinary normalized profiles, the extra checks preserve the native calculation. A malformed but positive input profile can be normalized by the Fortran patch aggregation while the GPU producer flags the input. **Likely rationale (inferred).** Reject inconsistent depth inputs before they silently change the relative contribution of cohorts. The checks concern anatomical diffusion profiles. Water uptake for transpiration-driven loss is covered by BIO-007. | [Native patch root aggregation](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/FatesSoilBGCFluxMod.F90#L357) · [Native porosity blend](../../src/biogeochem/CH4Mod.F90#L3138) · [GPU validation and aggregation](../src/gpu_ctsm/biogeochem/fates_patch_boundary.py#L19) · [GPU methane binding](../src/gpu_ctsm/driver/soil_methane.py#L83) · [Root export tests](../tests/test_fates_patch_roots.py) |
+| Default methane production modifiers in the coupled column (BIO-040) | Methane production in soil. Soil acidity can change microbial activity, and small oxygen-poor pockets can produce methane even above the water table. Soil nutrient limits can also affect the respiration that supplies carbon for methane. | **Fortran.** Optional branches apply a pH response, allow methane production above the water table with oxygen inhibition, or remove nitrogen limitation from the methane fraction using the respiration limitation factor.<br>**GPU.** The production kernel implements all three controls. The coupled wet and dry zone calls leave them at their disabled defaults. | With any modifier enabled in the native reference, methane production can differ despite the same water table and bulk soil temperature. With the microsite option disabled, the GPU sets production above the diagnosed water table to zero. Original rationale is unknown. **Likely rationale (inferred).** The coupled path binds the default production configuration first. | [Native controls](../../src/biogeochem/ch4varcon.F90#L60) · [Native pH response](../../src/biogeochem/CH4Mod.F90#L2742) · [Native microsite branch](../../src/biogeochem/CH4Mod.F90#L2808) · [GPU production controls](../src/gpu_ctsm/biogeochem/methane_production.py#L47) · [Coupled zone call](../src/gpu_ctsm/driver/methane_zone.py#L88) |
+| Vertically resolved land soil in coupled methane production (BIO-041) | Methane production below ground and under lakes. The amount of decomposing carbon sets the supply for methane. Where it decomposes controls how far methane travels through soil or water before reaching the air. | **Fortran.** For vertically resolved land soil, production follows respiration by depth. In the single decomposition-layer branch, Fortran redistributes production using root fractions and a shallow depth-weighted term. If lake production is enabled, lake sediment carbon and a separate temperature response determine production. Fortran applies an explicit freezing cutoff to the single-layer and lake branches.<br>**GPU.** The coupled column selects non-lake, vertically resolved production and partitions it using the soil respiration profile. It relies on upstream soil respiration and liquid water controls for the cold-soil response. | This matches the comparable native land branch. A comparison against native lake production or the single-layer branch can differ in both the amount and depth of methane production. Lake production is off by default in the pinned source. Original rationale is unknown. **Likely rationale (inferred).** The selected branch matches the resolved soil and carbon inputs already available in the coupled port. | [Native lake selection](../../src/biogeochem/CH4Mod.F90#L2204) · [Native production and depth branches](../../src/biogeochem/CH4Mod.F90#L2680) · [Native lake default](../../src/biogeochem/ch4varcon.F90#L27) · [GPU column scope](../src/gpu_ctsm/driver/methane_column.py#L35) · [GPU depth partition](../src/gpu_ctsm/biogeochem/methane_production.py#L76) |
+| Current-record storage drives GPU methane flooding (BIO-042) | Timing of soil flooding and methane exchange. Rain or drainage can change how much water the land stores over a timestep. That storage feeds the estimate of flooded soil area. | **Fortran.** With total-water-storage inundation, the methane call reads the stored gridcell water diagnostic. The regular host timestep calls methane before `lnd2atm`, which refreshes that diagnostic. After initialization the methane call therefore normally reads the value published at the previous step.<br>**GPU.** The source record runner rebuilds water storage from the current completed physical endpoint and feeds it into methane on that same record. | A rainfall or drainage event can affect GPU inundation a record sooner than this native ordering. The effect depends on the inundation coefficients and whether either solution clips at zero or one. This comparison identifies the input timing from the callers. Its magnitude has not been quantified. Original rationale is unknown. **Likely rationale (inferred).** The GPU assembles the coupled gas proposal from the same completed physical endpoint as its other hydrologic inputs. | [Native methane call](../../src/main/clm_driver.F90#L1263) · [Native export call](../../src/main/clm_driver.F90#L1383) · [Native diagnostic refresh](../../src/main/lnd2atmMod.F90#L475) · [Native diagnostic consumer](../../src/cpl/share_esmf/ch4FInundatedStreamType.F90#L314) · [GPU endpoint storage](../src/gpu_ctsm/driver/physical_biogeochemical_record.py#L37) · [GPU inundation input](../src/gpu_ctsm/driver/methane_storage.py#L52) |
+| Effective root uptake for methane over adaptive steps (BIO-007) | Methane transport through plants. Root water uptake supplies the effective transport profile used at the methane boundary. | **GPU.** The adapter passes record mean transpiration and divides each layer’s integrated extraction by the patch transpiration integral when positive. It accepts patch-resolved integrals directly and uses column totals only for a single patch. Zero transpiration produces no transpiration-driven methane loss. **Fortran.** `ch4Mod` receives the current host patch transpiration rate and effective root uptake fractions. For each layer, transpiration loss multiplies dissolved methane concentration by the layer uptake fraction and patch transpiration, then divides by layer thickness and converts millimetres to metres. Anatomical root fractions enter a separate diffusion calculation. For the soil water sink, native CTSM separately weights each active patch’s root profile by its transpiration and area, normalizes by total weighted transpiration, then multiplies by the column transpiration rate. The GPU aggregation can differ when uptake changes within a record. The adapter checks that layer extraction sums to patch transpiration and that area-weighted patch totals reproduce the column integrals. | A matched native record comparison remains open. | [GPU patch and column checks](../src/gpu_ctsm/driver/physical_biogeochemical_record.py#L48) · [Column water journal test](../tests/test_tropical_source_record.py#L335) · [Patch journal test](../tests/test_tropical_source_record.py#L619) · [Fortran patch-to-column sink](../../src/biogeophys/SoilWaterPlantSinkMod.F90#L201) · [Physical transport and methane binding](tropical_validation.md) · [Fortran transpiration loss](../../src/biogeochem/ch4Mod.F90#L3270) · [Native boundary inputs](methane.md#aerenchyma-and-ebullition) |
+| Drainage leaching without fast nitrate movement (BIO-032) | Soil nitrogen transport. Nitrate dissolves in water, which can move it between soil layers and carry it out of the root zone. | **Fortran.** When split nitrogen chemistry and `use_nvmovement` are enabled, CTSM solves fast aqueous nitrate advection and diffusion before its mineral nitrogen leaching update. The fast-movement option is off in the pinned defaults.<br>**GPU.** The coupled soil driver directly applies the drainage and runoff nitrate leaching calculation. It has no corresponding fast aqueous transport stage. | With fast movement enabled in the native comparison, water can redistribute nitrate between layers before it leaves the column, changing the stocks available for later reactions and the timing of export. The rationale is unknown. **Likely rationale (inferred).** The coupled driver implements the default drainage route first. | [Native fast movement gate](../../src/biogeochem/CNDriverMod.F90#L1070) · [Native transport routine](../../src/soilbiogeochem/SoilNitrogenMovementMod.F90#L40) · [GPU leaching call](../src/gpu_ctsm/driver/soil_biogeochemistry.py#L58) |
+| Nitrate runoff with a dry mixing layer (BIO-008) | Nitrogen exported by runoff and drainage. The dry-layer check separates zero surface nitrate export from valid deeper leaching. | The native nitrate runoff expression divides by surface mixing water in the selected leaching branch. | The GPU defines surface nitrate export as zero when that store is dry and surface runoff is zero. Subsurface leaching can still proceed if its independent water denominator is valid. The guard preserves rejection when surface runoff is positive with a dry mixing layer. It avoids an undefined surface expression without masking the separate subsurface export. The Panama groundwater replay exposed this case at record 2,535. The plan reports 24 focused leaching tests and a replay that continued through cursor 3,408. Individual decision attribution is unverified. | [GPU leaching](../src/gpu_ctsm/biogeochem/nitrogen_leaching.py#L34) · [Native runoff formula](../../src/soilbiogeochem/SoilBiogeochemNLeachingMod.F90#L234) · [Pinned replay evidence](implementation_plan.md) |
+| Organic transport exchange in budget acceptance (BIO-009) | Soil carbon and nitrogen transport. The checks distinguish numerical mass exchange from biological carbon release. | The GPU retains the native organic transport stencil, including the potential for a numerical mass exchange at shallow bedrock. The coupled GPU acceptance ledger explicitly books the signed advection and diffusion exchange for carbon and nitrogen before testing closure. | This choice changes the acceptance accounting, while the represented transport continues to use the source stencil. It prevents a native stencil imbalance from being attributed to respiration or counted as an unexplained loss. Compiled fixtures cover the stencil and fold, and GPU stage tests cover journal closure. A comparison to native host budget acceptance is pending. | [Native stencil and validation](organic_transport.md) · [GPU acceptance ledger](../src/gpu_ctsm/driver/soil_transport.py#L57) |
 
 ## Offline forcing
 
-### Offline solar geometry and shortwave partition (FORCE-001, FORCE-003)
-
-The circular 365-day option uses 23.44° obliquity and a day-80 equinox with
-no equation of time. Native LILAC and NUOPC call `shr_orb_decl` for
-both the current calendar day and the next radiation day, passing
-eccentricity, perihelion longitude, mean longitude at the vernal
-equinox and obliquity. The circular adapter approximates this orbital
-calculation and the host interval-averaged zenith. Supplied declination is an alternative. For raw incident
-shortwave, the adapter can use fixed fractions or a CLM4 offline partition.
-The native LILAC and NUOPC import interfaces receive four separate fluxes
-for visible and near-infrared direct and diffuse radiation. The offline
-partition constructs those four inputs from broadband forcing when only
-that input is available. The adapter can preserve, zero or reject positive nighttime input. These choices
-make the offline boundary explicit when host inputs are missing. They can
-change direct and diffuse light, absorbed energy and photosynthesis. The
-archive-informed Panama configuration uses CLM4 and preserves incident
-shortwave. Historical DATM configuration and original attribution are
-unverified.
-A separate geometry difference remains even with supplied declination.
-The offline adapter computes horizontal incidence from time, latitude
-and longitude. Native `SurfaceAlbedoMod` computes gridcell zenith and
-azimuth, then projects incidence onto the slope and aspect of eligible
-hillslope columns when meteorology downscaling is enabled. It clips
-negative slope incidence to zero while the gridcell sun is above the
-horizon. The offline input path lacks that column projection, so its
-light and absorbed energy can differ on slopes under that native option.
-[Native column incidence](../../src/biogeophys/SurfaceAlbedoMod.F90#L252) ·
-[Native LILAC orbital calls](../../src/cpl/lilac/lnd_comp_esmf.F90#L657) ·
-[Native NUOPC orbital calls](../../src/cpl/nuopc/lnd_comp_nuopc.F90#L912) ·
-[Native LILAC band imports](../../src/cpl/lilac/lnd_import_export.F90#L155) ·
-[Native NUOPC band imports](../../src/cpl/nuopc/lnd_import_export.F90#L570) ·
-[Forcing policies](surface_and_forcing.md) ·
-[Adapter](../src/gpu_ctsm/driver/forcing.py)
-
-### Offline forcing subdivision (FORCE-002)
-
-When the offline adapter subdivides hourly forcing, it holds each hourly
-flux mean over the child steps to preserve the hourly integral. Temperature,
-pressure, specific humidity and wind can instead be interpolated linearly
-between sample centers. These choices change substep boundary conditions
-relative to a host supplying a different intra-hour series, particularly for
-nonlinear exchange calculations. They apply to callers of the offline reader.
-The historical host's interpolation settings and original attribution are
-unverified.
-[Forcing reader](../src/gpu_ctsm/io/forcing.py#L123)
+| Decision | Land process and what the checks cover | Implementation and Fortran comparison | Reason, impact and evidence | Code and notes |
+| --- | --- | --- | --- | --- |
+| Offline solar geometry and shortwave partition (FORCE-001, FORCE-003) | Sunlight reaching the land. Solar angle and the division of sunlight into bands and streams affect heating and photosynthesis. | The circular 365-day option uses 23.44° obliquity and a day-80 equinox with no equation of time. | Native LILAC and NUOPC call `shr_orb_decl` for both the current calendar day and the next radiation day, passing eccentricity, perihelion longitude, mean longitude at the vernal equinox and obliquity. The circular adapter approximates this orbital calculation and the host interval-averaged zenith. Supplied declination is an alternative. For raw incident shortwave, the adapter can use fixed fractions or a CLM4 offline partition. The native LILAC and NUOPC import interfaces receive four separate fluxes for visible and near-infrared direct and diffuse radiation. When only broadband forcing is available, both GPU policies first divide it using the configured visible fraction. The fixed policy divides each band using the configured diffuse fraction. The CLM4 policy computes a separate cubic direct fraction from the irradiance in each band, clips it to [0.01, 0.99], and sets diffuse flux to the remainder. Both conserve the broadband total that reaches the partition. The adapter can preserve positive input below its calculated horizon, zero it and journal the discarded flux, or reject it. Preserve passes the flux to the held optics. The normalized FATES night coefficients reflect it once installed, while before the first scheduled albedo update the cold HLM coefficients apply. Thus a solar time mismatch can change absorption and the reported incident and reflected totals, depending on the policy and optical state. These choices make the offline boundary explicit when host inputs are missing. They can change direct and diffuse light, absorbed energy and photosynthesis. The archive-informed Panama configuration uses CLM4 and preserves incident shortwave. Historical DATM configuration and original attribution are unverified. A separate geometry difference remains even with supplied declination. The offline adapter computes horizontal incidence from time, latitude and longitude. Native `SurfaceAlbedoMod` computes gridcell zenith and azimuth, then projects incidence onto the slope and aspect of eligible hillslope columns when meteorology downscaling is enabled. It clips negative slope incidence to zero while the gridcell sun is above the horizon. The offline input path lacks that column projection, so its light and absorbed energy can differ on slopes under that native option. | [Native column incidence](../../src/biogeophys/SurfaceAlbedoMod.F90#L252) · [Native LILAC orbital calls](../../src/cpl/lilac/lnd_comp_esmf.F90#L657) · [Native NUOPC orbital calls](../../src/cpl/nuopc/lnd_comp_nuopc.F90#L912) · [Native LILAC band imports](../../src/cpl/lilac/lnd_import_export.F90#L155) · [Native NUOPC band imports](../../src/cpl/nuopc/lnd_import_export.F90#L570) · [Forcing policies](surface_and_forcing.md) · [Adapter](../src/gpu_ctsm/driver/forcing.py) · [Cold optical state](../src/gpu_ctsm/driver/radiation_clock.py#L45) |
+| Offline forcing subdivision (FORCE-002) | Weather inputs at shorter timesteps. Holding a flux preserves the hourly total. Interpolating weather state changes the conditions seen inside the hour. | When the offline adapter subdivides hourly forcing, it holds each hourly flux mean over the child steps to preserve the hourly integral. | Temperature, pressure, specific humidity and wind can instead be interpolated linearly between sample centers. These choices change substep boundary conditions relative to a host supplying a different intra-hour series, particularly for nonlinear exchange calculations. They apply to callers of the offline reader. The historical host's interpolation settings and original attribution are unverified. | [Forcing reader](../src/gpu_ctsm/io/forcing.py#L123) |
 
 ## Provisional Panama reconstructions and configuration
 
-### Archive-informed atmospheric boundary (FORCE-004, FORCE-005)
+| Decision | Land process and what the checks cover | Implementation and Fortran comparison | Reason, impact and evidence | Code and notes |
+| --- | --- | --- | --- | --- |
+| Archive-informed atmospheric boundary (FORCE-004, FORCE-005) | Weather supplied to Panama. Humidity affects evaporation, longwave radiation affects heating, and atmospheric CO₂ affects plant uptake. Monthly comparisons constrain these inputs. | **Fortran reference.** NUOPC imports specific humidity and downwelling longwave as supplied atmospheric fields. It converts imported CO₂ mixing ratio to partial pressure using air pressure.<br>**GPU replay.** The archive-informed configuration uses an optional half-hour cyclic lag with specific humidity derived from relative humidity, temperature and pressure. It supplies reconstructed longwave in place of the earlier 400 W/m² constant. The generator converts relative humidity to vapor pressure using Tetens saturation pressure, estimates effective atmospheric emissivity with the CLM4 relation, then multiplies by the Stefan–Boltzmann constant and air temperature to the fourth power. The generator holds the hourly flux over the child records and aligns it with the selected lag policy. It uses 367 ppm CO₂ inferred from archived partial and surface pressures. | These choices supply atmospheric inputs where the original host fields or settings are unavailable. Monthly humidity and longwave comparisons constrain the reconstruction. The short replay exercises the resulting drivers, and monthly agreement cannot identify the original half-hourly recipe. | [Input derivation and bounded replay evidence](implementation_plan.md) · [Longwave generator](../tools/reconstruct_cheng_longwave.py#L26) · [Longwave file contract](surface_and_forcing.md#provided-longwave-file-contract) · [Native atmospheric imports](../../src/cpl/nuopc/lnd_import_export.F90#L550) · [Native CO₂ conversion](../../src/cpl/nuopc/lnd_import_export.F90#L689) |
+| Panama hydraulic and vegetation parameter mapping (PARAM-002) | Soil and plant parameter assignment. Archive comparisons check which parameters best match soil water potential and saturated area. | The CLI defaults to ten soil groups ordered `[1,1,2,2,3,3,4,4,5,5]`, maps the early and late parameter groups to two slots using the same tropical evergreen source PFT, and defaults `fmax` to CSV column 21. These bindings affect retention, flow, plant traits and, when TOPMODEL is enabled, runoff. The archive-informed runs override the soil sequence with `[1,1,1,2,3,3,4,4,5,5]`, inferred by comparing monthly soil water and potential. Monthly saturated fraction and water-table depth support the column 21 interpretation. | The original experiment's explicit mapping remains unverified. This is a reconstruction of Fortran inputs, with the original decision attribution unverified. | [Replay settings](../examples/panama_replay.py) · [Archive checks](implementation_plan.md) |
+| Panama surface and subsurface runoff selection (HYDRO-001) | Panama runoff and groundwater drainage. The settings control which routes remove rain and groundwater from the land column. | The replay defaults to the non-aquifer drainage path with static site slope. | The independently selectable archive TOPMODEL and groundwater switches activate saturated-area surface runoff and the deferred exponential subsurface path, respectively. The latter also selects aquifer initialization. The archive-informed choices draw on monthly runoff and water-table diagnostics and alter routing, aquifer storage and drainage timing. The bounded runs establish acceptance for the selected configurations. The historical native configuration remains unverified. | [Replay settings](../examples/panama_replay.py) · [Configuration evidence](implementation_plan.md) |
+| Fixed Panama merge thresholds and population limits (PARAM-007) | Forest structure. Cohort fusion groups similar trees. Patch fusion groups areas with similar vegetation profiles. These thresholds control how much size, age and spatial variation is retained. | **Fortran.** FATES reads the starting thresholds from its parameter file. The pinned defaults are 0.08 for relative cohort diameter difference, 0.08 for relative cohort age difference and 0.05 for patch profile difference. The defaults allow 100 cohorts per patch and set patch count limits of 9 primary, 4 secondary, 2 range, 2 pasture and 1 cropland per site.<br>**GPU replay.** Panama's cleanup supplies 0.01 for diameter, 0.40 for age and zero for patch profiles. It caps the retained population at six cohorts per patch and provides one land-use category, with a patch limit of two when native treefall is enabled and one otherwise. | Relative to the pinned defaults, the starting comparison is stricter for diameter and patch profiles, and more permissive for age when age tracking applies. The thresholds can change which pairs merge before relaxation. The lower population limits can trigger pressure to merge earlier, reducing the number of independently modeled groups or rejecting the update if the limits cannot be met. ARCH-003 describes the separate physical storage capacity. The pass caps in BIO-022 and BIO-023 separately affect whether the model can try again. The historical Panama values and the original rationale for these exact settings are unknown. **Likely rationale (inferred).** The replay supplies explicit thresholds and limits to run its bounded demographic cleanup without reconstructing the historical host settings. | [Native cohort defaults](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/parameter_files/fates_params_default.json#L1706) · [Native patch default](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/parameter_files/fates_params_default.json#L2007) · [Native cohort limit](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/parameter_files/fates_params_default.json#L1986) · [Native patch limits](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/parameter_files/fates_params_default.json#L1685) · [GPU cohort settings](../examples/panama_replay.py#L468) · [GPU patch settings](../examples/panama_replay.py#L528) |
+| Zero mineral nitrogen imports in Panama (PARAM-008) | Soil nitrogen supply. Atmospheric deposition delivers nitrogen to the land. Biological fixation can also convert atmospheric nitrogen into forms that enter the soil. | **Fortran.** CTSM reads atmospheric nitrogen deposition and, in the split mineral nitrogen branch, adds deposition and soil-directed fixation to ammonium using separate depth profiles.<br>**GPU replay.** The soil reaction boundary accepts per-layer ammonium and nitrate imports. Panama supplies zero arrays for both, so these imports contribute no nitrogen. Supplemental nitrogen during competition is a separate source. | Compared with a native run with positive deposition or soil-directed fixation, this removes that source and its vertical distribution. It can change soil nitrogen stocks, gas losses and leaching even with supplemental nitrogen enabled. The original Panama rates and rationale are unknown. **Likely rationale (inferred).** The replay uses a zero boundary where matching nitrogen forcing and fixation inputs have not been reconstructed. | [Native deposition input](../../src/biogeochem/CNNDynamicsMod.F90#L141) · [Native soil update](../../src/soilbiogeochem/SoilBiogeochemNStateUpdate1Mod.F90#L81) · [GPU replay inputs](../examples/panama_replay.py#L435) · [GPU reaction boundary](../src/gpu_ctsm/driver/soil_reactions.py#L18) |
+| Prescribed wood chemistry in Panama litter transfer (PARAM-006) | Soil carbon and nutrients. As dead wood breaks into smaller pieces, its cellulose and lignin enter separate soil litter pools. Lignin gives wood rigidity and generally breaks down more slowly. | **Fortran.** FATES reads the cellulose and lignin fractions from its parameter file and applies them to wood fragments above and below ground. The checked-in defaults are 0.76 and 0.24.<br>**GPU replay.** The Panama caller passes 0.70 and 0.30 to the daily litter adapter, which accepts both fractions as inputs. | Compared with the checked-in defaults, the replay sends six percentage points more fragmented wood to the lignin pool and six fewer to cellulose. Total transferred mass is unchanged for the same amount of fragmented wood, while the pool allocation can affect later decomposition and nutrient release. The historical Panama parameters and the reason for selecting 70/30 are unknown. **Likely rationale (inferred).** Prescribing the fractions let the replay drive litter transfer with a complete input bundle. | [Native parameter loading](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/main/EDParamsMod.F90#L337) · [Native defaults](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/parameter_files/fates_params_default.json#L1832) · [Native wood transfer](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/FatesSoilBGCFluxMod.F90#L778) · [Replay inputs](../examples/panama_replay.py#L526) · [GPU daily litter adapter](../src/gpu_ctsm/driver/source_daily_vegetation.py#L112) |
+| Panama thermal and active soil depth reconstruction (INIT-002) | Starting soil geometry. Active depths control which layers hold water, exchange heat and support soil reactions. | The replay uses 15 thermal nodes and sets both the bedrock layer and the decomposition depth in layers to ten. The archived thermal coordinates support the node geometry. Active hydrologic and decomposition depth still depend on reconstructed settings. These limits affect water storage, root access and the depth over which soil reactions run. The thermal mixture uses the member porosity in the solid conductivity exponent, making the result depend on where the member override is applied. The replay selects the unsquared organic fraction option. This entry records a provisional input binding. The native thermal mixture also uses final porosity, so the material comparison depends on the original override order and organic fraction settings, which remain unverified. | Original attribution is unverified. | [Grid evidence](soil_column.md) · [Thermal adapter](../src/gpu_ctsm/driver/cheng_soil_grid.py) · [Replay settings](../examples/panama_replay.py) |
+| Prescribed canopy photosynthesis capacity ratio (PARAM-003) | Leaf carbon uptake in light. Vcmax limits carbon fixation and Jmax limits the supply of energy from electron transport. Their ratio affects which process limits photosynthesis. | **Fortran.** The native leaf calculation can use supplied top-of-canopy Jmax scaled by leaf nitrogen and day length. In the Kumarathunge acclimation branch it computes the Jmax-to-Vcmax ratio from home and growth temperatures.<br>**GPU replay.** Panama binds top-of-canopy Jmax to 1.67 times member Vcmax and refreshes that ratio when it updates the member leaf traits. The replay also supplies fixed top-leaf nitrogen (1.5), nitrogen-profile slope and intercept (0.00963 and 2.43), and respiration base rate (2.525e-6) to the canopy trait bundle. Fortran uses the available plant or parameter inputs to scale respiration and capacity down the canopy. Its decay coefficient is the exponential of slope times top Vcmax minus intercept. | A constant ratio removes that source of acclimation variability where the native comparison enables it. It also differs from a supplied top-of-canopy Jmax that does not have the same ratio. The old experiment’s capacity and acclimation settings remain unverified. **Likely rationale (inferred).** The binding supplies a usable Jmax from the member Vcmax without reconstructing a separate Jmax profile. The fixed nitrogen and respiration inputs can also change how uptake and respiration vary with canopy depth. Their historical Panama counterparts are unverified. | [Fortran leaf capacity branches](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeophys/LeafBiophysicsMod.F90#L1930) · [GPU replay trait refresh](../examples/panama_replay.py#L541) · [Replay canopy trait inputs](../examples/panama_replay.py#L415) · [Fortran leaf respiration](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeophys/LeafBiophysicsMod.F90#L1743) · [Fortran profile coefficient](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeophys/LeafBiophysicsMod.F90#L2070) |
+| Full-depth root limit in Panama phenology (PARAM-005) | Drought response. The model estimates water conditions experienced by roots by weighting soil layers according to root abundance. The deepest eligible layer can change that signal. | **Fortran.** The host supplies the smaller of the soil layer count and the previous year's active-layer index as maximum rooting depth during the run. FATES weights soil moisture over eligible layers and excludes the top layer from this memory calculation.<br>**GPU replay.** Panama passes the configured hydrologic layer count as the phenology root limit. Its litter boundary also receives the configured decomposition-layer count as its root limit. | These fixed limits can change the drought signal or belowground litter distribution if the native soil has a shallower active layer. For warm soil with full-depth eligibility this distinction may be inactive. Historical settings and original rationale are unknown. **Likely rationale (inferred).** An unfrozen tropical column can use the full modeled rooting depth without constructing a seasonal thaw history. | [Native host rooting limit](../../src/utils/clmfates_interfaceMod.F90#L1248) · [Native moisture memory](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/main/FatesCumulativeMemoryMod.F90#L182) · [GPU phenology inputs](../examples/panama_replay.py#L505) · [GPU litter inputs](../examples/panama_replay.py#L526) |
+| Prescribed evergreen habit in Panama phenology (PARAM-004) | Seasonal leaf replacement. Plant habit determines whether seasonal drought or cold can trigger leaf shedding and later flush. | **Fortran.** The daily FATES driver selects prognostic or satellite phenology according to the host configuration when vegetation dynamics are enabled. <br>**GPU replay.** The replay calls the environmental phenology producer, with both plant slots bound to the evergreen habit and initialized fully flushed. The site and cohort parameter bundles are supplied explicitly by the replay. | This is a reconstruction choice. A reference configuration with deciduous plant types or prescribed satellite phenology can yield different leaf area and litter timing. The prescribed evergreen habit does not mean the replay disables all daily phenology calculations. Historical trait and switch settings remain unverified. **Likely rationale (inferred).** Both replay slots use the selected tropical evergreen source type, consistent with the provisional parameter mapping in PARAM-002. | [Native phenology dispatch](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/main/EDMainMod.F90#L211) · [GPU replay habit settings](../examples/panama_replay.py#L441) · [GPU daily producer call](../examples/panama_replay.py#L505) |
+| Panama seed and disturbance boundaries (BIO-004) | Forest recovery and disturbance. Seeds influence recruitment, and treefall and land-use transitions alter forest patches. | The replay enables native treefall by default and supplies zero external seed import, dispersal fractions, other disturbance rates and land-use rates. These prescribed inputs suppress exchanges and transitions that the native model can represent when enabled. They can change recruitment, patch turnover and carbon export. This is an explicit replay configuration. | The original Panama inputs and decision attribution are unverified. | [Replay disturbance and daily inputs](../examples/panama_replay.py#L456) |
+| Zero thaw depth disables organic soil mixing in Panama (PARAM-009) | Vertical soil carbon and nitrogen transport. The active layer is the depth of soil that thaws. Native CTSM uses thaw depth to choose how strongly organic matter mixes between soil layers. | **Fortran.** The host accumulates the maximum thaw depth. The transport routine uses the larger of the current and previous annual maxima. A positive maximum selects freeze–thaw mixing or the ordinary mixing branch, depending on depth. Two zeros select no mixing.<br>**GPU replay.** Panama supplies zero for both annual thaw depths at the organic transport boundary. This selects the same no-mixing coefficients the source uses for a fully frozen column. | In a native warm column with a positive thaw maximum, organic matter can move between layers if the relevant coefficients are nonzero. The replay suppresses that redistribution, which can change depth profiles and later decomposition. The historical thaw inputs and original rationale are unknown. **Likely rationale (inferred).** Zero placeholders let the replay run before coupling an annual thaw-depth history. | [Native thaw tracking](../../src/biogeophys/ActiveLayerMod.F90#L175) · [Native mixing branches](../../src/soilbiogeochem/SoilBiogeochemLittVertTranspMod.F90#L192) · [GPU transport call](../src/gpu_ctsm/driver/soil_transport.py#L47) · [Replay zero inputs](../examples/panama_replay.py#L545) |
+| Panama methane surface boundary (BIO-005) | Methane exchange at the soil surface. Conductance and pond coverage affect the ways methane can escape to the atmosphere. | The replay supplies fixed ground conductance 0.005 and microtopography sigma 0.05, and zero surface fraction. Conductance is in metres per second and sets how readily gas crosses the surface boundary. CTSM calculates the patch conductance during the surface flux solve. Sigma, in metres, measures small-scale differences in surface height. The native host derives it from slope, and methane uses it to estimate the thickness of the unsaturated surface layer as the greater of 5 cm and three times sigma minus the stored water depth. The replay presets both values. They enter the methane boundary adapter rather than being supplied by a matched native host state. The replay passes the actual stored surface water amount but sets the methane pond fraction to zero. Fortran reads the diagnosed pond fraction and adds pond-water pressure in the saturated bubble calculation when that fraction is positive. The zero setting bypasses this pressure term even when the GPU land state stores surface water. It can change the amount of dissolved methane needed before bubbles form. | The original host values, matched-state effect and decision attribution are unverified. | [Replay inputs](../examples/panama_replay.py#L545) · [Methane boundary adapter](../src/gpu_ctsm/driver/cheng_soil_methane.py#L59) · [Fortran ponding pressure](../../src/biogeochem/CH4Mod.F90#L3458) · [GPU bubble calculation](../src/gpu_ctsm/biogeochem/methane_exchange.py#L23) · [Native slope-to-sigma calculation](../../src/main/initVerticalMod.F90#L663) · [Native surface thickness](../../src/biogeochem/CH4Mod.F90#L3920) · [GPU surface thickness](../src/gpu_ctsm/biogeochem/methane_surface.py#L82) · [Native canopy conductance output](../../src/biogeophys/CanopyFluxesMod.F90#L1106) |
+| Offline solar calendar boundary (CLOCK-001) | Timing of reflected sunlight calculations. The model calendar determines when albedo is refreshed for the next radiation step. | **Fortran.** LILAC skips albedo on step one. NUOPC updates on step one if the supplied next radiation day matches the next land calendar day within 1e-10 days. At later steps both use the `nextsw_cday >= -0.5` check.<br>**GPU.** The Panama entry point selects LILAC and derives calendar inputs from the land clock. The lower-level adapter also accepts NUOPC with an explicit atmospheric calendar. | The chosen calendar can change when the replay prepares albedo and canopy optics relative to an atmosphere-driven run. Historical settings and original rationale are unknown. **Likely rationale (inferred).** LILAC lets the replay run with the land clock when atmospheric calendar inputs are unavailable. | [Replay CLI](../examples/panama_replay.py#L835) · [Calendar adapter](../src/gpu_ctsm/driver/cheng_records.py) · [Native scheduling comparison](ground_optics.md#coupler-scheduling) · [Fortran LILAC](../../src/cpl/lilac/lnd_comp_esmf.F90#L677) · [Fortran NUOPC](../../src/cpl/nuopc/lnd_comp_nuopc.F90#L859) |
+| Panama reconstructed vegetation and soil stocks (INIT-003) | Starting forest and soil carbon. Initial plant size, leaf state and soil stocks influence the early trajectory. | The replay initializes cohorts at the selected FATES minimum height and density with fully flushed evergreen phenology. It uses the selected six-pool CENTURY initialization and binds one leaf-age slot and three uptake-memory layers. With one slot, there is no older class to receive leaf carbon. Native PARTEH can use multiple age classes and transfers a fraction of each younger class to the next older one based on the period and leaf longevity. The restriction can change age-specific turnover relative to a native run with multiple classes. These settings determine the initial carbon inventories and available memory for subsequent leaf and root dynamics. The reconstruction uses pinned source-derived defaults. | The original historical initial stocks and memory settings are unavailable, so their difference from this reconstruction is unresolved. Original attribution for the replay binding is unverified. | [Native leaf aging](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/parteh/PRTGenericMod.F90#L1384) · [Cold-state assembly](../src/gpu_ctsm/driver/cheng_cold_start.py) · [Replay settings](../examples/panama_replay.py) · [Historical evidence](cheng_etal_elmfates_history.md) |
 
-The Panama replay has an optional half-hour cyclic lag and derives specific
-humidity from relative humidity, temperature and pressure in that mode.
-Those choices were compared with archived monthly means. The replay also
-supports supplied longwave because the meteorology archive lacks it. The
-documented reconstruction uses temperature and humidity with an emissivity
-recipe and checks against monthly FLDS. It replaces the earlier constant
-400 W/m² in the archive-informed configuration. The same configuration uses
-367 ppm CO₂ inferred from archived partial pressure and surface pressure.
-These choices change the atmospheric drivers for the same raw archive.
-The documented short replays exercise the resulting inputs. Monthly
-agreement cannot identify the original subhourly forcing recipe. These are
-Panama reconstruction choices with attribution at the project-documentation
-level.
-[Input derivation and bounded replay evidence](implementation_plan.md) ·
-[Longwave file contract](surface_and_forcing.md#provided-longwave-file-contract)
+## Science output comparisons
 
-### Panama hydraulic and vegetation parameter mapping (PARAM-002)
-
-The CLI defaults to ten soil groups ordered `[1,1,2,2,3,3,4,4,5,5]`,
-maps the early and late parameter groups to two slots using the same tropical
-evergreen source PFT, and defaults `fmax` to CSV column 21. These bindings
-affect retention, flow, plant traits and, when TOPMODEL is enabled, runoff.
-The archive-informed runs override the soil sequence with
-`[1,1,1,2,3,3,4,4,5,5]`, inferred by comparing monthly soil water and
-potential. Monthly saturated fraction and water-table depth support the
-column 21 interpretation. The original experiment's explicit mapping remains
-unverified. This is a reconstruction of Fortran inputs, with the original
-decision attribution unverified.
-[Replay settings](../examples/panama_replay.py) · [Archive checks](implementation_plan.md)
-
-### Panama surface and subsurface runoff selection (HYDRO-001)
-
-The replay defaults to the non-aquifer drainage path with static site slope.
-The independently selectable archive TOPMODEL and groundwater switches
-activate saturated-area surface runoff and the deferred exponential
-subsurface path, respectively. The latter also selects aquifer initialization.
-The archive-informed choices draw on monthly runoff and water-table
-diagnostics and alter routing, aquifer storage and drainage timing. The
-bounded runs establish acceptance for the selected configurations.
-The historical native configuration remains unverified.
-[Replay settings](../examples/panama_replay.py) · [Configuration evidence](implementation_plan.md)
-
-### Panama litter fragmentation rates (BIO-003)
-
-The replay passes provisional rates of 0.52, 0.383, 0.383 and 0.19 per year
-for wood and 1 per year for fine litter. These are explicit inputs to the
-litter model and affect the timing of transfer to soil carbon. The historical
-FATES configuration is unavailable, so the numeric difference from that
-run is unresolved. The rates are a documented reconstruction choice.
-The temperature and moisture decomposition scalars now come from the
-accepted pre-drainage soil state using source-derived functions.
-[Replay settings and manifest](../examples/panama_replay.py)
-
-### Panama thermal and active soil depth reconstruction (INIT-002)
-
-The replay uses 15 thermal nodes and sets both the bedrock layer and the
-decomposition depth in layers to ten. The archived thermal coordinates
-support the node geometry. Active hydrologic and decomposition depth still
-depend on reconstructed settings. These limits affect water storage, root
-access and the depth over which soil reactions run. The thermal mixture uses
-the member porosity in the solid conductivity exponent, making the result
-depend on where the member override is applied. The replay selects the
-unsquared organic fraction option. This entry records a provisional input
-binding. The native thermal mixture also uses final porosity, so the
-material comparison depends on the original override order and organic
-fraction settings, which remain unverified. Original attribution is
-unverified.
-[Grid evidence](soil_column.md) · [Thermal adapter](../src/gpu_ctsm/driver/cheng_soil_grid.py) ·
-[Replay settings](../examples/panama_replay.py)
-
-### Panama seed and disturbance boundaries (BIO-004)
-
-The replay enables native treefall by default and supplies zero external
-seed import, dispersal fractions, other disturbance rates and land-use
-rates. These prescribed inputs suppress exchanges and transitions that
-the native model can represent when enabled. They can change recruitment,
-patch turnover and carbon export. This is an explicit replay configuration.
-The original Panama inputs and decision attribution are unverified.
-[Replay disturbance and daily inputs](../examples/panama_replay.py#L456)
-
-### Panama methane surface boundary (BIO-005)
-
-The replay supplies fixed ground conductance 0.005 and microtopography
-sigma 0.05, and zero surface fraction and current and previous active-layer
-inputs. These provisional values come from the existing example setup.
-They enter the methane boundary adapter rather than being supplied by a
-matched native host state. The binding can affect surface exchange and
-the methane trajectory. The original host values, matched-state effect
-and decision attribution are unverified.
-[Replay inputs](../examples/panama_replay.py#L545) ·
-[Methane boundary adapter](../src/gpu_ctsm/driver/cheng_soil_methane.py)
-
-### Offline solar calendar boundary (CLOCK-001)
-
-The Panama entry point selects LILAC and derives calendar inputs from the
-land clock. The lower level record adapter also accepts NUOPC with an
-explicit atmospheric calendar. The native radiation schedule treats the
-first step differently under LILAC and NUOPC. Choosing the offline
-calendar thus fixes when the replay can prepare its next albedo and canopy
-optics relative to an atmosphere driven configuration. This is a caller
-scope choice. The selected LILAC scheduling rule follows its source branch.
-The historical host calendar and original attribution are unverified.
-[Replay CLI](../examples/panama_replay.py#L835) ·
-[Calendar adapter](../src/gpu_ctsm/driver/cheng_records.py) ·
-[Native scheduling comparison](ground_optics.md#coupler-scheduling)
-
-### Panama reconstructed vegetation and soil stocks (INIT-003)
-
-The replay initializes cohorts at the selected FATES minimum height and
-density with fully flushed evergreen phenology. It uses the selected
-six-pool CENTURY initialization and binds one leaf-age slot and three
-uptake-memory layers. These settings determine the initial carbon
-inventories and available memory for subsequent leaf and root dynamics.
-The reconstruction uses pinned source-derived defaults. The original
-historical initial stocks and memory settings are unavailable, so their
-difference from this reconstruction is unresolved. Original attribution
-for the replay binding is unverified.
-[Cold-state assembly](../src/gpu_ctsm/driver/cheng_cold_start.py) ·
-[Replay settings](../examples/panama_replay.py) ·
-[Historical evidence](cheng_etal_elmfates_history.md)
+| Decision | Land process and what the checks cover | Implementation and Fortran comparison | Reason, impact and evidence | Code and notes |
+| --- | --- | --- | --- | --- |
+| Biomass by plant type without age classes (HIST-002) | Forest carbon stocks. Biomass is the carbon held in living plants. The history checks verify the reduction by plant type and its units. | **Archived ELM–FATES output.** `BIOMASS_AGEPFT` retains both age and numeric plant type slots. **GPU replay.** `BIOMASS_BY_PFT` sums living cohort stocks by plant type across ages, weighting by cohort population and site area. The monthly ledger weights the accepted end-of-record inventory by elapsed time. The archive reader collapses age bins using the published map. | The reduction permits a comparison of total biomass by numeric plant type. It discards age structure and does not establish the native sampling order or the historical early/late labels. This affects reported science output. | [GPU biomass reduction](../examples/panama_replay.py#L219) · [Archive age-bin reduction](../src/gpu_ctsm/io/cheng_history.py) · [Comparison evidence](implementation_plan.md) |
+| Liquid runoff reporting scope (HIST-003) | Water leaving the land. Runoff includes surface water and subsurface drainage. A reporting comparison needs to account for which routes each model includes. | **Fortran.** `HydrologyDrainage` sums drainage, surface runoff, the `qrgwl` runoff term and perched drainage into `QRUNOFF`. The history field is a mean of total liquid runoff, excluding the land-use change correction. <br>**GPU replay.** The ledger reports modeled liquid runoff from the accepted surface record and reports the completed record’s subsurface drainage receipt separately as `QDRAI` on both replay drainage paths. It does not publish a separate `QRGWL` field or model snow capping. | As a total liquid flux, the output can be compared where matching runoff routes are active. Native `QDRAI` in the cited branch adds saturated excess drainage and topographic subsurface drainage. The replay reads the record-end `aquifer.baseflow` receipt and does not publish those contributions separately. Matching field names therefore cannot establish that the underlying routes match. The replay's omission of a snow capping diagnostic is separate from the liquid total. | [Native subsurface drainage sum](../../src/biogeophys/SoilHydrologyMod.F90#L1397) · [Native QDRAI history](../../src/biogeophys/WaterFluxType.F90#L495) · [Native runoff sum](../../src/biogeophys/HydrologyDrainageMod.F90#L230) · [Fortran history definition](../../src/biogeophys/WaterFluxType.F90#L560) · [GPU history binding](../examples/panama_replay.py#L576) |
 
 ## Superseded trajectory choices
 
-### Early Panama decomposition inputs (BIO-010)
-
-Early replay used a uniform surface litter profile and unit temperature
-and moisture decomposition scalars. In the pinned host these inputs
-depend on the soil profile and the pre-drainage state. The early binding
-therefore removed temperature and moisture sensitivity from those scalar
-inputs and spread litter uniformly across the selected layers. Current
-replay uses the source-derived profile and scalars calculated from the
-accepted pre-drainage snapshot. Checkpoints from the placeholder phase
-reflect the earlier input policy. Original attribution for the placeholder
-choice is unverified.
-[Planned replacement and verification](implementation_plan.md) ·
-[Current replay producer](../examples/panama_replay.py#L365)
-
-### Midnight grouping in the environmental day prototype (ORDER-004)
-
-The earlier environmental-day prototype groups carbon by midnight. The
-pinned FATES host gate consumes the current first timestep's canopy
-fluxes before daily dynamics. This changes the record membership of the
-daily window and can affect turnover, allocation and respiration holds.
-The prototype grouped complete days to exercise coupled integration.
-The standalone source-record replay uses the source gate. The documented
-prototype gradient and carbon tests apply to the prototype schedule.
-Original attribution is unverified.
-[Daily gate audit](source_record_order.md) · [Prototype evidence](implementation_plan.md)
+| Decision | Land process and what the checks cover | Implementation and Fortran comparison | Reason, impact and evidence | Code and notes |
+| --- | --- | --- | --- | --- |
+| Early Panama decomposition inputs (BIO-010) | Litter placement and decomposition. Temperature and moisture regulate decay, and the litter profile determines which layers receive fresh carbon. | Early replay used a uniform surface litter profile and unit temperature and moisture decomposition scalars. In the pinned host these inputs depend on the soil profile and the pre-drainage state. The early binding therefore removed temperature and moisture sensitivity from those scalar inputs and spread litter uniformly across the selected layers. Current replay uses the source-derived profile and scalars calculated from the accepted pre-drainage snapshot. Checkpoints from the placeholder phase reflect the earlier input policy. | Original attribution for the placeholder choice is unverified. | [Planned replacement and verification](implementation_plan.md) · [Current replay producer](../examples/panama_replay.py#L365) |
+| Midnight grouping in the environmental day prototype (ORDER-004) | Daily plant carbon balance. The comparison concerns which half-hourly carbon fluxes enter the next allocation calculation. | **Fortran.** Canopy fluxes enter the FATES accumulators before the driver checks `is_beg_curr_day`. That gate compares step-end time of day to the model timestep, so the first step’s flux belongs to the window being consumed.<br>**GPU prototype.** The earlier environmental-day path groups fluxes by midnight. | This changes the record membership of the daily window and can affect turnover, allocation and respiration holds. The prototype grouped complete days to exercise coupled integration. The standalone source-record replay uses the source gate. The documented prototype gradient and carbon tests apply to the prototype schedule. Original attribution is unverified. | [Fortran canopy accumulation](../../src/biogeophys/CanopyFluxesMod.F90#L1646) · [Fortran daily gate](../../src/utils/clm_time_manager.F90#L1629) · [Daily gate audit](source_record_order.md) · [Prototype evidence](implementation_plan.md) |
 
 ## Review candidate dispositions
 
@@ -1012,21 +212,39 @@ difference register or still require evidence.
 | ARCH-002, IO-001 | Execution venue and checkpoint metadata. No demonstrated change to an accepted model trajectory from these items. |
 | AD-004 | Forward execution skips derivative reconstruction. The candidate identifies an execution setting and supplies no evidence of changed primal physics. |
 | BIO-002, ORDER-001, ORDER-003, PREC-001 | The cited options reproduce selected native boundaries, clock behavior, or rounding. Separate changes to integration order are covered by ORDER-002. |
+| BIO-003 | The replay fixes the four wood rates and the fine-litter rate at the same values as the pinned Fortran defaults. These rates set how quickly dead plant material fragments. The temperature and moisture multipliers also use the native clipped product. A native parameter override could change the rates. The historical settings remain unknown. See [Fortran defaults](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/parameter_files/fates_params_default.json#L1650), [native scalar](https://github.com/NGEET/fates/blob/c62abca2214059b2ed1710f596fb666365c63f61/biogeochem/EDPhysiologyMod.F90#L3147), [replay rates](../examples/panama_replay.py#L199) and [GPU scalar](../src/gpu_ctsm/biogeochem/litter.py#L135). See PARAM-006 for the separate difference in where the fragments go. |
 | PHASE-003 | Run configuration and coverage evidence for PHASE-001 and PHASE-002. |
-| INIT-001 | The natural-soil temperature and phase split follow a pinned CTSM fallback. Its use in the historical Panama reconstruction is provisional. PHASE-001 describes the different algorithm applied to that state. |
+| INIT-001 | The pinned CTSM natural-ground fallback sets 272 K. The water initializer caps volumetric water by saturation, then places it in ice at or below freezing and liquid otherwise, using the appropriate phase density. The GPU follows these rules for its reconstructed start. See [Fortran temperature](../../src/biogeophys/TemperatureType.F90#L786), [Fortran water partition](../../src/biogeophys/WaterStateType.F90#L473) and [GPU initialization](../src/gpu_ctsm/driver/cheng_cold_soil.py). Its use in the historical Panama reconstruction is provisional. PHASE-001 describes the different algorithm applied to that state. |
 | INIT-004 | Material capacity restrictions belong under ARCH-003. The example site area and capacity settings need separate comparison to a historical configuration before inferring a matched-source difference. |
 | PARAM-001 | The archive-supported positional inference is context for PARAM-002. Hashing and explicit history member selection are provenance controls. |
-| HIST-001 | History comparison and unsupported output fields. A matched native history operator comparison would be needed to establish distinct aggregation behavior. |
-| BIO-001 | Selected vertical CENTURY, C12, non-FUN and split mineral N describe branch scope. Fast aqueous nitrate movement is off in the pinned native default too. Panama explicitly enables supplemental N, a configuration that can change N limitation and C/N fluxes. The historical supplementation setting is unverified, so a difference from the historical run cannot be established. See [soil biogeochemistry](soil_biogeochemistry.md) and [replay binding](../examples/source_environmental_record.py). |
+| HIST-001 | General history comparison and unsupported fields remain outside the decision list. HIST-002 documents the verified change in output resolution for biomass. For water-table depth, Fortran averages the column depth after drainage via the history buffer. The GPU single-column ledger weights the post-drainage depth by accepted record duration. This comparison establishes no sampling difference for equal-duration single-column records. Native land-type masking and any differences in the underlying groundwater calculation are separate. See [Fortran history registration](../../src/biogeophys/SoilHydrologyType.F90#L190), [history update](../../src/main/clm_driver.F90#L1485) and [GPU sample](../examples/panama_replay.py#L585). |
+| BIO-001 | Selected vertical CENTURY, C12, non-FUN and split mineral N describe branch scope. The optional fast nitrate movement comparison is covered by BIO-032. Panama explicitly enables supplemental N, matching pinned CTSM’s `suplnitro=ALL` default for carbon-only FATES PARTEH. This affects nitrogen limitation and carbon and nitrogen fluxes, but establishes no difference under that same branch. The historical ELM setting remains unknown. The per-layer GPU interfaces do not cover nitrogen-coupled or FUN plant uptake and later column redistribution. See [pinned defaults](../../bld/namelist_files/namelist_defaults_ctsm.xml), [competition and supplementation](decomposition_nitrogen.md), and [replay binding](../examples/source_environmental_record.py). |
 
 ## Scope and maintenance
 
-This is an initial register, not a claim that every source difference across the
-port has been audited. Add an entry whenever implementation changes a source
-equation/order/default, adds a fallback or cap, infers a missing input, or
-accepts a numerical tolerance. Keep implementation bugs and unexplained
-discrepancies visible as such rather than relabeling them intentional.
+A choice is material when it can change a modeled state, flux, reported
+science output, sensitivity, or acceptance of a model step for a specified
+configuration. State the condition that activates the difference. For an
+optional GPU path, name the setting and describe the corresponding native
+branch. For a missing native feature, record the active GPU simplification
+only when a supported caller uses it in place of that feature.
 
-For each new entry, include the affected module/line or pinned Fortran routine,
-reason, who or what prompted the choice, configuration scope, tests/replay
-evidence, known limitations, and whether a matched-source comparison remains.
+The comparison should name the original Fortran routine and explain its
+sequence or equation, then identify the GPU code. Cite what the evidence
+actually covers. Component fixtures can establish individual equations,
+and configured replay can establish GPU behavior over a trajectory.
+Identify reconstructed inputs and superseded behavior explicitly. Record
+the original rationale when supported, or label any engineering inference.
+Track an unexplained mismatch as an observation until intent is established.
+
+The review inventory has been reconciled. The register's coverage of other
+port code paths remains under audit.
+
+The tracked port contains 44 biogeophysics, 38 biogeochemistry, 24
+demography, 76 driver, 9 radiation, 9 I/O, and 15 state files. Existing
+entries cover selected paths across those groups. File counts describe
+the inventory only. A subsystem coverage check needs to trace each
+active caller to the branch it actually selects, including optional
+paths and the state fields consumed at its boundaries. A source-aligned
+kernel can still produce different results when a caller changes its
+inputs or timing, as in ORDER-002 and VEG-008.
